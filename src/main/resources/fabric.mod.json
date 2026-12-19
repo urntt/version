@@ -1,0 +1,23 @@
+{
+	"schemaVersion": 1,
+	"id": "version",
+	"version": "${version}",
+	"name": "version",
+	"description": "Lets each part of the game feel like the Minecraft version you choose.",
+	"authors": [
+		"urntt"
+	],
+	"contact": {
+		"homepage": "https://github.com/urntt/version",
+		"sources": "https://github.com/urntt/version",
+		"issues": "https://github.com/urntt/version/issues"
+	},
+	"license": "MIT",
+	"environment": "*",
+	"depends": {
+		"fabricloader": ">=${loader_version}",
+		"minecraft": "~${minecraft_version}",
+		"java": ">=${java_version}",
+		"fabric-api": ">=${fabric_api_version}"
+	}
+}
