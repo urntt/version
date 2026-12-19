@@ -34,7 +34,23 @@ public final class Features {
 	 */
 	public static final Feature SNEAK_EDGE = Feature.of("sneak_edge", Category.MOVEMENT, Kind.CLIENT_FEEL);
 
-	public static final List<Feature> ALL = List.of(VELOCITY_CUTOFF, COLLISION_ORDER, STEP_UP, SNEAK_EDGE);
+	/**
+	 * The block whose friction slows a player on the ground: in 1.8.9 the one under the player's center, now the one
+	 * that actually supports the player's box.
+	 */
+	public static final Feature MOVEMENT_BLOCK = Feature.of("movement_block", Category.MOVEMENT, Kind.CLIENT_FEEL);
+
+	/** Whether holding jump climbs a ladder: only pressing into it climbed in 1.8.9; now jumping does too. */
+	public static final Feature LADDER_JUMP = Feature.of("ladder_jump", Category.MOVEMENT, Kind.CLIENT_FEEL);
+
+	/**
+	 * How far the player moves before the client tells the server: 0.03 blocks in 1.8.9, 0.0002 now (or after 20 ticks
+	 * in both).
+	 */
+	public static final Feature POSITION_PACKETS = Feature.of("position_packets", Category.MOVEMENT, Kind.CLIENT_FEEL);
+
+	public static final List<Feature> ALL = List.of(VELOCITY_CUTOFF, COLLISION_ORDER, STEP_UP, SNEAK_EDGE, MOVEMENT_BLOCK,
+			LADDER_JUMP, POSITION_PACKETS);
 
 	private Features() {
 	}

@@ -81,5 +81,17 @@
 	"feature.version.sneak_edge": "潜行边缘",
 	"feature.version.sneak_edge.description": "潜行时怎样防止你从边缘掉下去。",
 	"feature.version.sneak_edge.1.8.9": "1.8.9：只在地面上生效；下方一格以内有东西就可以走下去。",
-	"feature.version.sneak_edge.current": "现在：只能往下走 0.6 格，刚离开地面时也生效。"
+	"feature.version.sneak_edge.current": "现在：只能往下走 0.6 格，刚离开地面时也生效。",
+	"feature.version.movement_block": "脚下方块",
+	"feature.version.movement_block.description": "在地面上时，按哪个方块的滑度减速。",
+	"feature.version.movement_block.1.8.9": "1.8.9：身体中心正下方的方块，即使你其实站在别的方块上。",
+	"feature.version.movement_block.current": "现在：实际托住你的那个方块。",
+	"feature.version.ladder_jump": "跳跃爬梯子",
+	"feature.version.ladder_jump.description": "按住跳跃能不能爬梯子。",
+	"feature.version.ladder_jump.1.8.9": "1.8.9：只有贴着梯子往前走才会往上爬。",
+	"feature.version.ladder_jump.current": "现在：按住跳跃也会往上爬。",
+	"feature.version.position_packets": "位置更新",
+	"feature.version.position_packets.description": "你移动多远后，游戏才把位置告诉服务器。",
+	"feature.version.position_packets.1.8.9": "1.8.9：0.03 格，或者每秒一次。",
+	"feature.version.position_packets.current": "现在：0.0002 格，或者每秒一次。"
 }

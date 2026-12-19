@@ -3,7 +3,8 @@
 	"package": "com.urntt.version.client.mixin",
 	"compatibilityLevel": "JAVA_${java_version}",
 	"client": [
-		"movement.LivingEntityMixin"
+		"movement.LivingEntityMixin",
+		"movement.LocalPlayerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

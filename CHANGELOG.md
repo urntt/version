@@ -13,6 +13,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Collision Order: 1.8.9 resolved a player's movement against blocks along Y, then X, then Z, always, which changes where moving diagonally into a corner leaves the player.
 - Step-Up: 1.8.9 lifted a player by 0.6 blocks from where they were before the move, so landing right next to a full block stepped onto it.
 - Sneak Edge: in 1.8.9, sneaking only held a player on an edge while on the ground, and let them walk down onto anything up to one block below.
+- Ground Block: in 1.8.9, the block under the player's center set the ground's friction, even when the player stood on another block.
+- Ladder Jump: in 1.8.9, holding jump did not climb ladders; only walking into them did.
+- Position Updates: 1.8.9 only sent the player's position to the server after a move of 0.03 blocks, or once a second.
 - Configuration screen with the configuration modes (Disabled, Custom), the main toggle, a version and a "follow server" setting per feature, and the defaults, reset rules, multiplayer mode, and server list of the author's other mods. Settings are saved to `config/version.json`.
 - Key bindings to toggle the mod and to open its settings, both unbound by default.
 - Mod Menu integration.

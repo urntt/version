@@ -3,6 +3,7 @@ package com.urntt.version.gametest;
 import static com.urntt.version.gametest.TestSupport.fill;
 import static com.urntt.version.gametest.TestSupport.teleport;
 
+import com.urntt.version.gametest.mixin.LocalPlayerAccessor;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.minecraft.core.BlockPos;
@@ -17,6 +18,10 @@ import net.minecraft.world.phys.Vec3;
 final class MovementScenarios {
 	/** Half the width of a player's box. */
 	private static final double HALF_WIDTH = 0.3;
+	/** The length of the ice row, in blocks. */
+	private static final int SLIDE_LENGTH = 12;
+	/** The height of the ladder column, in blocks. */
+	private static final int LADDER_HEIGHT = 6;
 	/** The size of the cleared space around each course, in blocks. */
 	private static final int CLEARED = 4;
 
@@ -86,6 +91,67 @@ final class MovementScenarios {
 		context.getInput().releaseKey(options -> options.keyShift);
 		context.waitTicks(5);
 		return new Heights(client, onServer);
+	}
+
+	/**
+	 * A row of ice in the ground with a trench beside it: the player stands with the center over the trench, held up by
+	 * the 0.05 blocks of the box that are over the ice, and slides along the row from 0.4 blocks per tick for two
+	 * seconds. 1.8.9 takes the friction of the block under the center (air, like any ordinary block); the current
+	 * release takes the ice's.
+	 *
+	 * @return how far the player slid
+	 */
+	static double iceEdgeSlide(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		BlockPos row = base.offset(-2, -1, -8);
+		fill(server, row.offset(0, 1, -2), row.offset(SLIDE_LENGTH, 4, 3), "minecraft:air");
+		fill(server, row, row.offset(SLIDE_LENGTH, 0, 0), "minecraft:ice");
+		fill(server, row.offset(0, -1, 1), row.offset(SLIDE_LENGTH, 0, 1), "minecraft:air");
+		Vec3 start = new Vec3(row.getX() + 1.5, base.getY(), row.getZ() + 1.0 + HALF_WIDTH - 0.05);
+		teleport(context, server, start, -90.0F);
+		context.runOnClient(client -> client.player.setDeltaMovement(0.4, 0.0, 0.0));
+		context.waitTicks(40);
+		return context.computeOnClient(client -> client.player.getX()) - start.x;
+	}
+
+	/**
+	 * A column of ladders on a wall: the player stands in it without walking into the ladder and holds jump for two
+	 * seconds. Holding jump climbs in the current release, but not in 1.8.9, where the player only jumps.
+	 *
+	 * @return the highest the player's feet got above the ground
+	 */
+	static double ladderJump(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		BlockPos wall = base.offset(8, 0, 8);
+		clear(server, wall);
+		fill(server, wall, wall.above(LADDER_HEIGHT - 1), "minecraft:stone");
+		fill(server, wall.north(), wall.north().above(LADDER_HEIGHT - 1), "minecraft:ladder[facing=north]");
+		teleport(context, server, new Vec3(wall.getX() + 0.5, wall.getY(), wall.getZ() - 0.5), 0.0F);
+		double highest = 0.0;
+		context.getInput().holdKey(options -> options.keyJump);
+		for (int tick = 0; tick < 40; tick++) {
+			context.waitTick();
+			highest = Math.max(highest, context.computeOnClient(client -> client.player.getY()) - wall.getY());
+		}
+		context.getInput().releaseKey(options -> options.keyJump);
+		context.waitFor(client -> client.player.onGround(), 200);
+		return highest;
+	}
+
+	/**
+	 * The player, standing still, is moved 0.02 blocks on the client right after the 20-tick reminder restarted. The
+	 * current release sends that position; 1.8.9 waits for 0.03 blocks.
+	 *
+	 * @return how far the server's position of the player is from the client's three ticks later
+	 */
+	static double smallMove(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		teleport(context, server, new Vec3(base.getX() + 0.5, base.getY(), base.getZ() + 0.5), 0.0F);
+		context.runOnClient(client -> {
+			((LocalPlayerAccessor) client.player).versionTest$setPositionReminder(0);
+			client.player.setPos(client.player.getX() + 0.02, client.player.getY(), client.player.getZ());
+		});
+		context.waitTicks(3);
+		double clientX = context.computeOnClient(client -> client.player.getX());
+		double serverX = server.computeOnServer(minecraft -> minecraft.getPlayerList().getPlayers().getFirst().getX());
+		return Math.abs(clientX - serverX);
 	}
 
 	/** Heights of the player's feet above the ground, as the client and the server see them. */

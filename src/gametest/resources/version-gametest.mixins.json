@@ -7,7 +7,8 @@
 	],
 	"client": [
 		"AbstractWidgetAccessor",
-		"GuiGraphicsExtractorMixin"
+		"GuiGraphicsExtractorMixin",
+		"LocalPlayerAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -81,5 +81,17 @@
 	"feature.version.sneak_edge": "Sneak Edge",
 	"feature.version.sneak_edge.description": "How sneaking keeps you from falling off edges.",
 	"feature.version.sneak_edge.1.8.9": "1.8.9: on the ground only; you may walk down up to one block.",
-	"feature.version.sneak_edge.current": "Now: you may walk down 0.6 blocks, also just after leaving the ground."
+	"feature.version.sneak_edge.current": "Now: you may walk down 0.6 blocks, also just after leaving the ground.",
+	"feature.version.movement_block": "Ground Block",
+	"feature.version.movement_block.description": "Which block's slipperiness slows you on the ground.",
+	"feature.version.movement_block.1.8.9": "1.8.9: the block under your center, even if you stand on another one.",
+	"feature.version.movement_block.current": "Now: the block that actually holds you up.",
+	"feature.version.ladder_jump": "Ladder Jump",
+	"feature.version.ladder_jump.description": "Whether holding jump climbs ladders.",
+	"feature.version.ladder_jump.1.8.9": "1.8.9: only walking into the ladder climbs it.",
+	"feature.version.ladder_jump.current": "Now: holding jump climbs it too.",
+	"feature.version.position_packets": "Position Updates",
+	"feature.version.position_packets.description": "How far you move before your game tells the server.",
+	"feature.version.position_packets.1.8.9": "1.8.9: 0.03 blocks, or once a second.",
+	"feature.version.position_packets.current": "Now: 0.0002 blocks, or once a second."
 }

@@ -32,6 +32,9 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 			checkCollisionOrder(context, server, base);
 			checkStepUp(context, server, base);
 			checkSneakEdge(context, server, base);
+			checkMovementBlock(context, server, base);
+			checkLadderJump(context, server, base);
+			checkPositionPackets(context, server, base);
 		}
 		TestSupport.resetConfig(context);
 	}
@@ -78,5 +81,41 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 		check(old.client() < 0.5, "with 1.8.9's rule a sneaking player should walk down the 0.625 block drop, but stayed at " + old);
 		check(old.server() < 0.5, "the integrated server, which follows the host, should accept the walk down, but kept " + old);
 		setVersion(context, Features.SNEAK_EDGE, GameVersion.CURRENT);
+	}
+
+	private static void checkMovementBlock(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		double current = MovementScenarios.iceEdgeSlide(context, server, base);
+		LOGGER.info("Slide along an ice edge with the current ground block: {}", current);
+		check(current > 2.5, "with the current rule the ice should carry the player far, but the slide was " + current);
+
+		setVersion(context, Features.MOVEMENT_BLOCK, GameVersion.V1_8_9);
+		double old = MovementScenarios.iceEdgeSlide(context, server, base);
+		LOGGER.info("Slide along an ice edge with 1.8.9's ground block: {}", old);
+		check(old < 1.5, "with 1.8.9's rule the block under the center should stop the player soon, but the slide was " + old);
+		setVersion(context, Features.MOVEMENT_BLOCK, GameVersion.CURRENT);
+	}
+
+	private static void checkLadderJump(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		double current = MovementScenarios.ladderJump(context, server, base);
+		LOGGER.info("Highest point holding jump on a ladder with the current rule: {}", current);
+		check(current > 3.0, "with the current rule holding jump should climb the ladder, but the player only reached " + current);
+
+		setVersion(context, Features.LADDER_JUMP, GameVersion.V1_8_9);
+		double old = MovementScenarios.ladderJump(context, server, base);
+		LOGGER.info("Highest point holding jump on a ladder with 1.8.9's rule: {}", old);
+		check(old < 1.6, "with 1.8.9's rule holding jump should not climb, but the player reached " + old);
+		setVersion(context, Features.LADDER_JUMP, GameVersion.CURRENT);
+	}
+
+	private static void checkPositionPackets(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		double current = MovementScenarios.smallMove(context, server, base);
+		LOGGER.info("Server's lag behind a 0.02 block move with the current threshold: {}", current);
+		checkClose(current, 0.0, "the server's distance from the client after a 0.02 block move with the current threshold");
+
+		setVersion(context, Features.POSITION_PACKETS, GameVersion.V1_8_9);
+		double old = MovementScenarios.smallMove(context, server, base);
+		LOGGER.info("Server's lag behind a 0.02 block move with 1.8.9's threshold: {}", old);
+		checkClose(old, 0.02, "the server's distance from the client after a 0.02 block move with 1.8.9's threshold");
+		setVersion(context, Features.POSITION_PACKETS, GameVersion.CURRENT);
 	}
 }
