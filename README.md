@@ -37,6 +37,9 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Sprint: Walls | Client feel | Touching any wall stops sprinting. | Only running into a wall stops it; brushing along one at a small angle does not. |
 | Sprint: Slow Input | Client feel | Sneaking or using an item, for example drawing a bow, stops sprinting. | They only keep you from starting to sprint. |
 | Sprint: Blindness and Water | Client feel | Neither blindness nor shallow water stops sprinting, and you can start sprinting in shallow water. Blindness only keeps you from starting. | Both stop sprinting and keep you from starting. |
+| Sneak Eye Height | Server rule | Your eyes are 1.54 blocks high while sneaking, only 0.08 lower than standing. | 1.27 blocks. |
+| Sneak Hitbox | Server rule | Sneaking keeps you 1.8 blocks tall, so you do not fit under 1.5 blocks. | You are 1.5 blocks tall while sneaking. |
+| Swimming and Crawling | Server rule | You never swim or crawl: you stay standing when you sprint under water or end up in a gap one block high. | Sprinting under water makes you swim, and you crawl where you fit neither standing nor sneaking. |
 
 Each feature has a kind, which decides where it applies:
 
@@ -153,6 +156,9 @@ The multiplayer tests start a local dedicated server, so the test setup in `buil
 | 疾跑：撞墙 | 客户端手感 | 碰到任何墙都会停止疾跑。 | 只有迎面撞墙才会停止；以很小的角度贴着墙擦过不会。 |
 | 疾跑：减速输入 | 客户端手感 | 潜行或使用物品（比如拉弓）会停止疾跑。 | 它们只是让你不能开始疾跑。 |
 | 疾跑：失明和浅水 | 客户端手感 | 失明和浅水都不会停止疾跑，在浅水里也能开始疾跑。失明只是让你不能开始疾跑。 | 两者都会停止疾跑，也让你不能开始疾跑。 |
+| 潜行视线高度 | 服务端规则 | 潜行时眼睛高 1.54 格，只比站立时低 0.08 格。 | 1.27 格。 |
+| 潜行碰撞箱 | 服务端规则 | 潜行时仍然高 1.8 格，所以钻不进 1.5 格高的空隙。 | 潜行时高 1.5 格。 |
+| 游泳和爬行 | 服务端规则 | 不会游泳也不会爬行：在水下疾跑，或者被卡在一格高的空隙里时，你仍然站着。 | 在水下疾跑会游泳，站着和潜行都容不下时会爬行。 |
 
 每项功能都有一个类别，决定它在哪里生效：
 

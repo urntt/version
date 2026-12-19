@@ -67,8 +67,20 @@ public final class Features {
 	 */
 	public static final Feature SPRINT_BLIND_WATER = Feature.of("sprint_blind_water", Category.MOVEMENT, Kind.CLIENT_FEEL);
 
+	/** The eye height while sneaking: 1.54 in 1.8.9 (1.62 minus 0.08), 1.27 now. */
+	public static final Feature SNEAK_EYE = Feature.of("sneak_eye", Category.MOVEMENT, Kind.SERVER_RULE);
+
+	/** The player's box while sneaking: 0.6 x 1.8 in 1.8.9, where sneaking did not change it, 0.6 x 1.5 now. */
+	public static final Feature SNEAK_BOX = Feature.of("sneak_box", Category.MOVEMENT, Kind.SERVER_RULE);
+
+	/**
+	 * Whether players swim and crawl: 1.8.9 had neither, so a player sprinting under water or squeezed into a gap one
+	 * block high keeps the standing pose.
+	 */
+	public static final Feature POSES = Feature.of("poses", Category.MOVEMENT, Kind.SERVER_RULE);
+
 	public static final List<Feature> ALL = List.of(VELOCITY_CUTOFF, COLLISION_ORDER, STEP_UP, SNEAK_EDGE, MOVEMENT_BLOCK,
-			LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER);
+			LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER, SNEAK_EYE, SNEAK_BOX, POSES);
 
 	private Features() {
 	}

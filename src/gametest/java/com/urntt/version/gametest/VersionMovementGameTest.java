@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -20,6 +21,14 @@ import net.minecraft.world.phys.Vec3;
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class VersionMovementGameTest implements FabricClientGameTest {
+	/** Vanilla's standing and crouching dimensions ({@code Avatar.POSES}), and 1.8.9's sneaking eye height. */
+	static final double STANDING_HEIGHT = 1.8F;
+	static final double STANDING_EYES = 1.62F;
+	static final double CROUCHING_HEIGHT = 1.5F;
+	static final double CROUCHING_EYES = 1.27F;
+	static final double SWIMMING_HEIGHT = 0.6F;
+	static final double SWIMMING_EYES = 0.4F;
+	static final double SNEAKING_EYES_1_8_9 = 1.62F - 0.08F;
 	@Override
 	public void runTest(final ClientGameTestContext context) {
 		TestSupport.resetConfig(context);
@@ -38,6 +47,9 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 			checkSprintWalls(context, server, base);
 			checkSprintSlowInput(context, server, base);
 			checkSprintBlindWater(context, server, base);
+			checkSneakingShape(context, server);
+			checkSneakingGap(context, server, base);
+			checkPoses(context, server, base);
 		}
 		TestSupport.resetConfig(context);
 	}
@@ -181,5 +193,67 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 				+ "sprinting, but the player only sprinted for " + oldBlind.sprintingTicks() + " ticks");
 		check(!oldBlind.started(), "with 1.8.9's rule blindness should still keep the player from starting to sprint");
 		setVersion(context, Features.SPRINT_BLIND_WATER, GameVersion.CURRENT);
+	}
+
+	private static void checkSneakingShape(final ClientGameTestContext context, final TestServerContext server) {
+		PoseScenarios.Shape current = PoseScenarios.sneaking(context, server);
+		LOGGER.info("Sneaking with the current eye height and box: {}", current);
+		checkShape(current, Pose.CROUCHING, false, CROUCHING_HEIGHT, CROUCHING_EYES, "sneaking with the current eye height and box");
+
+		setVersion(context, Features.SNEAK_EYE, GameVersion.V1_8_9);
+		PoseScenarios.Shape eyes = PoseScenarios.sneaking(context, server);
+		LOGGER.info("Sneaking with 1.8.9's eye height and the current box: {}", eyes);
+		checkShape(eyes, Pose.CROUCHING, false, CROUCHING_HEIGHT, SNEAKING_EYES_1_8_9, "sneaking with 1.8.9's eye height");
+
+		setVersion(context, Features.SNEAK_BOX, GameVersion.V1_8_9);
+		PoseScenarios.Shape both = PoseScenarios.sneaking(context, server);
+		LOGGER.info("Sneaking with 1.8.9's eye height and box: {}", both);
+		checkShape(both, Pose.CROUCHING, false, STANDING_HEIGHT, SNEAKING_EYES_1_8_9, "sneaking with 1.8.9's eye height and box");
+
+		setVersion(context, Features.SNEAK_EYE, GameVersion.CURRENT);
+		setVersion(context, Features.SNEAK_BOX, GameVersion.CURRENT);
+	}
+
+	private static void checkSneakingGap(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		double current = PoseScenarios.sneakUnderSlabs(context, server, base);
+		LOGGER.info("How far a sneaking player got under slabs 1.5 blocks high with the current box: {}", current);
+		check(current > 1.0, "with the current box a sneaking player should fit under the slabs, but only got " + current + " under them");
+
+		setVersion(context, Features.SNEAK_BOX, GameVersion.V1_8_9);
+		double old = PoseScenarios.sneakUnderSlabs(context, server, base);
+		LOGGER.info("How far a sneaking player got under slabs 1.5 blocks high with 1.8.9's box: {}", old);
+		check(Math.abs(old) < 1.0E-3, "with 1.8.9's box a sneaking player should stop at the slabs, but got " + old + " under them");
+		setVersion(context, Features.SNEAK_BOX, GameVersion.CURRENT);
+	}
+
+	private static void checkPoses(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		PoseScenarios.Shape water = PoseScenarios.sprintUnderWater(context, server, base);
+		PoseScenarios.Shape tunnel = PoseScenarios.inLowTunnel(context, server, base);
+		LOGGER.info("Sprinting under water and in a tunnel one block high with the current poses: {} and {}", water, tunnel);
+		checkShape(water, Pose.SWIMMING, true, SWIMMING_HEIGHT, SWIMMING_EYES, "sprinting under water with the current poses");
+		checkShape(tunnel, Pose.SWIMMING, false, SWIMMING_HEIGHT, SWIMMING_EYES, "in a tunnel one block high with the current poses");
+
+		setVersion(context, Features.POSES, GameVersion.V1_8_9);
+		PoseScenarios.Shape oldWater = PoseScenarios.sprintUnderWater(context, server, base);
+		PoseScenarios.Shape oldTunnel = PoseScenarios.inLowTunnel(context, server, base);
+		LOGGER.info("Sprinting under water and in a tunnel one block high with 1.8.9's poses: {} and {}", oldWater, oldTunnel);
+		checkShape(oldWater, Pose.STANDING, false, STANDING_HEIGHT, STANDING_EYES, "sprinting under water with 1.8.9's poses");
+		checkShape(oldTunnel, Pose.STANDING, false, STANDING_HEIGHT, STANDING_EYES, "in a tunnel one block high with 1.8.9's poses");
+		setVersion(context, Features.POSES, GameVersion.CURRENT);
+	}
+
+	/**
+	 * Checks the pose, swimming, box height, and eye height on both sides: the integrated server follows the host. A
+	 * crawling player has the swimming pose without swimming.
+	 */
+	static void checkShape(final PoseScenarios.Shape shape, final Pose pose, final boolean swimming, final double height,
+			final double eyes, final String situation) {
+		for (PoseScenarios.Side side : new PoseScenarios.Side[] {shape.client(), shape.server()}) {
+			String which = side == shape.client() ? "client" : "server";
+			check(side.pose() == pose, "the " + which + "'s pose " + situation + " should be " + pose + ", got " + side.pose());
+			check(side.swimming() == swimming, "the " + which + " should " + (swimming ? "" : "not ") + "swim " + situation);
+			checkClose(side.height(), height, "the " + which + "'s box height " + situation);
+			checkClose(side.eyes(), eyes, "the " + which + "'s eye height " + situation);
+		}
 	}
 }

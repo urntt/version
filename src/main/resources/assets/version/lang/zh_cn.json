@@ -105,5 +105,17 @@
 	"feature.version.sprint_blind_water": "疾跑：失明和浅水",
 	"feature.version.sprint_blind_water.description": "失明或在浅水里时会不会停止疾跑。",
 	"feature.version.sprint_blind_water.1.8.9": "1.8.9：都不会停止；失明只是不能开始疾跑。",
-	"feature.version.sprint_blind_water.current": "现在：都会停止，也不能开始疾跑。"
+	"feature.version.sprint_blind_water.current": "现在：都会停止，也不能开始疾跑。",
+	"feature.version.sneak_eye": "潜行视线高度",
+	"feature.version.sneak_eye.description": "潜行时眼睛的高度。",
+	"feature.version.sneak_eye.1.8.9": "1.8.9：1.54 格，只比站立时低 0.08 格。",
+	"feature.version.sneak_eye.current": "现在：1.27 格。",
+	"feature.version.sneak_box": "潜行碰撞箱",
+	"feature.version.sneak_box.description": "潜行时的碰撞箱，决定你能钻进哪里。",
+	"feature.version.sneak_box.1.8.9": "1.8.9：和站立时一样高 1.8 格，钻不进 1.5 格高的空隙。",
+	"feature.version.sneak_box.current": "现在：高 1.5 格。",
+	"feature.version.poses": "游泳和爬行",
+	"feature.version.poses.description": "在水下会不会游泳，在矮的空隙里会不会爬行。",
+	"feature.version.poses.1.8.9": "1.8.9：都不会，你总是站着。",
+	"feature.version.poses.current": "现在：在水下疾跑会游泳，矮的空隙会让你爬行。"
 }

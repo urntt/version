@@ -20,6 +20,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Sprint: Slow Input: in 1.8.9, sneaking and using an item stopped sprinting.
 - Sprint: Blindness and Water: in 1.8.9, neither blindness nor shallow water stopped sprinting, and sprinting could start in shallow water.
 - With urntt's sprint mod installed, its Sprint While Sneaking and Keep Sprinting at Walls win over the 1.8.9 sprint rules.
+- Sneak Eye Height: in 1.8.9, a sneaking player's eyes were 1.54 blocks high instead of 1.27.
+- Sneak Hitbox: in 1.8.9, sneaking did not lower the player's box from 1.8 blocks to 1.5.
+- Swimming and Crawling: 1.8.9 had no swimming or crawling poses.
 - Configuration screen with the configuration modes (Disabled, Custom), the main toggle, a version and a "follow server" setting per feature, and the defaults, reset rules, multiplayer mode, and server list of the author's other mods. Settings are saved to `config/version.json`.
 - Key bindings to toggle the mod and to open its settings, both unbound by default.
 - Mod Menu integration.

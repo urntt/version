@@ -105,5 +105,17 @@
 	"feature.version.sprint_blind_water": "Sprint: Blindness and Water",
 	"feature.version.sprint_blind_water.description": "Whether blindness or shallow water stops sprinting.",
 	"feature.version.sprint_blind_water.1.8.9": "1.8.9: neither stops it; blindness only keeps it from starting.",
-	"feature.version.sprint_blind_water.current": "Now: both stop it and keep it from starting."
+	"feature.version.sprint_blind_water.current": "Now: both stop it and keep it from starting.",
+	"feature.version.sneak_eye": "Sneak Eye Height",
+	"feature.version.sneak_eye.description": "How high your eyes are while sneaking.",
+	"feature.version.sneak_eye.1.8.9": "1.8.9: 1.54 blocks, only 0.08 lower than standing.",
+	"feature.version.sneak_eye.current": "Now: 1.27 blocks.",
+	"feature.version.sneak_box": "Sneak Hitbox",
+	"feature.version.sneak_box.description": "Your hitbox while sneaking, which decides where you fit.",
+	"feature.version.sneak_box.1.8.9": "1.8.9: as tall as standing (1.8), too tall for 1.5-block gaps.",
+	"feature.version.sneak_box.current": "Now: 1.5 blocks tall.",
+	"feature.version.poses": "Swimming and Crawling",
+	"feature.version.poses.description": "Whether you swim under water and crawl in low gaps.",
+	"feature.version.poses.1.8.9": "1.8.9: neither; you always stand.",
+	"feature.version.poses.current": "Now: sprinting under water swims, and low gaps make you crawl."
 }

@@ -4,7 +4,9 @@
 	"compatibilityLevel": "JAVA_${java_version}",
 	"mixins": [
 		"movement.EntityMixin",
-		"movement.PlayerMixin"
+		"movement.AvatarMixin",
+		"movement.PlayerMixin",
+		"movement.PlayerPoseMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

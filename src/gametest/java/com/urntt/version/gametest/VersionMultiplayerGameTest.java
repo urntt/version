@@ -2,13 +2,16 @@ package com.urntt.version.gametest;
 
 import static com.urntt.version.gametest.TestSupport.APEX_1_8_9;
 import static com.urntt.version.gametest.TestSupport.APEX_CURRENT;
+import static com.urntt.version.gametest.TestSupport.LOGGER;
 import static com.urntt.version.gametest.TestSupport.check;
 import static com.urntt.version.gametest.TestSupport.checkApex;
+import static com.urntt.version.gametest.TestSupport.checkClose;
 import static com.urntt.version.gametest.TestSupport.configure;
 
 import com.urntt.version.client.Scene;
 import com.urntt.version.client.VersionClient;
 import com.urntt.version.client.config.MultiplayerMode;
+import com.urntt.version.feature.Feature;
 import com.urntt.version.feature.Features;
 import com.urntt.version.feature.GameVersion;
 import com.urntt.version.server.ServerRules;
@@ -39,6 +42,7 @@ public final class VersionMultiplayerGameTest implements FabricClientGameTest {
 				connection.waitForChunksRender();
 				server.runCommand("gamemode survival @a");
 				checkSuggestions(context, server);
+				checkServerRule(context, server);
 			}
 
 			SilentServer.enabled = true;
@@ -87,6 +91,29 @@ public final class VersionMultiplayerGameTest implements FabricClientGameTest {
 		check(!playerMayRun, "on a dedicated server, /version and its subcommands should keep vanilla's gamemaster requirement");
 	}
 
+	/**
+	 * A server rule: the server's own player gets the server's box, and the client's follows the suggestion unless the
+	 * player declines it.
+	 */
+	private static void checkServerRule(final ClientGameTestContext context, final TestDedicatedServerContext server) {
+		server.runCommand("version set sneak_box 1.8.9");
+		waitForSuggestion(context, Features.SNEAK_BOX, GameVersion.V1_8_9);
+		PoseScenarios.Shape followed = PoseScenarios.sneaking(context, server);
+		LOGGER.info("Sneaking on a server that applies 1.8.9's box, following it: {}", followed);
+		checkClose(followed.client().height(), VersionMovementGameTest.STANDING_HEIGHT, "the client's box while following the server");
+		checkClose(followed.server().height(), VersionMovementGameTest.STANDING_HEIGHT, "the server's box with its 1.8.9 box");
+
+		configure(context, config -> config.setFollowServer(Features.SNEAK_BOX, false));
+		PoseScenarios.Shape declined = PoseScenarios.sneaking(context, server);
+		LOGGER.info("Sneaking on a server that applies 1.8.9's box, declining it: {}", declined);
+		checkClose(declined.client().height(), VersionMovementGameTest.CROUCHING_HEIGHT, "the client's box after declining the server's");
+		checkClose(declined.server().height(), VersionMovementGameTest.STANDING_HEIGHT, "the server's box, which ignores the client's choice");
+		configure(context, config -> config.setFollowServer(Features.SNEAK_BOX, true));
+
+		server.runCommand("version set sneak_box current");
+		waitForSuggestion(context, Features.SNEAK_BOX, GameVersion.CURRENT);
+	}
+
 	private static void checkServerWithoutMod(final ClientGameTestContext context) {
 		context.waitTicks(20);
 		check(context.computeOnClient(client -> VersionClient.controller().suggestions().isEmpty()),
@@ -106,8 +133,12 @@ public final class VersionMultiplayerGameTest implements FabricClientGameTest {
 	}
 
 	private static void waitForSuggestion(final ClientGameTestContext context, final GameVersion version) {
+		waitForSuggestion(context, Features.VELOCITY_CUTOFF, version);
+	}
+
+	private static void waitForSuggestion(final ClientGameTestContext context, final Feature feature, final GameVersion version) {
 		context.waitFor(client -> VersionClient.controller().suggestions()
-				.map(suggestions -> suggestions.get(Features.VELOCITY_CUTOFF) == version)
+				.map(suggestions -> suggestions.get(feature) == version)
 				.orElse(false));
 	}
 }
