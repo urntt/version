@@ -13,6 +13,7 @@
 		"issues": "https://github.com/urntt/version/issues"
 	},
 	"license": "MIT",
+	"icon": "assets/version/icon.png",
 	"environment": "*",
 	"depends": {
 		"fabricloader": ">=${loader_version}",
