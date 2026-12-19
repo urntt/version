@@ -32,6 +32,8 @@ public final class VersionCameraGameTest implements FabricClientGameTest {
 			checkBobPitch(context, server, base);
 			checkHurtTilt(context, server, base);
 			checkTargetLag(context, server, base);
+			checkMouseInput(context);
+			checkRawInput(context);
 		}
 		TestSupport.resetConfig(context);
 	}
@@ -92,6 +94,46 @@ public final class VersionCameraGameTest implements FabricClientGameTest {
 		checkAim(oldBlock, HitResult.Type.BLOCK, "a pillar with 1.8.9's direction");
 		checkAim(oldEntity, HitResult.Type.ENTITY, "an armor stand with 1.8.9's direction");
 		setVersion(context, Features.TARGET_LAG, GameVersion.CURRENT);
+	}
+
+	private static void checkMouseInput(final ClientGameTestContext context) {
+		CameraScenarios.Grab current = CameraScenarios.grabAndMove(context);
+		LOGGER.info("Grabbing the mouse and moving it with the current input system: {}", current);
+		// Fabric's client game tests cancel vanilla's grab, so that a test run does not take the developer's mouse; the
+		// relative mode it would turn on cannot be seen here. 1.8.9's grab is the mod's own and runs.
+		check(!current.kept() && !current.hidden(), "the current input system should not use 1.8.9's grab, but " + current);
+		check(current.added() == CameraScenarios.RELATIVE_PIXELS, "the current input system should add up the relative movement, but " + current);
+		check(current.offCenter() == CameraScenarios.MOVED_PIXELS, "the current input system should not move the cursor back, but " + current);
+
+		setVersion(context, Features.MOUSE_INPUT, GameVersion.V1_8_9);
+		CameraScenarios.Grab old = CameraScenarios.grabAndMove(context);
+		LOGGER.info("Grabbing the mouse and moving it with 1.8.9's input system: {}", old);
+		check(!old.relative() && old.kept() && old.hidden(), "1.8.9's input system should keep a hidden cursor in the window "
+				+ "without relative mode, but " + old);
+		check(old.added() == CameraScenarios.MOVED_PIXELS, "1.8.9's input system should add up the cursor's movement, but " + old);
+		check(old.offCenter() == 0.0, "1.8.9's input system should move the cursor back to the center after the turn, but " + old);
+		double ratio = old.turned() / current.turned();
+		check(Math.abs(ratio - CameraScenarios.MOVED_PIXELS / CameraScenarios.RELATIVE_PIXELS) < 1.0E-3,
+				"both input systems should turn by the movement they read, but turned " + current.turned() + " and " + old.turned());
+		setVersion(context, Features.MOUSE_INPUT, GameVersion.CURRENT);
+	}
+
+	private static void checkRawInput(final ClientGameTestContext context) {
+		String current = CameraScenarios.systemScaleHint(context);
+		LOGGER.info("SDL's system scale hint with the current raw input: {}", current);
+		check(!"1".equals(current), "with the current raw input SDL should not scale the movement, but the hint is " + current);
+
+		setVersion(context, Features.RAW_INPUT, GameVersion.V1_8_9);
+		context.waitTicks(2);
+		String old = CameraScenarios.systemScaleHint(context);
+		LOGGER.info("SDL's system scale hint with 1.8.9's raw input: {}", old);
+		check("1".equals(old), "with 1.8.9's raw input SDL should apply the system's scale, but the hint is " + old);
+
+		setVersion(context, Features.RAW_INPUT, GameVersion.CURRENT);
+		context.waitTicks(2);
+		String back = CameraScenarios.systemScaleHint(context);
+		LOGGER.info("SDL's system scale hint after switching raw input back: {}", back);
+		check("0".equals(back), "after switching back, SDL should not scale the movement, but the hint is " + back);
 	}
 
 	/** Checks what the pick found right after the turn, and that it follows the turn a tick later. */

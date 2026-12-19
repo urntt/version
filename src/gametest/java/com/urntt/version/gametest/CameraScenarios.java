@@ -3,10 +3,14 @@ package com.urntt.version.gametest;
 import static com.urntt.version.gametest.TestSupport.fill;
 import static com.urntt.version.gametest.TestSupport.teleport;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.urntt.version.client.camera.CameraPitchHolder;
 import com.urntt.version.gametest.mixin.CameraInvoker;
 import com.urntt.version.gametest.mixin.GameRendererInvoker;
+import com.urntt.version.gametest.mixin.MouseHandlerAccessor;
+import com.urntt.version.gametest.mixin.WindowAccessor;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -20,6 +24,10 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.jspecify.annotations.Nullable;
+import org.lwjgl.sdl.SDLHints;
+import org.lwjgl.sdl.SDLMouse;
+import org.lwjgl.sdl.SDLVideo;
 
 /**
  * Situations for the camera features. They read what the camera and the renderer would use: the camera's position
@@ -34,6 +42,9 @@ final class CameraScenarios {
 	private static final double QUARTER_TURN = 600.0;
 	private static final float EAST = -90.0F;
 	private static final float SOUTH = 0.0F;
+	/** How far the cursor moved in the mouse scenario, and the relative movement SDL reports with it, in pixels. */
+	static final double MOVED_PIXELS = 10.0;
+	static final double RELATIVE_PIXELS = 3.0;
 
 	private CameraScenarios() {
 	}
@@ -101,7 +112,8 @@ final class CameraScenarios {
 		teleport(context, server, Vec3.atBottomCenterOf(base), SOUTH);
 		server.runCommand(String.format(Locale.ROOT, "damage @p 1 minecraft:mob_attack at %d %d %d", base.getX() + 5, base.getY(),
 				base.getZ() + 3));
-		context.waitTicks(2);
+		// The hurt animation packet sets the direction and the hurt time together.
+		context.waitFor(client -> client.player.hurtTime > 0);
 		Tilt tilt = context.computeOnClient(client -> {
 			CameraRenderState state = new CameraRenderState();
 			client.gameRenderer.mainCamera().extractRenderState(state, client.getDeltaTracker());
@@ -148,6 +160,60 @@ final class CameraScenarios {
 		HitResult.Type nextTick = context.computeOnClient(client -> client.player.raycastHitResult(1.0F, client.player).getType());
 		context.runOnClient(client -> client.player.turn(-QUARTER_TURN, 0.0));
 		return new Aim(rightAfter, nextTick);
+	}
+
+	/**
+	 * Grabs the mouse with vanilla's grab and reads SDL's state, then hands the mouse handler, as if the mouse were
+	 * grabbed, one move: the cursor 10 pixels right of the window's center, with a relative movement of 3 pixels. Then
+	 * the frame's turn runs, and the mouse is released again. The window counts as focused meanwhile, as the handler
+	 * ignores movement otherwise.
+	 */
+	static Grab grabAndMove(final ClientGameTestContext context) {
+		return context.computeOnClient(client -> {
+			Window window = client.getWindow();
+			long handle = window.handle();
+			double centerX = window.getScreenWidth() / 2.0;
+			double centerY = window.getScreenHeight() / 2.0;
+			WindowAccessor focus = (WindowAccessor) (Object) window;
+			boolean wasFocused = focus.versionTest$isFocused();
+			focus.versionTest$setFocused(true);
+			MouseHandlerAccessor mouse = (MouseHandlerAccessor) client.mouseHandler;
+			LocalPlayer player = client.player;
+			float yaw = player.getYRot();
+			try {
+				InputConstants.grabMouse(window, centerX, centerY);
+				boolean relative = SDLMouse.SDL_GetWindowRelativeMouseMode(handle);
+				boolean kept = SDLVideo.SDL_GetWindowMouseGrab(handle);
+				boolean hidden = !SDLMouse.SDL_CursorVisible();
+				mouse.versionTest$setMouseGrabbed(true);
+				mouse.versionTest$setIgnoreFirstMove(false);
+				mouse.versionTest$setXpos(centerX);
+				mouse.versionTest$setYpos(centerY);
+				client.mouseHandler.onMove(handle, centerX + MOVED_PIXELS, centerY, RELATIVE_PIXELS, 0.0);
+				double added = mouse.versionTest$getAccumulatedDX();
+				client.mouseHandler.handleAccumulatedMovement();
+				return new Grab(relative, kept, hidden, added, mouse.versionTest$getXpos() - centerX, player.getYRot() - yaw);
+			} finally {
+				mouse.versionTest$setMouseGrabbed(false);
+				InputConstants.releaseMouse(window, centerX, centerY);
+				player.setYRot(yaw);
+				player.yRotO = yaw;
+				focus.versionTest$setFocused(wasFocused);
+			}
+		});
+	}
+
+	/** The value of SDL's system scale hint, or {@code null} if it was never set. */
+	static @Nullable String systemScaleHint(final ClientGameTestContext context) {
+		return context.computeOnClient(client -> SDLHints.SDL_GetHint(SDLHints.SDL_HINT_MOUSE_RELATIVE_SYSTEM_SCALE));
+	}
+
+	/**
+	 * SDL's state while grabbed (relative mode, whether the window keeps the mouse, whether the cursor is hidden), what
+	 * the handler added up from the move, how far its cursor position is from the center after the frame, and how far
+	 * the player turned, in degrees.
+	 */
+	record Grab(boolean relative, boolean kept, boolean hidden, double added, double offCenter, double turned) {
 	}
 
 	/** The camera's height above the player's feet, and the player's eye height. */

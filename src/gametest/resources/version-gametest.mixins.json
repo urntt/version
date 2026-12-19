@@ -10,7 +10,9 @@
 		"CameraInvoker",
 		"GameRendererInvoker",
 		"GuiGraphicsExtractorMixin",
-		"LocalPlayerAccessor"
+		"LocalPlayerAccessor",
+		"MouseHandlerAccessor",
+		"WindowAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1

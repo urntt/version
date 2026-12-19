@@ -102,9 +102,22 @@ public final class Features {
 	 */
 	public static final Feature TARGET_LAG = Feature.of("target_lag", Category.CAMERA, Kind.CLIENT_FEEL);
 
+	/**
+	 * How the game reads the mouse while it is grabbed: in 1.8.9 (LWJGL 2 on Windows) from the cursor's position, moved
+	 * back to the window's center every frame, so the system's pointer settings apply; now from the mouse's own movement
+	 * (SDL3's relative mode).
+	 */
+	public static final Feature MOUSE_INPUT = Feature.of("mouse_input", Category.CAMERA, Kind.DISPLAY);
+
+	/**
+	 * Whether the system's pointer speed and acceleration apply to the mouse in relative mode: 1.8.9 had no raw input, so
+	 * they did; now they do not. SDL only has such a scale on Windows and macOS.
+	 */
+	public static final Feature RAW_INPUT = Feature.of("raw_input", Category.CAMERA, Kind.DISPLAY);
+
 	public static final List<Feature> ALL = List.of(VELOCITY_CUTOFF, COLLISION_ORDER, STEP_UP, SNEAK_EDGE, MOVEMENT_BLOCK,
 			LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER, SNEAK_EYE, SNEAK_BOX, POSES,
-			SNEAK_CAMERA, BOB_PITCH, HURT_TILT, TARGET_LAG);
+			SNEAK_CAMERA, BOB_PITCH, HURT_TILT, TARGET_LAG, MOUSE_INPUT, RAW_INPUT);
 
 	private Features() {
 	}

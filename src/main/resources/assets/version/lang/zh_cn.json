@@ -133,5 +133,13 @@
 	"feature.version.target_lag": "选目标延迟",
 	"feature.version.target_lag.description": "刚转动视角后，点击瞄准的方向。",
 	"feature.version.target_lag.1.8.9": "1.8.9：上一刻看着的方向，最多比镜头慢 1/20 秒。",
-	"feature.version.target_lag.current": "现在：镜头看着的方向。"
+	"feature.version.target_lag.current": "现在：镜头看着的方向。",
+	"feature.version.mouse_input": "鼠标输入方式",
+	"feature.version.mouse_input.description": "鼠标被锁定时，游戏怎样读取鼠标。",
+	"feature.version.mouse_input.1.8.9": "1.8.9：读取光标位置，每帧把光标移回中心（LWJGL 2），所以会套用 Windows 的指针设置。",
+	"feature.version.mouse_input.current": "现在：直接读取鼠标本身的移动（SDL3 相对模式）。",
+	"feature.version.raw_input": "原始输入",
+	"feature.version.raw_input.description": "使用现在的输入方式时，会不会套用系统的指针速度和加速。",
+	"feature.version.raw_input.1.8.9": "1.8.9：会套用（Windows 和 macOS）。",
+	"feature.version.raw_input.current": "现在：原始输入，不套用。"
 }

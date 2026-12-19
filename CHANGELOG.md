@@ -27,6 +27,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Bobbing Pitch: 1.8.9's view bobbing also tilted the camera with the vertical speed while in the air.
 - Hurt Tilt: in 1.8.9, the camera always tilted the same way when the player was hurt.
 - Targeting Delay: in 1.8.9, the client picked the targeted block and entity along the head's yaw, which only followed the camera once per tick.
+- Mouse Input System: 1.8.9 (LWJGL 2 on Windows) read the cursor while the mouse was captured and put it back in the middle of the window every frame, so the system's pointer settings applied.
+- Raw Input: 1.8.9 had no raw input, so the system's pointer speed and acceleration applied to the mouse.
 - Configuration screen with the configuration modes (Disabled, Custom), the main toggle, a version and a "follow server" setting per feature, and the defaults, reset rules, multiplayer mode, and server list of the author's other mods. Settings are saved to `config/version.json`.
 - Key bindings to toggle the mod and to open its settings, both unbound by default.
 - Mod Menu integration.

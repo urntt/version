@@ -133,5 +133,13 @@
 	"feature.version.target_lag": "Targeting Delay",
 	"feature.version.target_lag.description": "Where your clicks aim right after you turn.",
 	"feature.version.target_lag.1.8.9": "1.8.9: where you looked at the last tick, up to 1/20 s ago.",
-	"feature.version.target_lag.current": "Now: where the camera looks."
+	"feature.version.target_lag.current": "Now: where the camera looks.",
+	"feature.version.mouse_input": "Mouse Input System",
+	"feature.version.mouse_input.description": "How the game reads the mouse while it is captured.",
+	"feature.version.mouse_input.1.8.9": "1.8.9: the cursor, put back in the center every frame (LWJGL 2); Windows' pointer settings apply.",
+	"feature.version.mouse_input.current": "Now: from the mouse itself (SDL3's relative mode).",
+	"feature.version.raw_input": "Raw Input",
+	"feature.version.raw_input.description": "Whether the system's pointer speed and acceleration apply to the current input system.",
+	"feature.version.raw_input.1.8.9": "1.8.9: they apply (Windows and macOS).",
+	"feature.version.raw_input.current": "Now: raw input; they do not."
 }

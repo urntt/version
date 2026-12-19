@@ -6,8 +6,10 @@
 		"camera.CameraMixin",
 		"camera.EntityPickMixin",
 		"camera.GameRendererMixin",
+		"camera.InputConstantsMixin",
 		"camera.LocalPlayerCameraMixin",
 		"camera.LocalPlayerPickMixin",
+		"camera.MouseHandlerMixin",
 		"movement.LivingEntityMixin",
 		"movement.LocalPlayerMixin",
 		"movement.LocalPlayerSprintMixin"
