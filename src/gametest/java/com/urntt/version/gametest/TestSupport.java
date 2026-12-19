@@ -9,10 +9,14 @@ import com.urntt.version.client.config.VersionConfig;
 import com.urntt.version.feature.Feature;
 import com.urntt.version.feature.Features;
 import com.urntt.version.feature.GameVersion;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -29,6 +33,8 @@ final class TestSupport {
 	static final double APEX_CURRENT = 1.25220;
 	/** The two apexes differ by 0.003 blocks; a measurement must be much closer than that to one of them. */
 	private static final double APEX_TOLERANCE = 1.0E-4;
+	/** Positions computed from exact collisions agree far more closely than this. */
+	private static final double POSITION_TOLERANCE = 1.0E-6;
 	/** A jump from flat ground lands after 12 ticks; this covers it with room to spare. */
 	private static final int JUMP_TICKS = 20;
 
@@ -61,6 +67,50 @@ final class TestSupport {
 		LOGGER.info("Highest jump {}: {}", situation, apex);
 		check(Math.abs(apex - expected) < APEX_TOLERANCE,
 				"expected the highest jump " + situation + " to be " + expected + " blocks, got " + apex);
+	}
+
+	/** Sets the client's own version of {@code feature}. */
+	static void setVersion(final ClientGameTestContext context, final Feature feature, final GameVersion version) {
+		configure(context, config -> config.setVersion(feature, version));
+	}
+
+	/**
+	 * Teleports the player to the exact position, facing {@code yaw}, and waits until the client has it and the player
+	 * has settled.
+	 */
+	static void teleport(final ClientGameTestContext context, final TestServerContext server, final Vec3 position,
+			final float yaw) {
+		server.runCommand(String.format(Locale.ROOT, "tp @a %.5f %.5f %.5f %.1f 0", position.x, position.y, position.z, yaw));
+		context.waitFor(client -> client.player != null && client.player.position().distanceTo(position) < 1.0E-4);
+		context.waitTicks(5);
+	}
+
+	/**
+	 * Gives the local player {@code velocity} right before a tick and returns how far the player moved in that tick.
+	 */
+	static Vec3 moveOneTick(final ClientGameTestContext context, final Vec3 velocity) {
+		Vec3 before = context.computeOnClient(client -> {
+			client.player.setDeltaMovement(velocity);
+			return client.player.position();
+		});
+		context.waitTick();
+		return context.computeOnClient(client -> client.player.position()).subtract(before);
+	}
+
+	/** The block the player's feet are in, where the test world's ground ends. */
+	static BlockPos feet(final ClientGameTestContext context) {
+		context.waitFor(client -> client.player != null && client.player.onGround());
+		return context.computeOnClient(client -> client.player.blockPosition());
+	}
+
+	/** Fills a box of blocks with {@code block}, an id such as {@code minecraft:stone}. */
+	static void fill(final TestServerContext server, final BlockPos from, final BlockPos to, final String block) {
+		server.runCommand(String.format(Locale.ROOT, "fill %d %d %d %d %d %d %s",
+				from.getX(), from.getY(), from.getZ(), to.getX(), to.getY(), to.getZ(), block));
+	}
+
+	static void checkClose(final double actual, final double expected, final String what) {
+		check(Math.abs(actual - expected) < POSITION_TOLERANCE, "expected " + what + " to be " + expected + ", got " + actual);
 	}
 
 	/** The version the client applies for {@code feature} right now. */

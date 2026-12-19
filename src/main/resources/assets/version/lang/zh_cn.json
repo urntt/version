@@ -69,5 +69,17 @@
 	"commands.version.reload.changed": "已重新读取服务器的版本设置",
 	"commands.version.reload.unchanged": "已重新读取服务器的版本设置，没有变化",
 	"commands.version.hosted": "在单人游戏和局域网世界里，服务器跟随房主的设置。请在房主的 version 设置界面里修改。",
-	"modmenu.descriptionTranslation.version": "让游戏的每一部分都按你选择的 Minecraft 版本运行，例如 1.8.9。"
+	"modmenu.descriptionTranslation.version": "让游戏的每一部分都按你选择的 Minecraft 版本运行，例如 1.8.9。",
+	"feature.version.collision_order": "碰撞顺序",
+	"feature.version.collision_order.description": "移动被方块挡住时各个方向的处理顺序。它决定你在墙角会停在哪里。",
+	"feature.version.collision_order.1.8.9": "1.8.9：先上下，再东西，再南北。",
+	"feature.version.collision_order.current": "现在：先上下，再先处理移动得更多的那个方向。",
+	"feature.version.step_up": "上台阶",
+	"feature.version.step_up.description": "你怎样走上不高于 0.6 格的方块。",
+	"feature.version.step_up.1.8.9": "1.8.9：从移动前的位置把你抬起，所以落地时贴着一整格方块也能走上去。",
+	"feature.version.step_up.current": "现在：从落地后的位置，依次尝试附近方块的顶面。",
+	"feature.version.sneak_edge": "潜行边缘",
+	"feature.version.sneak_edge.description": "潜行时怎样防止你从边缘掉下去。",
+	"feature.version.sneak_edge.1.8.9": "1.8.9：只在地面上生效；下方一格以内有东西就可以走下去。",
+	"feature.version.sneak_edge.current": "现在：只能往下走 0.6 格，刚离开地面时也生效。"
 }

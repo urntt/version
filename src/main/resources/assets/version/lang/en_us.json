@@ -69,5 +69,17 @@
 	"commands.version.reload.changed": "Reloaded the server's versions",
 	"commands.version.reload.unchanged": "Reloaded the server's versions; nothing changed",
 	"commands.version.hosted": "In singleplayer and LAN worlds, the server follows the host's settings. Change them on the host's version settings screen.",
-	"modmenu.descriptionTranslation.version": "Lets each part of the game feel like the Minecraft version you choose, for example 1.8.9."
+	"modmenu.descriptionTranslation.version": "Lets each part of the game feel like the Minecraft version you choose, for example 1.8.9.",
+	"feature.version.collision_order": "Collision Order",
+	"feature.version.collision_order.description": "The order in which blocks stop your movement, which sets where corners leave you.",
+	"feature.version.collision_order.1.8.9": "1.8.9: vertical first, then east-west, then north-south.",
+	"feature.version.collision_order.current": "Now: vertical first, then the axis you move farther along.",
+	"feature.version.step_up": "Step-Up",
+	"feature.version.step_up.description": "How you step onto blocks up to 0.6 blocks high.",
+	"feature.version.step_up.1.8.9": "1.8.9: lifts you from before the move, so you can land onto a full block.",
+	"feature.version.step_up.current": "Now: tries the tops of nearby blocks from where you land.",
+	"feature.version.sneak_edge": "Sneak Edge",
+	"feature.version.sneak_edge.description": "How sneaking keeps you from falling off edges.",
+	"feature.version.sneak_edge.1.8.9": "1.8.9: on the ground only; you may walk down up to one block.",
+	"feature.version.sneak_edge.current": "Now: you may walk down 0.6 blocks, also just after leaving the ground."
 }

@@ -77,8 +77,11 @@ public final class VersionLogicGameTest implements FabricClientGameTest {
 		check(read.get(Features.VELOCITY_CUTOFF) == GameVersion.V1_8_9, "a known feature id is read");
 		check(Choices.fromIds(Map.of(Features.VELOCITY_CUTOFF.id(), "0.1")).equals(Choices.CURRENT),
 				"an unknown version id counts as the current release");
-		check(read.toIds().equals(Map.of(Features.VELOCITY_CUTOFF.id(), GameVersion.V1_8_9.id())),
-				"ids list every feature of the registry and nothing else, was " + read.toIds());
+		Map<String, String> expectedIds = new java.util.LinkedHashMap<>();
+		for (Feature feature : Features.ALL) {
+			expectedIds.put(feature.id(), (feature == Features.VELOCITY_CUTOFF ? GameVersion.V1_8_9 : GameVersion.CURRENT).id());
+		}
+		check(read.toIds().equals(expectedIds), "ids list every feature of the registry and nothing else, was " + read.toIds());
 	}
 
 	private static void checkController() {

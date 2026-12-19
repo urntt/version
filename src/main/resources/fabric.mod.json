@@ -27,6 +27,7 @@
 		]
 	},
 	"mixins": [
+		"version.mixins.json",
 		{
 			"config": "version.client.mixins.json",
 			"environment": "client"

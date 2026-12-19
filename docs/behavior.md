@@ -30,6 +30,8 @@ Kinds, as defined in `AGENTS.md`: **Display** (only what the client draws or pla
 | Sneaking hitbox | Server rule | The player is always 0.6 x 1.8; sneaking does not change it, so a sneaking player does not fit under 1.5 blocks. | The `CROUCHING` pose is 0.6 x 1.5 (`Avatar.POSES`), chosen when it fits (`Player.updatePlayerPose`). | Box height while sneaking; entering a 1.5-block gap. |
 | Swimming and crawling poses | Server rule | There are no poses: the player stays 0.6 x 1.8 in water and in one-block gaps. | `SWIMMING` is 0.6 x 0.6 with an eye height of 0.4. | Pose and box height while sprinting in water. |
 
+The server moves each player again to check a reported position (`ServerGamePacketListenerImpl.handleMovePlayer` calls `move` with `MoverType.PLAYER`, which also applies the sneaking edge rule). The mod applies the server's version of the collision order, step-up, and sneaking edge features to that move too, so the server's own simulation agrees with clients that follow it. Vanilla's check ignores vertical differences altogether (`if (yDist > -0.5 || yDist < 0.5) yDist = 0.0` is always true) and accepts up to 0.25 blocks horizontally (squared distance 0.0625), so these differences alone rarely set a player back, even on a server without the mod.
+
 ## Camera and mouse
 
 | Feature | Kind | 1.8.9 | 26.4.1 | Measured by |

@@ -5,12 +5,14 @@ import com.urntt.version.feature.GameVersion;
 import com.urntt.version.server.ServerRules;
 import java.util.Objects;
 import java.util.function.Function;
+import net.minecraft.world.entity.Entity;
 
 /**
  * The one question every mixin asks: which version does a feature follow right now, on this side?
  *
  * <p>On the server, {@link ServerRules} answers. On the client, the client part of the mod installs its controller
- * with {@link #setClient}; until then, and on a dedicated server, every feature follows the current release.
+ * with {@link #setClient}; until then, and on a dedicated server, every feature follows the current release. Code
+ * that runs on both sides, such as movement that the server simulates again to check it, asks with the entity.
  */
 public final class VersionRules {
 	private static volatile Function<Feature, GameVersion> client = feature -> GameVersion.CURRENT;
@@ -36,5 +38,15 @@ public final class VersionRules {
 	/** Whether {@code feature} follows {@code version} on the client. */
 	public static boolean clientIs(final Feature feature, final GameVersion version) {
 		return client(feature) == version;
+	}
+
+	/** The version {@code feature} follows for {@code entity}, on the side the entity lives on. */
+	public static GameVersion version(final Feature feature, final Entity entity) {
+		return entity.level().isClientSide() ? client(feature) : server(feature);
+	}
+
+	/** Whether {@code feature} follows {@code version} for {@code entity}, on the side the entity lives on. */
+	public static boolean is(final Feature feature, final GameVersion version, final Entity entity) {
+		return version(feature, entity) == version;
 	}
 }

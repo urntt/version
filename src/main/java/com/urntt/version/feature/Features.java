@@ -15,7 +15,26 @@ public final class Features {
 	 */
 	public static final Feature VELOCITY_CUTOFF = Feature.of("velocity_cutoff", Category.MOVEMENT, Kind.CLIENT_FEEL);
 
-	public static final List<Feature> ALL = List.of(VELOCITY_CUTOFF);
+	/**
+	 * The order in which a player's movement is resolved against blocks: always Y, X, Z in 1.8.9; Y and then the larger
+	 * horizontal axis first now. It decides where a player ends up after moving diagonally into a corner.
+	 */
+	public static final Feature COLLISION_ORDER = Feature.of("collision_order", Category.MOVEMENT, Kind.CLIENT_FEEL);
+
+	/**
+	 * How a player steps up: 1.8.9 raised the whole box from where it was before the move by the step height, which
+	 * lets a player who lands next to a full block step onto it; now the tops of nearby blocks are tried from the
+	 * position after the vertical collision.
+	 */
+	public static final Feature STEP_UP = Feature.of("step_up", Category.MOVEMENT, Kind.CLIENT_FEEL);
+
+	/**
+	 * How sneaking keeps a player on an edge: 1.8.9 only checked on the ground, with the whole box lowered by one block;
+	 * now a thin layer below the feet is checked down to the step height, also just after leaving the ground.
+	 */
+	public static final Feature SNEAK_EDGE = Feature.of("sneak_edge", Category.MOVEMENT, Kind.CLIENT_FEEL);
+
+	public static final List<Feature> ALL = List.of(VELOCITY_CUTOFF, COLLISION_ORDER, STEP_UP, SNEAK_EDGE);
 
 	private Features() {
 	}

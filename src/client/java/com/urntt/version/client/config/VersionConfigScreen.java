@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -79,12 +80,13 @@ public final class VersionConfigScreen extends OptionsSubScreen {
 	private CycleButton<GameVersion> versionButton(final Feature feature, final VersionSettings shown,
 			final Optional<Choices> suggestions, final boolean editable) {
 		Component description = Component.translatable(feature.descriptionKey());
-		Component kind = Component.translatable(feature.kind().descriptionKey());
+		// The kind follows the behavior without a blank line, set apart in grey, so that tooltips stay short.
+		Component kind = Component.translatable(feature.kind().descriptionKey()).withStyle(ChatFormatting.GRAY);
 		CycleButton<GameVersion> button = CycleButton.builder(GameVersion::label, shown.choices().get(feature))
 				.withValues(feature.versions())
 				.withTooltip(value -> {
 					List<Component> lines = new ArrayList<>(List.of(description, CommonComponents.EMPTY,
-							Component.translatable(feature.behaviorKey(value)), CommonComponents.EMPTY, kind));
+							Component.translatable(feature.behaviorKey(value)), kind));
 					if (feature.kind().isSuggested() && suggestions.isPresent()) {
 						lines.add(Component.translatable(SettingKeys.SUGGESTED, suggestions.get().get(feature).label()));
 					}

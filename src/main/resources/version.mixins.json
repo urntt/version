@@ -1,0 +1,15 @@
+{
+	"required": true,
+	"package": "com.urntt.version.mixin",
+	"compatibilityLevel": "JAVA_${java_version}",
+	"mixins": [
+		"movement.EntityMixin",
+		"movement.PlayerMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

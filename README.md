@@ -28,6 +28,9 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Feature | Kind | 1.8.9 | Current release |
 | --- | --- | --- | --- |
 | Velocity Cutoff | Client feel | Each axis of your speed is set to 0 on its own below 0.005 blocks per tick, so your highest jump is 1.24919 blocks. | Your horizontal speed is set to 0 below 0.003, and your vertical speed below 0.003, so your highest jump is 1.25220 blocks. |
+| Collision Order | Client feel | Blocks stop your movement up and down first, then east and west, then north and south. | Up and down first, then along the axis you move farther along. Moving diagonally into a corner leaves you in a different place. |
+| Step-Up | Client feel | You are lifted 0.6 blocks from where you were before the move, so landing right next to a full block steps you onto it. | The tops of nearby blocks are tried from where you land, so you stay in front of a full block. |
+| Sneak Edge | Client feel | Sneaking only holds you on edges while you are on the ground, and lets you walk down onto anything up to one block below. | You may only walk down 0.6 blocks while sneaking, also just after leaving the ground. |
 
 Each feature has a kind, which decides where it applies:
 
@@ -133,6 +136,9 @@ The multiplayer tests start a local dedicated server, so the test setup in `buil
 | 功能 | 类别 | 1.8.9 | 当前版本 |
 | --- | --- | --- | --- |
 | 小速度归零 | 客户端手感 | 速度的每个方向分别在低于每刻 0.005 格时归零，所以最高跳 1.24919 格。 | 水平速度低于 0.003 时归零，竖直速度低于 0.003 时归零，所以最高跳 1.25220 格。 |
+| 碰撞顺序 | 客户端手感 | 方块先挡住上下方向的移动，再挡东西方向，再挡南北方向。 | 先上下，再先处理移动得更多的那个方向。斜着走进墙角时，停下的位置不同。 |
+| 上台阶 | 客户端手感 | 从移动前的位置把你抬高 0.6 格，所以紧贴着一整格方块落地时会走上去。 | 从落地后的位置依次尝试附近方块的顶面，所以会停在整格方块前面。 |
+| 潜行边缘 | 客户端手感 | 潜行只在站在地面上时防止掉落，并且可以走下到下方一格以内的任何东西上。 | 潜行时只能往下走 0.6 格，刚离开地面时也生效。 |
 
 每项功能都有一个类别，决定它在哪里生效：
 
