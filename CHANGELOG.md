@@ -23,6 +23,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Sneak Eye Height: in 1.8.9, a sneaking player's eyes were 1.54 blocks high instead of 1.27.
 - Sneak Hitbox: in 1.8.9, sneaking did not lower the player's box from 1.8 blocks to 1.5.
 - Swimming and Crawling: 1.8.9 had no swimming or crawling poses.
+- Sneak Camera: in 1.8.9, the camera moved to the eye height at once instead of over a few ticks.
+- Bobbing Pitch: 1.8.9's view bobbing also tilted the camera with the vertical speed while in the air.
+- Hurt Tilt: in 1.8.9, the camera always tilted the same way when the player was hurt.
+- Targeting Delay: in 1.8.9, the client picked the targeted block and entity along the head's yaw, which only followed the camera once per tick.
 - Configuration screen with the configuration modes (Disabled, Custom), the main toggle, a version and a "follow server" setting per feature, and the defaults, reset rules, multiplayer mode, and server list of the author's other mods. Settings are saved to `config/version.json`.
 - Key bindings to toggle the mod and to open its settings, both unbound by default.
 - Mod Menu integration.

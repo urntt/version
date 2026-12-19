@@ -1,0 +1,103 @@
+package com.urntt.version.gametest;
+
+import static com.urntt.version.gametest.TestSupport.LOGGER;
+import static com.urntt.version.gametest.TestSupport.check;
+import static com.urntt.version.gametest.TestSupport.setVersion;
+
+import com.urntt.version.feature.Features;
+import com.urntt.version.feature.GameVersion;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.HitResult;
+
+/** Measures the camera features in a singleplayer world, each in both of its versions. */
+@SuppressWarnings("UnstableApiUsage")
+public final class VersionCameraGameTest implements FabricClientGameTest {
+	/** How far a value read back may be from the one expected, for angles in degrees and heights in blocks. */
+	private static final double TOLERANCE = 1.0E-4;
+
+	@Override
+	public void runTest(final ClientGameTestContext context) {
+		TestSupport.resetConfig(context);
+		try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
+			singleplayer.getConnection().waitForChunksRender();
+			TestServerContext server = singleplayer.getServer();
+			server.runCommand("gamemode survival @a");
+			BlockPos base = TestSupport.feet(context);
+
+			checkSneakCamera(context, server, base);
+			checkBobPitch(context, server, base);
+			checkHurtTilt(context, server, base);
+			checkTargetLag(context, server, base);
+		}
+		TestSupport.resetConfig(context);
+	}
+
+	private static void checkSneakCamera(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		CameraScenarios.Eyes current = CameraScenarios.startSneaking(context, server, base);
+		LOGGER.info("Camera height and eye height when sneaking starts, with the current camera: {}", current);
+		check(current.camera() > current.player() + 0.05, "with the current camera it should still be on its way down, but " + current);
+
+		setVersion(context, Features.SNEAK_CAMERA, GameVersion.V1_8_9);
+		CameraScenarios.Eyes old = CameraScenarios.startSneaking(context, server, base);
+		LOGGER.info("Camera height and eye height when sneaking starts, with 1.8.9's camera: {}", old);
+		check(Math.abs(old.camera() - old.player()) < TOLERANCE, "with 1.8.9's camera it should be at the eye height at once, but " + old);
+		setVersion(context, Features.SNEAK_CAMERA, GameVersion.CURRENT);
+	}
+
+	private static void checkBobPitch(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		CameraScenarios.Bobbing current = CameraScenarios.fall(context, server, base);
+		LOGGER.info("Falling with the current view bobbing: {}", current);
+		check(current.worstFormulaError() < TOLERANCE, "the kept camera pitch should follow 1.8.9's formula, but " + current);
+		check(current.pitch() > 1.0, "the kept camera pitch should tilt the view while falling, but " + current);
+		check(Math.abs(current.bobbingAngle()) < TOLERANCE, "the current view bobbing should not turn about X without walking, but " + current);
+
+		setVersion(context, Features.BOB_PITCH, GameVersion.V1_8_9);
+		CameraScenarios.Bobbing old = CameraScenarios.fall(context, server, base);
+		LOGGER.info("Falling with 1.8.9's view bobbing: {}", old);
+		check(Math.abs(old.bobbingAngle() - old.pitch()) < TOLERANCE, "1.8.9's view bobbing should turn about X by the camera pitch, but " + old);
+		setVersion(context, Features.BOB_PITCH, GameVersion.CURRENT);
+	}
+
+	private static void checkHurtTilt(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		CameraScenarios.Tilt current = CameraScenarios.hurtFromTheSide(context, server, base);
+		LOGGER.info("Hurt direction of the player and of the camera with the current tilt: {}", current);
+		check(Math.abs(current.player()) > 1.0F, "the hit should come from the side, but " + current);
+		check(current.camera() == current.player(), "with the current tilt the camera should use the player's direction, but " + current);
+
+		setVersion(context, Features.HURT_TILT, GameVersion.V1_8_9);
+		CameraScenarios.Tilt old = CameraScenarios.hurtFromTheSide(context, server, base);
+		LOGGER.info("Hurt direction of the player and of the camera with 1.8.9's tilt: {}", old);
+		check(Math.abs(old.player()) > 1.0F, "the hit should come from the side, but " + old);
+		check(old.camera() == 0.0F, "with 1.8.9's tilt the camera should always use direction 0, but " + old);
+		setVersion(context, Features.HURT_TILT, GameVersion.CURRENT);
+	}
+
+	private static void checkTargetLag(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		CameraScenarios.Aim block = CameraScenarios.turnAwayFromBlock(context, server, base);
+		CameraScenarios.Aim entity = CameraScenarios.turnAwayFromEntity(context, server, base);
+		LOGGER.info("Target right after turning away from a pillar and from an armor stand, and a tick later, with the current "
+				+ "direction: {} and {}", block, entity);
+		checkAim(block, HitResult.Type.MISS, "a pillar with the current direction");
+		checkAim(entity, HitResult.Type.MISS, "an armor stand with the current direction");
+
+		setVersion(context, Features.TARGET_LAG, GameVersion.V1_8_9);
+		CameraScenarios.Aim oldBlock = CameraScenarios.turnAwayFromBlock(context, server, base);
+		CameraScenarios.Aim oldEntity = CameraScenarios.turnAwayFromEntity(context, server, base);
+		LOGGER.info("Target right after turning away from a pillar and from an armor stand, and a tick later, with 1.8.9's "
+				+ "direction: {} and {}", oldBlock, oldEntity);
+		checkAim(oldBlock, HitResult.Type.BLOCK, "a pillar with 1.8.9's direction");
+		checkAim(oldEntity, HitResult.Type.ENTITY, "an armor stand with 1.8.9's direction");
+		setVersion(context, Features.TARGET_LAG, GameVersion.CURRENT);
+	}
+
+	/** Checks what the pick found right after the turn, and that it follows the turn a tick later. */
+	private static void checkAim(final CameraScenarios.Aim aim, final HitResult.Type rightAfter, final String situation) {
+		check(aim.rightAfter() == rightAfter, "right after turning away from " + situation + " the pick should find " + rightAfter
+				+ ", but " + aim);
+		check(aim.nextTick() == HitResult.Type.MISS, "a tick after turning away from " + situation + " the pick should miss, but " + aim);
+	}
+}

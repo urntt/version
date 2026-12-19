@@ -10,6 +10,7 @@
 			"com.urntt.version.gametest.VersionConfigScreenGameTest",
 			"com.urntt.version.gametest.VersionClientGameTest",
 			"com.urntt.version.gametest.VersionMovementGameTest",
+			"com.urntt.version.gametest.VersionCameraGameTest",
 			"com.urntt.version.gametest.VersionMultiplayerGameTest"
 		]
 	},

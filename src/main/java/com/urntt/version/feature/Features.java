@@ -79,8 +79,32 @@ public final class Features {
 	 */
 	public static final Feature POSES = Feature.of("poses", Category.MOVEMENT, Kind.SERVER_RULE);
 
+	/**
+	 * How the camera follows the eye height, for example when sneaking: at once in 1.8.9, which placed the camera at the
+	 * eye height itself; now it moves halfway there each tick.
+	 */
+	public static final Feature SNEAK_CAMERA = Feature.of("sneak_camera", Category.CAMERA, Kind.DISPLAY);
+
+	/**
+	 * 1.8.9's view bobbing also tilted the camera up or down with the vertical speed while in the air; now it does not.
+	 */
+	public static final Feature BOB_PITCH = Feature.of("bob_pitch", Category.CAMERA, Kind.DISPLAY);
+
+	/**
+	 * Which way the camera tilts when the player is hurt: always the same way in 1.8.9, where the client never learned the
+	 * direction of the hit; now it depends on where the hit came from.
+	 */
+	public static final Feature HURT_TILT = Feature.of("hurt_tilt", Category.CAMERA, Kind.DISPLAY);
+
+	/**
+	 * The direction the client picks the targeted block or entity in: in 1.8.9 the head's yaw, which only follows the
+	 * camera once per tick, so a click right after turning still aims where the player looked before; now the camera's.
+	 */
+	public static final Feature TARGET_LAG = Feature.of("target_lag", Category.CAMERA, Kind.CLIENT_FEEL);
+
 	public static final List<Feature> ALL = List.of(VELOCITY_CUTOFF, COLLISION_ORDER, STEP_UP, SNEAK_EDGE, MOVEMENT_BLOCK,
-			LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER, SNEAK_EYE, SNEAK_BOX, POSES);
+			LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER, SNEAK_EYE, SNEAK_BOX, POSES,
+			SNEAK_CAMERA, BOB_PITCH, HURT_TILT, TARGET_LAG);
 
 	private Features() {
 	}

@@ -117,5 +117,21 @@
 	"feature.version.poses": "Swimming and Crawling",
 	"feature.version.poses.description": "Whether you swim under water and crawl in low gaps.",
 	"feature.version.poses.1.8.9": "1.8.9: neither; you always stand.",
-	"feature.version.poses.current": "Now: sprinting under water swims, and low gaps make you crawl."
+	"feature.version.poses.current": "Now: sprinting under water swims, and low gaps make you crawl.",
+	"feature.version.sneak_camera": "Sneak Camera",
+	"feature.version.sneak_camera.description": "How the camera follows your eye height, for example when you sneak.",
+	"feature.version.sneak_camera.1.8.9": "1.8.9: it moves there at once.",
+	"feature.version.sneak_camera.current": "Now: it glides there over a few ticks.",
+	"feature.version.bob_pitch": "Bobbing Pitch",
+	"feature.version.bob_pitch.description": "Whether view bobbing tilts the camera with your vertical speed in the air.",
+	"feature.version.bob_pitch.1.8.9": "1.8.9: it does, more the faster you rise or fall.",
+	"feature.version.bob_pitch.current": "Now: it does not.",
+	"feature.version.hurt_tilt": "Hurt Tilt",
+	"feature.version.hurt_tilt.description": "Which way the camera tilts when you are hurt.",
+	"feature.version.hurt_tilt.1.8.9": "1.8.9: always the same way.",
+	"feature.version.hurt_tilt.current": "Now: it depends on where the hit came from.",
+	"feature.version.target_lag": "Targeting Delay",
+	"feature.version.target_lag.description": "Where your clicks aim right after you turn.",
+	"feature.version.target_lag.1.8.9": "1.8.9: where you looked at the last tick, up to 1/20 s ago.",
+	"feature.version.target_lag.current": "Now: where the camera looks."
 }

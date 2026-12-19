@@ -117,5 +117,21 @@
 	"feature.version.poses": "游泳和爬行",
 	"feature.version.poses.description": "在水下会不会游泳，在矮的空隙里会不会爬行。",
 	"feature.version.poses.1.8.9": "1.8.9：都不会，你总是站着。",
-	"feature.version.poses.current": "现在：在水下疾跑会游泳，矮的空隙会让你爬行。"
+	"feature.version.poses.current": "现在：在水下疾跑会游泳，矮的空隙会让你爬行。",
+	"feature.version.sneak_camera": "潜行镜头",
+	"feature.version.sneak_camera.description": "镜头怎样跟随视线高度，比如潜行时。",
+	"feature.version.sneak_camera.1.8.9": "1.8.9：立刻移动到位。",
+	"feature.version.sneak_camera.current": "现在：用几刻的时间平滑移动过去。",
+	"feature.version.bob_pitch": "视角摇晃俯仰",
+	"feature.version.bob_pitch.description": "在空中时，视角摇晃会不会随竖直速度让镜头上下倾斜。",
+	"feature.version.bob_pitch.1.8.9": "1.8.9：会，上升或下落越快倾斜越多。",
+	"feature.version.bob_pitch.current": "现在：不会。",
+	"feature.version.hurt_tilt": "受伤倾斜",
+	"feature.version.hurt_tilt.description": "受伤时镜头往哪边倾斜。",
+	"feature.version.hurt_tilt.1.8.9": "1.8.9：总是同一个方向。",
+	"feature.version.hurt_tilt.current": "现在：取决于攻击来自哪个方向。",
+	"feature.version.target_lag": "选目标延迟",
+	"feature.version.target_lag.description": "刚转动视角后，点击瞄准的方向。",
+	"feature.version.target_lag.1.8.9": "1.8.9：上一刻看着的方向，最多比镜头慢 1/20 秒。",
+	"feature.version.target_lag.current": "现在：镜头看着的方向。"
 }

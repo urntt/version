@@ -3,6 +3,11 @@
 	"package": "com.urntt.version.client.mixin",
 	"compatibilityLevel": "JAVA_${java_version}",
 	"client": [
+		"camera.CameraMixin",
+		"camera.EntityPickMixin",
+		"camera.GameRendererMixin",
+		"camera.LocalPlayerCameraMixin",
+		"camera.LocalPlayerPickMixin",
 		"movement.LivingEntityMixin",
 		"movement.LocalPlayerMixin",
 		"movement.LocalPlayerSprintMixin"
