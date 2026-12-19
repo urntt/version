@@ -6,7 +6,7 @@ English | [中文](#中文)
 
 A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of how the game feels, which Minecraft version it behaves like, and combine the choices freely. The first goal is the feel of Minecraft 1.8.9 on the latest release: movement and poses, the camera and the mouse, attacking, placing and breaking blocks, first-person animations, the HUD, the server's combat and survival rules, block collision shapes, and sounds.
 
-**The mod is under development and has no release yet.** This page describes what it is being built to do.
+**The mod is under development and has no release yet.** The first feature works; the others are being added one at a time. [docs/behavior.md](docs/behavior.md) lists every difference verified in the code of both versions.
 
 - Every feature can be set on its own to the behavior of 1.8.9 or of the current release, and presets set all of them at once.
 - Everything starts on the current release's behavior, so installing the mod changes nothing until you choose.
@@ -17,11 +17,63 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 **Read this before using the mod in multiplayer.**
 
 - **Anti-cheat.** Many features change how your player moves, when your attacks happen, which entities your hits reach, or how you collide with blocks. Servers that run anti-cheat systems may detect this and set your movement back, kick you, or ban you, and using these features may break a server's rules. The mod does not try to hide itself from or bypass any anti-cheat. Check each server's rules first, and use it in multiplayer at your own risk.
-- **Disabled on servers by default.** On servers without the mod, every feature that changes movement, timing, hit detection, or server-side rules stays off until you allow the server in the multiplayer settings. Features that only change what you see or hear are not limited. In OneConfig mode there is no multiplayer limit: once you turn the mod on there, your choices apply on every server.
+- **Disabled on servers by default.** On servers without the mod, every feature that changes movement, timing, hit detection, or server-side rules stays off until you allow the server in the multiplayer settings. Features that only change what you see or hear are not limited.
 - **Disagreeing with the server.** If you choose a different version than the server uses, or decline a server's suggestion, your game and the server work by different rules. Expect rubber-banding, blocks that reappear, hits that do not count, or getting stuck.
 - **Server-side rules affect everyone.** On a server or in a world where the server-side features are on, they change the rules for every player and every mob, for example combat balance, armor, regeneration, and golden apples.
-- **Not the old game.** The old behavior is reproduced inside the current game, not by running old code, so some details cannot be identical. The documentation will list them.
+- **Not the old game.** The old behavior is reproduced inside the current game, not by running old code, so some details cannot be identical. [docs/behavior.md](docs/behavior.md) describes each one.
 - **Other mods.** Mods that change the same things, such as combat, animation, or protocol mods, may conflict with this one.
+
+## Features
+
+| Feature | Kind | 1.8.9 | Current release |
+| --- | --- | --- | --- |
+| Velocity Cutoff | Client feel | Each axis of your speed is set to 0 on its own below 0.005 blocks per tick, so your highest jump is 1.24919 blocks. | Your horizontal speed is set to 0 below 0.003, and your vertical speed below 0.003, so your highest jump is 1.25220 blocks. |
+
+Each feature has a kind, which decides where it applies:
+
+- **Display** features only change what you see, hear, or how your mouse feels. They apply everywhere.
+- **Client feel** features change your movement, timing, or hits. On servers without the mod they follow the multiplayer mode; servers with the mod suggest a version.
+- **Server rule** features are computed by the server. On a server with the mod, its setting applies to everyone.
+
+## Installation
+
+1. Install [Fabric Loader](https://fabricmc.net/use/) and [Fabric API](https://modrinth.com/mod/fabric-api).
+2. Download the jar from this repository's [Releases](https://github.com/urntt/version/releases) page once there is one. Each release supports a single Minecraft version, shown after the `+` in its version number. For example, `1.0.0+26.4.1` is for Minecraft 26.4.1.
+3. Put the jar into your `.minecraft/mods` folder. To let a server apply and suggest versions, also put it, with Fabric API, into the server's `mods` folder.
+
+[Mod Menu](https://modrinth.com/mod/modmenu) is optional. When installed, it opens the mod's configuration screen from its mod list.
+
+## Usage
+
+The mod adds two key bindings in **Options → Controls → Key Binds**, both unbound by default:
+
+- **Toggle version** turns the mod on or off and shows the new state on the action bar. While it is off, everything behaves like the current release. On a server without the mod that the multiplayer mode rules out, it says that only the display features change there.
+- **Open version Settings** opens the configuration screen. With Mod Menu installed, you can also open it from the mod list.
+
+The configuration screen, from top to bottom:
+
+- **Mode.** **Disabled**: every feature behaves like the current release, and the toggle key changes nothing. **Custom**: the settings on the screen apply.
+- **Presets.** **All 26.4.1** and **All 1.8.9** set every feature at once. You can still change each one afterwards.
+- **version.** The main toggle, the same one the toggle key switches.
+- **One section per category**, with a button per feature that chooses its version. Its tooltip explains the feature, how the chosen version behaves, and its kind. Next to client feel and server rule features, **Follow Server** decides whether a server with the mod chooses the version for you (on by default). Turn it off to keep your own choice, even though your game and the server then disagree.
+- **Defaults**, **Reset to Default**, and **Multiplayer**, as in the author's other mods: the state of the main toggle a reset restores in singleplayer and on servers, whether every world or the first world after restarting the game starts from it, and the **Multiplayer Mode** (**Disabled** by default, **Whitelist**, or **Blacklist**) with its **Server List**, which decides on which servers without the mod the client feel and server rule features may work.
+
+Settings are saved to `config/version.json` as soon as you change them. In singleplayer, and in worlds you open to LAN, the world follows your own choices; players who join your LAN world receive them as suggestions.
+
+## Servers
+
+A dedicated server with the mod applies the server rule features to everyone, and sends its versions of the client feel and server rule features to players who have the mod. Its settings are in `config/version-server.json`, which lists every feature; every feature starts on the current release.
+
+The mod adds subcommands to vanilla's `/version`, which keeps its own output when run without arguments. On a dedicated server vanilla requires gamemaster permission (level 2) for `/version`, and so do the subcommands:
+
+| Command | Effect |
+| --- | --- |
+| `/version rules` | Lists the server's version of each feature it suggests. |
+| `/version set <feature> <version>` | Sets one feature, for example `/version set velocity_cutoff 1.8.9`. |
+| `/version preset <version>` | Sets every feature to `1.8.9` or `current`. |
+| `/version reload` | Reads `config/version-server.json` again. |
+
+In singleplayer and LAN worlds, the world follows the host's settings screen instead, and the commands that change settings say so.
 
 ## Development
 
@@ -33,6 +85,22 @@ Building requires the JDK version set by `java_version` in `gradle.properties`.
 
 The jar is written to `build/libs/`.
 
+Run the client game tests, which start Minecraft and measure every feature in both of its versions in singleplayer and on a local dedicated server, and check the configuration, the settings screen and its tooltips, the key bindings, the server's suggestions, the command, and the multiplayer modes:
+
+```bash
+./gradlew runClientGameTest
+```
+
+The game tests need a display. On a headless Linux machine, run them under Xvfb. Xvfb offers no sRGB-capable OpenGL visuals, so install Mesa's Vulkan driver (`mesa-vulkan-drivers` on Ubuntu), which renders on the CPU. The test run lets the game's Vulkan backend use such a CPU device, which it skips otherwise:
+
+```bash
+xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClientGameTest
+```
+
+Screenshots taken by the tests are saved to `build/run/clientGameTest/screenshots/`.
+
+The multiplayer tests start a local dedicated server, so the test setup in `build.gradle` accepts the [Minecraft EULA](https://aka.ms/MinecraftEULA) for that test server.
+
 ## License
 
 [MIT](LICENSE)
@@ -43,7 +111,7 @@ The jar is written to `build/libs/`.
 
 一个 Minecraft: Java Edition 的 Fabric 模组。游戏手感的每一部分都可以单独选择按哪个 Minecraft 版本的样子运行，并且可以自由组合。第一个目标是在最新版里还原 Minecraft 1.8.9 的手感，包括移动与姿态、视角与鼠标、攻击、放置和挖掘方块、第一人称动画、HUD、服务器的战斗与生存规则、方块碰撞箱和音效。
 
-**该模组仍在开发中，尚未发布。** 本页介绍的是它要实现的功能。
+**该模组仍在开发中，尚未发布。** 第一项功能已经可用，其余的会逐项加入。[docs/behavior.md](docs/behavior.md) 列出了在两个版本的代码里核实过的每一处差异。
 
 - 每项功能都可以单独设为 1.8.9 或当前版本的行为，预设可以一次设置全部功能。
 - 所有功能默认都是当前版本的行为，装上模组后，在你选择之前什么都不会改变。
@@ -54,11 +122,63 @@ The jar is written to `build/libs/`.
 **在多人游戏中使用前请先阅读。**
 
 - **反作弊。** 许多功能会改变你的移动方式、攻击时机、攻击能打到哪些实体，以及你和方块的碰撞。运行反作弊系统的服务器可能会检测到这些改动，导致你的移动被拉回、被踢出或被封禁，使用这些功能也可能违反服务器规则。该模组不会尝试隐藏自己或绕过任何反作弊系统。请先查看各服务器的规则，并自行承担在多人游戏中使用的风险。
-- **在服务器上默认禁用。** 在没装该模组的服务器上，所有会改变移动、时机、命中判定或服务端规则的功能都保持关闭，直到你在多人游戏设置中允许该服务器。只改变画面或声音的功能不受限制。OneConfig 模式没有多人游戏限制：在那里开启模组后，你的选择会在每个服务器上生效。
+- **在服务器上默认禁用。** 在没装该模组的服务器上，所有会改变移动、时机、命中判定或服务端规则的功能都保持关闭，直到你在多人游戏设置中允许该服务器。只改变画面或声音的功能不受限制。
 - **与服务器不一致。** 如果你选择了和服务器不同的版本，或者不接受服务器的建议，你的游戏和服务器会按不同的规则运行，可能出现被拉回、方块重新出现、攻击不生效或被卡住等问题。
 - **服务端规则影响所有人。** 在开启了服务端功能的服务器或世界里，规则会对所有玩家和生物生效，例如战斗平衡、护甲、生命恢复和金苹果。
-- **不是旧版游戏本身。** 旧版行为是在当前版本的游戏里复刻的，并不是运行旧代码，所以有些细节无法完全相同。文档会列出这些差异。
+- **不是旧版游戏本身。** 旧版行为是在当前版本的游戏里复刻的，并不是运行旧代码，所以有些细节无法完全相同。[docs/behavior.md](docs/behavior.md) 逐项说明了这些细节。
 - **其他模组。** 修改同样内容的模组（例如战斗、动画或协议类模组）可能与该模组冲突。
+
+## 功能
+
+| 功能 | 类别 | 1.8.9 | 当前版本 |
+| --- | --- | --- | --- |
+| 小速度归零 | 客户端手感 | 速度的每个方向分别在低于每刻 0.005 格时归零，所以最高跳 1.24919 格。 | 水平速度低于 0.003 时归零，竖直速度低于 0.003 时归零，所以最高跳 1.25220 格。 |
+
+每项功能都有一个类别，决定它在哪里生效：
+
+- **显示**类功能只改变你看到、听到的内容或鼠标手感，在哪里都生效。
+- **客户端手感**类功能改变你的移动、时机或命中。在没装模组的服务器上受多人游戏模式限制；装了模组的服务器会给出建议的版本。
+- **服务端规则**类功能由服务器计算。在装了模组的服务器上，服务器的设置对所有人生效。
+
+## 安装
+
+1. 安装 [Fabric Loader](https://fabricmc.net/use/) 和 [Fabric API](https://modrinth.com/mod/fabric-api)。
+2. 发布后，从仓库的[发布页](https://github.com/urntt/version/releases)下载模组。每个模组版本都支持一个特定的 Minecraft 版本（模组版本号中加号后面那部分就对应这个版本的模组支持的 Minecraft 版本，比如模组版本 `1.0.0+26.4.1` 对应 Minecraft 26.4.1）。
+3. 将下载的模组 jar 放进 `.minecraft/mods` 文件夹。如果想让服务器应用并建议版本，也把它和 Fabric API 一起放进服务器的 `mods` 文件夹。
+
+可选安装 [Mod Menu](https://modrinth.com/mod/modmenu)。安装后，该模组的配置界面可以从它的模组列表中打开。
+
+## 使用
+
+该模组在**选项 → 按键控制 → 按键绑定**中添加了两个可绑定项，默认均未绑定：
+
+- **切换 version** 会开启或关闭模组并在动作栏中提示。关闭时，一切都和当前版本一样。在多人游戏模式排除的、没装模组的服务器上，会提示那里只有显示类功能会变化。
+- **打开 version 设置**会打开配置界面。若安装了 Mod Menu，也可以从模组列表打开。
+
+配置界面从上到下依次是：
+
+- **模式。** **禁用**：所有功能都和当前版本一样，切换键也不会改变任何设置。**自定义**：使用界面上的设置。
+- **预设。** **全部 26.4.1** 和**全部 1.8.9** 会一次设置所有功能，之后仍可以逐项修改。
+- **version。** 总开关，就是切换键切换的那个设置。
+- **每个类别一节**，每项功能一个按钮，用来选择它的版本。按钮的提示会说明这项功能、所选版本的行为以及它的类别。客户端手感和服务端规则类功能旁边还有**跟随服务器**，决定是否由装了模组的服务器替你选择版本（默认开启）。关闭后会使用你自己的选择，即使你的游戏会和服务器不一致。
+- **默认值**、**重置为默认**和**多人游戏**，和作者其他模组一样：重置时在单人游戏和服务器上恢复的总开关状态；是否每个世界都从默认状态开始，或者重新启动游戏后的第一个世界从默认状态开始；以及**多人游戏模式**（默认**禁用**，可选**白名单**或**黑名单**）和**服务器列表**，决定在哪些没装模组的服务器上，客户端手感和服务端规则类功能可以生效。
+
+设置一改就会保存到 `config/version.json`。在单人游戏和你开放到局域网的世界里，世界使用你自己的选择；加入你局域网世界的玩家会把它们当作建议收到。
+
+## 服务器
+
+装了该模组的专用服务器会对所有人应用服务端规则类功能，并把自己的客户端手感和服务端规则类功能的版本发给装了模组的玩家。服务器的设置保存在 `config/version-server.json`，里面列出了每项功能，所有功能默认都是当前版本。
+
+该模组为原版的 `/version` 添加了子命令，不带参数运行 `/version` 时仍是原版的输出。在专用服务器上，原版要求游戏管理员权限（2 级）才能使用 `/version`，子命令也一样：
+
+| 命令 | 作用 |
+| --- | --- |
+| `/version rules` | 列出服务器为每项建议的功能使用的版本。 |
+| `/version set <功能> <版本>` | 设置一项功能，例如 `/version set velocity_cutoff 1.8.9`。 |
+| `/version preset <版本>` | 把所有功能设为 `1.8.9` 或 `current`。 |
+| `/version reload` | 重新读取 `config/version-server.json`。 |
+
+在单人游戏和局域网世界里，世界跟随房主的设置界面，修改设置的命令会提示这一点。
 
 ## 开发
 
@@ -69,6 +189,22 @@ The jar is written to `build/libs/`.
 ```
 
 构建出的 jar 位于 `build/libs/`。
+
+运行客户端游戏测试。测试会启动 Minecraft，在单人游戏和本地专用服务器上测量每项功能在两个版本下的表现，并检查配置、设置界面和提示框、按键、服务器的建议、命令以及多人游戏模式：
+
+```bash
+./gradlew runClientGameTest
+```
+
+游戏测试需要显示器。在无界面的 Linux 机器上，请在 Xvfb 下运行。Xvfb 不提供支持 sRGB 的 OpenGL 视觉，所以需要安装 Mesa 的 Vulkan 驱动（Ubuntu 上是 `mesa-vulkan-drivers`），它在 CPU 上渲染。测试运行会允许游戏的 Vulkan 后端使用这种 CPU 设备，否则游戏会跳过它：
+
+```bash
+xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClientGameTest
+```
+
+测试截图保存在 `build/run/clientGameTest/screenshots/`。
+
+多人游戏测试会启动一个本地专用服务器，所以 `build.gradle` 中的测试设置会为这个测试服务器接受 [Minecraft EULA](https://aka.ms/MinecraftEULA)。
 
 ## 许可证
 

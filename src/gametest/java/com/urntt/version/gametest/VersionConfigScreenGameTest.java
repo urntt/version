@@ -1,0 +1,348 @@
+package com.urntt.version.gametest;
+
+import static com.urntt.version.gametest.TestSupport.LOGGER;
+import static com.urntt.version.gametest.TestSupport.check;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.Window;
+import com.urntt.version.client.VersionClient;
+import com.urntt.version.client.config.ConfigMode;
+import com.urntt.version.client.config.MultiplayerMode;
+import com.urntt.version.client.config.SceneRules;
+import com.urntt.version.client.config.SettingKeys;
+import com.urntt.version.client.config.VersionConfig;
+import com.urntt.version.client.config.VersionConfigScreen;
+import com.urntt.version.client.config.VersionValues;
+import com.urntt.version.feature.Features;
+import com.urntt.version.feature.GameVersion;
+import com.urntt.version.gametest.mixin.AbstractWidgetAccessor;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Predicate;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractSelectionList;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.contents.TranslatableContents;
+
+/**
+ * Checks the configuration modes and the settings screen. It runs before the tests that join a world, because the
+ * run directory starts empty, so no mode has been chosen yet. It leaves custom mode selected.
+ */
+@SuppressWarnings("UnstableApiUsage")
+public final class VersionConfigScreenGameTest implements FabricClientGameTest {
+	/** Screenshots of the screen from top to bottom stop after this many, even if it is longer. */
+	private static final int MAX_SCREENSHOT_PARTS = 12;
+	/** Heights in the list, from its top (0) to its bottom (1), at which each tooltip is checked. */
+	private static final double[] HOVER_HEIGHTS = {0.0, 0.25, 0.5, 0.75, 1.0};
+	/** Scrolling to a widget stops after this many steps. */
+	private static final int MAX_SCROLL_STEPS = 40;
+	/** GUI pixels per step when scrolling to a widget. */
+	private static final double SCROLL_STEP = 12;
+	/** Scroll notches between two screenshots of the screen. */
+	private static final int SCROLL_PER_PART = 3;
+	/** The main toggle, the four default and reset toggles, and the multiplayer mode. */
+	private static final int OTHER_SETTING_CYCLES = 1 + 4 + 1;
+
+	@Override
+	public void runTest(final ClientGameTestContext context) {
+		VersionConfig config = VersionClient.config();
+		check(config.storedMode() == null, "no mode should be chosen yet, was " + config.storedMode());
+		check(config.effectiveMode() == ConfigMode.CUSTOM, "without a choice, custom mode should apply");
+		VersionValues applied = context.computeOnClient(client -> VersionValues.copyOf(config.effective()));
+		check(applied.equals(VersionValues.DEFAULTS), "the defaults should apply, was " + applied);
+
+		context.setScreen(() -> new VersionConfigScreen(null));
+		parkCursor(context);
+		context.takeScreenshot("version-config-default");
+		checkSettingWidgets(context, true);
+
+		clickWidget(context, widget -> widget instanceof CycleButton<?> cycle && cycle.getValue() instanceof ConfigMode);
+		context.waitForScreen(VersionConfigScreen.class);
+		// The option list positions its widgets while rendering, so let the new screen render before the next click.
+		context.waitTicks(2);
+		check(config.storedMode() == ConfigMode.DISABLED, "the mode button should switch to disabled, was " + config.storedMode());
+		check(VersionConfig.load(VersionConfig.defaultPath()).storedMode() == ConfigMode.DISABLED, "the mode should be saved");
+		check(VersionValues.copyOf(config.effective()).equals(VersionValues.DISABLED), "disabled mode applies the disabled values");
+		checkSettingWidgets(context, false);
+		parkCursor(context);
+		context.takeScreenshot("version-config-disabled");
+
+		clickWidget(context, widget -> widget instanceof CycleButton<?> cycle && cycle.getValue() instanceof ConfigMode);
+		context.waitForScreen(VersionConfigScreen.class);
+		// The option list positions its widgets while rendering, so let the new screen render before the next click.
+		context.waitTicks(2);
+		check(config.storedMode() == ConfigMode.CUSTOM, "the mode button should switch back to custom");
+
+		clickWidget(context, widget -> isPreset(widget, GameVersion.V1_8_9));
+		context.waitForScreen(VersionConfigScreen.class);
+		// The option list positions its widgets while rendering, so let the new screen render before the next click.
+		context.waitTicks(2);
+		check(Features.ALL.stream().allMatch(feature -> config.choices().get(feature) == GameVersion.V1_8_9),
+				"the 1.8.9 preset should set every feature to 1.8.9, was " + config.choices());
+		context.runOnClient(client -> check(widgets(client).stream()
+						.filter(widget -> widget instanceof CycleButton<?> cycle && cycle.getValue() instanceof GameVersion)
+						.allMatch(widget -> ((CycleButton<?>) widget).getValue() == GameVersion.V1_8_9),
+				"after the preset every version button should show 1.8.9"));
+		parkCursor(context);
+		context.takeScreenshot("version-config-preset-1.8.9");
+		clickWidget(context, widget -> isPreset(widget, GameVersion.CURRENT));
+		context.waitForScreen(VersionConfigScreen.class);
+		// The option list positions its widgets while rendering, so let the new screen render before the next click.
+		context.waitTicks(2);
+		check(Features.ALL.stream().allMatch(feature -> config.choices().get(feature) == GameVersion.CURRENT),
+				"the current preset should set every feature to the current release");
+
+		context.runOnClient(client -> {
+			config.setMultiplayerMode(MultiplayerMode.WHITELIST);
+			config.setServers(List.of("mc.example.com", "192.168.1.5"));
+		});
+		for (String language : List.of("en_us", "zh_cn")) {
+			setLanguage(context, language);
+			screenshotAllOptions(context, language);
+			checkTooltips(context);
+		}
+		setLanguage(context, "en_us");
+		context.runOnClient(client -> {
+			config.setMultiplayerMode(SceneRules.DEFAULTS.multiplayerMode());
+			config.setServers(SceneRules.DEFAULTS.servers());
+		});
+		context.setScreen(() -> null);
+	}
+
+	/**
+	 * Every feature has a version button, every suggested one a follow server toggle next to it, and the other
+	 * settings are there. All of them can only be edited in custom mode.
+	 */
+	private static void checkSettingWidgets(final ClientGameTestContext context, final boolean editable) {
+		long suggested = Features.ALL.stream().filter(feature -> feature.kind().isSuggested()).count();
+		context.runOnClient(client -> {
+			List<AbstractWidget> all = widgets(client);
+			List<AbstractWidget> versions = all.stream()
+					.filter(widget -> widget instanceof CycleButton<?> cycle && cycle.getValue() instanceof GameVersion)
+					.toList();
+			List<AbstractWidget> follow = all.stream().filter(widget -> hasKey(widget, SettingKeys.FOLLOW_SERVER)).toList();
+			List<AbstractWidget> others = all.stream()
+					.filter(widget -> widget instanceof CycleButton<?> cycle
+							&& (cycle.getValue() instanceof Boolean || cycle.getValue() instanceof MultiplayerMode)
+							&& !hasKey(widget, SettingKeys.FOLLOW_SERVER))
+					.toList();
+			check(versions.size() == Features.ALL.size(), "expected a version button per feature, found " + versions.size());
+			check(follow.size() == suggested, "expected " + suggested + " follow server toggles, found " + follow.size());
+			check(others.size() == OTHER_SETTING_CYCLES, "expected " + OTHER_SETTING_CYCLES + " other settings, found "
+					+ others.size());
+			List<AbstractWidget> settings = new ArrayList<>(versions);
+			settings.addAll(follow);
+			settings.addAll(others);
+			settings.addAll(all.stream().filter(widget -> widget instanceof Button
+					&& (hasKey(widget, SettingKeys.PRESET) || hasKey(widget, SettingKeys.EDIT_SERVERS))).toList());
+			check(settings.stream().allMatch(widget -> widget.active == editable),
+					"settings should " + (editable ? "be editable" : "be greyed out"));
+		});
+	}
+
+	/**
+	 * Hovers every widget that has a tooltip, top to bottom, and checks that vanilla draws the whole tooltip inside the
+	 * window. The tests run in the smallest window the game allows (854 x 480), where a tall tooltip that does not fit
+	 * below its widget is placed above it and can run off the top.
+	 */
+	private static void checkTooltips(final ClientGameTestContext context) {
+		context.setScreen(() -> new VersionConfigScreen(null));
+		parkCursor(context);
+		int count = context.computeOnClient(client -> tooltipWidgets(client).size());
+		for (int index = 0; index < count; index++) {
+			int current = index;
+			for (int step = 0; step < MAX_SCROLL_STEPS && !context.computeOnClient(client -> inView(client, tooltipWidgets(client).get(current))); step++) {
+				context.runOnClient(client -> optionsList(client).setScrollAmount(optionsList(client).scrollAmount() + SCROLL_STEP));
+				context.waitTicks(2);
+			}
+			String name = context.computeOnClient(client -> tooltipWidgets(client).get(current).getMessage().getString());
+			// Where vanilla puts a tooltip depends on where its widget is, so check it at several heights in the list.
+			for (double height : HOVER_HEIGHTS) {
+				context.runOnClient(client -> {
+					AbstractSelectionList<?> list = optionsList(client);
+					AbstractWidget widget = tooltipWidgets(client).get(current);
+					double target = list.getY() + height * (list.getHeight() - widget.getHeight());
+					list.setScrollAmount(list.scrollAmount() + widget.getY() - target);
+				});
+				context.waitTicks(2);
+				if (!context.computeOnClient(client -> inView(client, tooltipWidgets(client).get(current)))) {
+					continue;
+				}
+				double[] position = context.computeOnClient(client -> center(client, tooltipWidgets(client).get(current)));
+				TooltipRecorder.clear();
+				context.getInput().setCursorPos(position[0], position[1]);
+				context.waitTicks(2);
+				TooltipRecorder.Drawn drawn = TooltipRecorder.last();
+				check(drawn != null, "hovering " + name + " should show its tooltip");
+				check(drawn.fits(), "the tooltip of " + name + " does not fit the window at " + height + " of the list: " + drawn);
+				parkCursor(context);
+			}
+		}
+		parkCursor(context);
+	}
+
+	private static List<AbstractWidget> tooltipWidgets(final Minecraft client) {
+		return widgets(client).stream()
+				.filter(widget -> !(widget instanceof AbstractSelectionList<?>)
+						&& ((AbstractWidgetAccessor) widget).versionTest$tooltip().get() != null)
+				.toList();
+	}
+
+	private static boolean inView(final Minecraft client, final AbstractWidget widget) {
+		AbstractSelectionList<?> list = optionsList(client);
+		return widget.getY() >= list.getY() && widget.getBottom() <= list.getBottom();
+	}
+
+	/** The center of a widget, in the cursor coordinates the test input uses. */
+	private static double[] center(final Minecraft client, final AbstractWidget widget) {
+		Window window = client.getWindow();
+		double scale = window.getScreenWidth() / (double) window.getGuiScaledWidth();
+		return new double[] {(widget.getX() + widget.getWidth() / 2.0) * scale, (widget.getY() + widget.getHeight() / 2.0) * scale};
+	}
+
+	private static boolean isPreset(final AbstractWidget widget, final GameVersion version) {
+		return widget instanceof Button && widget.getMessage().getContents() instanceof TranslatableContents contents
+				&& contents.getKey().equals(SettingKeys.PRESET) && contents.getArgs().length == 1
+				&& contents.getArgs()[0] instanceof net.minecraft.network.chat.Component label
+				&& label.getString().equals(version.displayName());
+	}
+
+	/**
+	 * Shows the whole screen from top to bottom, a few rows at a time, and the tooltip of the first version button.
+	 */
+	private static void screenshotAllOptions(final ClientGameTestContext context, final String language) {
+		context.setScreen(() -> new VersionConfigScreen(null));
+		parkCursor(context);
+		double[] center = context.computeOnClient(client -> {
+			Window window = client.getWindow();
+			return new double[] {window.getScreenWidth() / 2.0, window.getScreenHeight() / 2.0};
+		});
+		double previous = -1;
+		for (int part = 0; part < MAX_SCREENSHOT_PARTS; part++) {
+			double scrolled = context.computeOnClient(client -> optionsList(client).scrollAmount());
+			if (scrolled == previous) {
+				break;
+			}
+			previous = scrolled;
+			context.takeScreenshot("version-config-" + language + "-part-" + part);
+			context.getInput().setCursorPos(center[0], center[1]);
+			context.getInput().scroll(-SCROLL_PER_PART);
+			parkCursor(context);
+		}
+
+		context.setScreen(() -> new VersionConfigScreen(null));
+		context.waitTicks(2);
+		// A list positions the widgets of a row only while it draws the row, so scroll until the button is drawn in view.
+		for (int step = 0; step < MAX_SCROLL_STEPS && !context.computeOnClient(VersionConfigScreenGameTest::firstVersionButtonInView); step++) {
+			context.runOnClient(client -> optionsList(client).setScrollAmount(optionsList(client).scrollAmount() + SCROLL_STEP));
+			context.waitTicks(2);
+		}
+		double[] button = context.computeOnClient(client -> {
+			AbstractWidget first = widgets(client).stream()
+					.filter(widget -> widget instanceof CycleButton<?> cycle && cycle.getValue() instanceof GameVersion)
+					.findFirst()
+					.orElseThrow();
+			Window window = client.getWindow();
+			double scale = window.getScreenWidth() / (double) window.getGuiScaledWidth();
+			return new double[] {(first.getX() + first.getWidth() / 2.0) * scale, (first.getY() + first.getHeight() / 2.0) * scale};
+		});
+		context.getInput().setCursorPos(button[0], button[1]);
+		context.waitTicks(2);
+		context.takeScreenshot("version-config-" + language + "-feature-tooltip");
+		parkCursor(context);
+		LOGGER.info("Screenshots of the configuration screen in {}", language.toLowerCase(Locale.ROOT));
+	}
+
+	private static boolean firstVersionButtonInView(final Minecraft client) {
+		AbstractSelectionList<?> list = optionsList(client);
+		return widgets(client).stream()
+				.filter(widget -> widget instanceof CycleButton<?> cycle && cycle.getValue() instanceof GameVersion)
+				.findFirst()
+				.map(widget -> widget.getY() >= list.getY() && widget.getBottom() <= list.getBottom() - widget.getHeight() * 2)
+				.orElse(false);
+	}
+
+	private static AbstractSelectionList<?> optionsList(final Minecraft client) {
+		return widgets(client).stream()
+				.filter(widget -> widget instanceof AbstractSelectionList<?>)
+				.map(widget -> (AbstractSelectionList<?>) widget)
+				.findFirst()
+				.orElseThrow(() -> new AssertionError("the screen has no option list"));
+	}
+
+	private static void setLanguage(final ClientGameTestContext context, final String code) {
+		CompletableFuture<Void> reload = context.computeOnClient(client -> {
+			client.getLanguageManager().setSelected(code);
+			client.options.languageCode = code;
+			return client.reloadResourcePacks();
+		});
+		context.waitFor(client -> reload.isDone() && client.gui.overlay() == null);
+	}
+
+	/** Clicks the first widget of the open screen that matches, with the real mouse. */
+	private static void clickWidget(final ClientGameTestContext context, final Predicate<AbstractWidget> matches) {
+		double[] position = context.computeOnClient(client -> {
+			AbstractWidget widget = widgets(client).stream()
+					.filter(matches)
+					.findFirst()
+					.orElseThrow(() -> new AssertionError("widget to click not found"));
+			Window window = client.getWindow();
+			double scale = window.getScreenWidth() / (double) window.getGuiScaledWidth();
+			return new double[] {(widget.getX() + widget.getWidth() / 2.0) * scale, (widget.getY() + widget.getHeight() / 2.0) * scale};
+		});
+		context.getInput().setCursorPos(position[0], position[1]);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		context.waitTick();
+	}
+
+	/** Moves the cursor into a corner, so that no tooltip covers the screenshot. */
+	private static void parkCursor(final ClientGameTestContext context) {
+		context.getInput().setCursorPos(0, 0);
+		context.waitTicks(2);
+	}
+
+	/** Whether the widget's message, or its caption for a cycle button, is the translation of {@code key}. */
+	private static boolean hasKey(final AbstractWidget widget, final String key) {
+		if (widget.getMessage().getContents() instanceof TranslatableContents contents) {
+			if (contents.getKey().equals(key)) {
+				return true;
+			}
+			// A cycle button's message is "caption: value", built with options.generic_value.
+			for (Object arg : contents.getArgs()) {
+				if (arg instanceof net.minecraft.network.chat.Component component
+						&& component.getContents() instanceof TranslatableContents caption && caption.getKey().equals(key)) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	private static List<AbstractWidget> widgets(final Minecraft client) {
+		Screen screen = Objects.requireNonNull(client.gui.screen(), "no screen is open");
+		List<AbstractWidget> widgets = new ArrayList<>();
+		collect(screen.children(), widgets);
+		return widgets;
+	}
+
+	private static void collect(final List<? extends GuiEventListener> listeners, final List<AbstractWidget> widgets) {
+		for (GuiEventListener listener : listeners) {
+			if (listener instanceof AbstractWidget widget) {
+				widgets.add(widget);
+			}
+			if (listener instanceof ContainerEventHandler container) {
+				collect(container.children(), widgets);
+			}
+		}
+	}
+}

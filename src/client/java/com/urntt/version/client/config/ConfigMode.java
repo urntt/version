@@ -1,0 +1,31 @@
+package com.urntt.version.client.config;
+
+import com.google.gson.annotations.SerializedName;
+import net.minecraft.network.chat.Component;
+
+/**
+ * Where the settings come from.
+ */
+public enum ConfigMode {
+	/** Every feature behaves like the current release, and the toggle key changes nothing. */
+	@SerializedName("disabled")
+	DISABLED("disabled"),
+
+	/** The mod's own settings apply. */
+	@SerializedName("custom")
+	CUSTOM("custom");
+
+	private final String id;
+
+	ConfigMode(final String id) {
+		this.id = id;
+	}
+
+	public Component label() {
+		return Component.translatable(SettingKeys.MODE + "." + this.id);
+	}
+
+	public Component description() {
+		return Component.translatable(SettingKeys.MODE + "." + this.id + SettingKeys.DESCRIPTION);
+	}
+}

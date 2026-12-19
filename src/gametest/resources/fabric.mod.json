@@ -1,0 +1,21 @@
+{
+	"schemaVersion": 1,
+	"id": "version-gametest",
+	"version": "0.0.0",
+	"name": "version game tests",
+	"environment": "client",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"com.urntt.version.gametest.VersionLogicGameTest",
+			"com.urntt.version.gametest.VersionConfigScreenGameTest",
+			"com.urntt.version.gametest.VersionClientGameTest",
+			"com.urntt.version.gametest.VersionMultiplayerGameTest"
+		]
+	},
+	"mixins": [
+		"version-gametest.mixins.json"
+	],
+	"depends": {
+		"version": "*"
+	}
+}

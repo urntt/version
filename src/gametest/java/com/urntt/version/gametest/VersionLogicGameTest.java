@@ -1,0 +1,225 @@
+package com.urntt.version.gametest;
+
+import static com.urntt.version.gametest.TestSupport.check;
+
+import com.urntt.version.client.Scene;
+import com.urntt.version.client.ServerAddresses;
+import com.urntt.version.client.VersionController;
+import com.urntt.version.client.config.ConfigMode;
+import com.urntt.version.client.config.EditableSettings;
+import com.urntt.version.client.config.MultiplayerMode;
+import com.urntt.version.client.config.SceneRules;
+import com.urntt.version.client.config.VersionConfig;
+import com.urntt.version.client.config.VersionSettings;
+import com.urntt.version.client.config.VersionValues;
+import com.urntt.version.feature.Category;
+import com.urntt.version.feature.Choices;
+import com.urntt.version.feature.Feature;
+import com.urntt.version.feature.Features;
+import com.urntt.version.feature.GameVersion;
+import com.urntt.version.feature.Kind;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.loader.api.FabricLoader;
+
+/**
+ * Checks the rules that do not need a world: server address matching, choices and presets, the controller's decision
+ * for each kind of feature in each scene, and reading and writing the configuration file.
+ */
+@SuppressWarnings("UnstableApiUsage")
+public final class VersionLogicGameTest implements FabricClientGameTest {
+	private static final Feature DISPLAY = new Feature("test_display", Category.CAMERA, Kind.DISPLAY,
+			List.of(GameVersion.V1_8_9, GameVersion.CURRENT));
+	private static final Feature CLIENT_FEEL = new Feature("test_client_feel", Category.MOVEMENT, Kind.CLIENT_FEEL,
+			List.of(GameVersion.V1_8_9, GameVersion.CURRENT));
+	private static final Feature SERVER_RULE = new Feature("test_server_rule", Category.SERVER_RULES, Kind.SERVER_RULE,
+			List.of(GameVersion.V1_8_9, GameVersion.CURRENT));
+	private static final Choices ALL_OLD = Choices.of(Map.of(
+			DISPLAY, GameVersion.V1_8_9, CLIENT_FEEL, GameVersion.V1_8_9, SERVER_RULE, GameVersion.V1_8_9));
+
+	@Override
+	public void runTest(final ClientGameTestContext context) {
+		checkServerAddresses();
+		checkChoices();
+		checkController();
+		checkConfigFile();
+		TestSupport.LOGGER.info("Logic checks passed");
+	}
+
+	private static void checkServerAddresses() {
+		check(ServerAddresses.matches("localhost", "localhost:25565"), "an entry without a port matches any port");
+		check(ServerAddresses.matches("MC.Example.com", "mc.example.com"), "host names match case-insensitively");
+		check(ServerAddresses.matches("mc.example.com:25566", "mc.example.com:25566"), "a port in the entry must match");
+		check(!ServerAddresses.matches("mc.example.com:25566", "mc.example.com"), "the default port differs from 25566");
+		check(!ServerAddresses.isValid("not a host"), "an address with a space is invalid");
+	}
+
+	private static void checkChoices() {
+		Choices preset = Choices.preset(GameVersion.V1_8_9);
+		for (Feature feature : Features.ALL) {
+			check(preset.get(feature) == GameVersion.V1_8_9, "the 1.8.9 preset should set " + feature.id());
+			check(Choices.CURRENT.get(feature) == GameVersion.CURRENT, "no choice means the current release");
+		}
+		check(Choices.preset(GameVersion.CURRENT).equals(Choices.CURRENT), "the current preset is vanilla");
+
+		Choices read = Choices.fromIds(Map.of(
+				Features.VELOCITY_CUTOFF.id(), GameVersion.V1_8_9.id(),
+				"no_such_feature", GameVersion.V1_8_9.id()));
+		check(read.get(Features.VELOCITY_CUTOFF) == GameVersion.V1_8_9, "a known feature id is read");
+		check(Choices.fromIds(Map.of(Features.VELOCITY_CUTOFF.id(), "0.1")).equals(Choices.CURRENT),
+				"an unknown version id counts as the current release");
+		check(read.toIds().equals(Map.of(Features.VELOCITY_CUTOFF.id(), GameVersion.V1_8_9.id())),
+				"ids list every feature of the registry and nothing else, was " + read.toIds());
+	}
+
+	private static void checkController() {
+		SceneRules disabled = new SceneRules(true, true, false, false, MultiplayerMode.DISABLED, List.of());
+		VersionValues old = new VersionValues(true, disabled, ALL_OLD, Set.of());
+		AtomicReference<VersionSettings> settings = new AtomicReference<>(old);
+		VersionController controller = new VersionController(settings::get, Optional::empty);
+
+		controller.onJoin(Scene.SINGLEPLAYER);
+		expect(controller, GameVersion.V1_8_9, GameVersion.V1_8_9, GameVersion.V1_8_9, "in singleplayer");
+		check(controller.hostChoices().get(SERVER_RULE) == GameVersion.V1_8_9, "an integrated server follows the host");
+
+		controller.onJoin(Scene.multiplayer("mc.example.com"));
+		expect(controller, GameVersion.V1_8_9, GameVersion.CURRENT, GameVersion.CURRENT,
+				"on a server without the mod that the multiplayer mode rules out");
+		check(controller.isLimited(), "a ruled-out server limits the features");
+
+		settings.set(new VersionValues(true, withMode(MultiplayerMode.WHITELIST, "mc.example.com"), ALL_OLD, Set.of()));
+		expect(controller, GameVersion.V1_8_9, GameVersion.V1_8_9, GameVersion.V1_8_9, "on a whitelisted server");
+		check(!controller.isLimited(), "a whitelisted server does not limit the features");
+		settings.set(new VersionValues(true, withMode(MultiplayerMode.BLACKLIST, "mc.example.com"), ALL_OLD, Set.of()));
+		expect(controller, GameVersion.V1_8_9, GameVersion.CURRENT, GameVersion.CURRENT, "on a blacklisted server");
+		settings.set(new VersionValues(true, withMode(MultiplayerMode.BLACKLIST, "other.example.com"), ALL_OLD, Set.of()));
+		expect(controller, GameVersion.V1_8_9, GameVersion.V1_8_9, GameVersion.V1_8_9, "on a server not in the blacklist");
+
+		settings.set(old);
+		controller.setSuggestions(Choices.of(Map.of(SERVER_RULE, GameVersion.V1_8_9)));
+		expect(controller, GameVersion.V1_8_9, GameVersion.CURRENT, GameVersion.V1_8_9,
+				"on a server with the mod that suggests 1.8.9 for one feature only");
+		check(!controller.isLimited(), "a server with the mod is never limited by the multiplayer mode");
+
+		settings.set(new VersionValues(true, disabled, ALL_OLD, Set.of(CLIENT_FEEL)));
+		expect(controller, GameVersion.V1_8_9, GameVersion.V1_8_9, GameVersion.V1_8_9,
+				"after declining the server's suggestion for the client feel feature");
+
+		settings.set(VersionValues.DISABLED);
+		expect(controller, GameVersion.CURRENT, GameVersion.CURRENT, GameVersion.CURRENT, "with the main toggle off");
+		check(controller.hostChoices().equals(Choices.CURRENT), "with the main toggle off the host applies vanilla");
+
+		controller.onDisconnect();
+		check(controller.suggestions().isEmpty(), "leaving a server forgets its suggestions");
+
+		checkResets();
+	}
+
+	/** The reset rules restore the scene's default of the main toggle on join. */
+	private static void checkResets() {
+		AtomicReference<Boolean> enabled = new AtomicReference<>(false);
+		SceneRules rules = new SceneRules(true, false, true, false, MultiplayerMode.DISABLED, List.of());
+		EditableSettings editable = new EditableSettings() {
+			@Override
+			public boolean enabled() {
+				return enabled.get();
+			}
+
+			@Override
+			public void setEnabled(final boolean value) {
+				enabled.set(value);
+			}
+
+			@Override
+			public SceneRules sceneRules() {
+				return rules;
+			}
+
+			@Override
+			public Choices choices() {
+				return ALL_OLD;
+			}
+
+			@Override
+			public boolean followsServer(final Feature feature) {
+				return true;
+			}
+		};
+		VersionController controller = new VersionController(() -> editable, () -> Optional.of(editable));
+		controller.onJoin(Scene.SINGLEPLAYER);
+		check(enabled.get(), "reset on world exit should restore the singleplayer default (on)");
+		controller.onJoin(Scene.multiplayer("mc.example.com"));
+		check(!enabled.get(), "reset on world exit should restore the server default (off)");
+		check(controller.toggle() == VersionController.ToggleResult.ENABLED && enabled.get(), "the toggle flips the state");
+	}
+
+	private static SceneRules withMode(final MultiplayerMode mode, final String server) {
+		return new SceneRules(true, true, false, false, mode, List.of(server));
+	}
+
+	private static void expect(final VersionController controller, final GameVersion display,
+			final GameVersion clientFeel, final GameVersion serverRule, final String situation) {
+		check(controller.version(DISPLAY) == display, "display feature " + situation + ": expected " + display
+				+ ", got " + controller.version(DISPLAY));
+		check(controller.version(CLIENT_FEEL) == clientFeel, "client feel feature " + situation + ": expected "
+				+ clientFeel + ", got " + controller.version(CLIENT_FEEL));
+		check(controller.version(SERVER_RULE) == serverRule, "server rule feature " + situation + ": expected "
+				+ serverRule + ", got " + controller.version(SERVER_RULE));
+	}
+
+	private static void checkConfigFile() {
+		Path path = FabricLoader.getInstance().getConfigDir().resolve("version-logic-test.json");
+		try {
+			Files.deleteIfExists(path);
+			VersionConfig fresh = VersionConfig.load(path);
+			check(fresh.storedMode() == null && fresh.effectiveMode() == ConfigMode.CUSTOM,
+					"a new file has no chosen mode and applies custom mode");
+			check(VersionValues.copyOf(fresh.effective()).equals(VersionValues.DEFAULTS),
+					"a new file holds the defaults, was " + VersionValues.copyOf(fresh.effective()));
+			check(Files.readString(path).contains(Features.VELOCITY_CUTOFF.id()), "a new file lists every feature");
+
+			Files.writeString(path, """
+					{
+					  "mode": "no_such_mode",
+					  "enabled": false,
+					  "features": {
+					    "velocity_cutoff": {"version": "1.8.9", "followServer": false},
+					    "no_such_feature": {"version": "1.8.9"}
+					  },
+					  "multiplayerMode": "no_such_mode",
+					  "servers": [" mc.example.com ", "", null]
+					}
+					""");
+			VersionConfig read = VersionConfig.load(path);
+			check(read.storedMode() == null, "an unknown mode counts as no choice");
+			check(!read.enabled(), "the main toggle is read");
+			check(read.choices().get(Features.VELOCITY_CUTOFF) == GameVersion.V1_8_9, "a feature's version is read");
+			check(!read.followsServer(Features.VELOCITY_CUTOFF), "a feature's follow server setting is read");
+			check(read.multiplayerMode() == SceneRules.DEFAULTS.multiplayerMode(), "an unknown multiplayer mode is the default");
+			check(read.servers().equals(List.of("mc.example.com")), "the server list is tidied, was " + read.servers());
+
+			read.applyPreset(GameVersion.CURRENT);
+			VersionConfig reread = VersionConfig.load(path);
+			check(reread.choices().equals(Choices.CURRENT), "a preset is saved");
+			check(!reread.followsServer(Features.VELOCITY_CUTOFF), "a preset leaves follow server alone");
+			check(Files.readString(path).contains("no_such_feature"), "settings of unknown features are kept");
+
+			Files.writeString(path, "{ not json");
+			VersionConfig broken = VersionConfig.load(path);
+			check(VersionValues.copyOf(broken.effective()).equals(VersionValues.DEFAULTS), "an unreadable file means defaults");
+			check(Files.readString(path).equals("{ not json"), "an unreadable file is left untouched until a change");
+			Files.deleteIfExists(path);
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+	}
+}

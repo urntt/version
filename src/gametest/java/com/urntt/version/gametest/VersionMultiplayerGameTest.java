@@ -1,0 +1,113 @@
+package com.urntt.version.gametest;
+
+import static com.urntt.version.gametest.TestSupport.APEX_1_8_9;
+import static com.urntt.version.gametest.TestSupport.APEX_CURRENT;
+import static com.urntt.version.gametest.TestSupport.check;
+import static com.urntt.version.gametest.TestSupport.checkApex;
+import static com.urntt.version.gametest.TestSupport.configure;
+
+import com.urntt.version.client.Scene;
+import com.urntt.version.client.VersionClient;
+import com.urntt.version.client.config.MultiplayerMode;
+import com.urntt.version.feature.Features;
+import com.urntt.version.feature.GameVersion;
+import com.urntt.version.server.ServerRules;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.util.List;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerConnection;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
+import net.minecraft.server.level.ServerPlayer;
+
+/**
+ * Checks a local dedicated server, which the client reaches as {@code localhost}: the server's versions reach the
+ * client as suggestions, which the client follows or declines per feature, and a server that does not show that it
+ * has the mod is limited by the multiplayer mode.
+ */
+@SuppressWarnings("UnstableApiUsage")
+public final class VersionMultiplayerGameTest implements FabricClientGameTest {
+	@Override
+	public void runTest(final ClientGameTestContext context) {
+		TestSupport.resetConfig(context);
+		CapturedCommands.listen();
+
+		try (TestDedicatedServerContext server = context.worldBuilder().createServer()) {
+			try (TestDedicatedServerConnection connection = server.connect()) {
+				connection.waitForChunksRender();
+				server.runCommand("gamemode survival @a");
+				checkSuggestions(context, server);
+			}
+
+			SilentServer.enabled = true;
+			try (TestDedicatedServerConnection connection = server.connect()) {
+				connection.waitForChunksRender();
+				server.runCommand("gamemode survival @a");
+				checkServerWithoutMod(context);
+			} finally {
+				SilentServer.enabled = false;
+			}
+		}
+
+		TestSupport.resetConfig(context);
+	}
+
+	private static void checkSuggestions(final ClientGameTestContext context, final TestDedicatedServerContext server) {
+		Scene scene = context.computeOnClient(client -> VersionClient.controller().scene());
+		check(scene instanceof Scene.Multiplayer, "a dedicated server should count as multiplayer, got " + scene);
+		context.waitFor(client -> VersionClient.controller().suggestions().isPresent());
+		checkApex(context, APEX_CURRENT, "on a server with the mod that applies the current release");
+
+		server.runCommand("version preset 1.8.9");
+		waitForSuggestion(context, GameVersion.V1_8_9);
+		checkApex(context, APEX_1_8_9, "following a server that applies 1.8.9, with the client's own choice current");
+		try {
+			String file = Files.readString(ServerRules.defaultPath());
+			check(file.contains("\"" + Features.VELOCITY_CUTOFF.id() + "\": \"1.8.9\""), "the server should save its versions: " + file);
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+
+		configure(context, config -> config.setFollowServer(Features.VELOCITY_CUTOFF, false));
+		checkApex(context, APEX_CURRENT, "after declining the server's suggestion");
+		configure(context, config -> config.setFollowServer(Features.VELOCITY_CUTOFF, true));
+
+		server.runCommand("version set velocity_cutoff current");
+		waitForSuggestion(context, GameVersion.CURRENT);
+		configure(context, config -> config.setVersion(Features.VELOCITY_CUTOFF, GameVersion.V1_8_9));
+		checkApex(context, APEX_CURRENT, "following a server that applies the current release, with the client's own choice 1.8.9");
+		configure(context, config -> config.setVersion(Features.VELOCITY_CUTOFF, GameVersion.CURRENT));
+
+		boolean playerMayRun = server.computeOnServer(minecraft -> {
+			ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
+			return CapturedCommands.latest().getRoot().getChild("version").canUse(player.createCommandSourceStack());
+		});
+		check(!playerMayRun, "on a dedicated server, /version and its subcommands should keep vanilla's gamemaster requirement");
+	}
+
+	private static void checkServerWithoutMod(final ClientGameTestContext context) {
+		context.waitTicks(20);
+		check(context.computeOnClient(client -> VersionClient.controller().suggestions().isEmpty()),
+				"a silent server should not count as a server with the mod");
+		configure(context, config -> config.setVersion(Features.VELOCITY_CUTOFF, GameVersion.V1_8_9));
+		check(context.computeOnClient(client -> VersionClient.controller().isLimited()), "a ruled-out server limits the features");
+		checkApex(context, APEX_CURRENT, "on a server without the mod that the multiplayer mode rules out");
+
+		configure(context, config -> {
+			config.setServers(List.of("localhost"));
+			config.setMultiplayerMode(MultiplayerMode.WHITELIST);
+		});
+		checkApex(context, APEX_1_8_9, "on a whitelisted server without the mod");
+
+		configure(context, config -> config.setMultiplayerMode(MultiplayerMode.BLACKLIST));
+		checkApex(context, APEX_CURRENT, "on a blacklisted server without the mod");
+	}
+
+	private static void waitForSuggestion(final ClientGameTestContext context, final GameVersion version) {
+		context.waitFor(client -> VersionClient.controller().suggestions()
+				.map(suggestions -> suggestions.get(Features.VELOCITY_CUTOFF) == version)
+				.orElse(false));
+	}
+}

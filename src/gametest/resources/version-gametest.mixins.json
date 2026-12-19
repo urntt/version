@@ -1,0 +1,15 @@
+{
+	"required": true,
+	"package": "com.urntt.version.gametest.mixin",
+	"compatibilityLevel": "JAVA_${java_version}",
+	"mixins": [
+		"VersionNetworkingMixin"
+	],
+	"client": [
+		"AbstractWidgetAccessor",
+		"GuiGraphicsExtractorMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

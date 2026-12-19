@@ -8,4 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Choose for each feature whether it behaves like Minecraft 1.8.9 or the current release, with presets that set every feature at once. Every feature starts on the current release.
+- Velocity Cutoff: 1.8.9 set each axis of the player's speed to zero on its own below 0.005 blocks per tick, which makes the highest jump 1.24919 blocks instead of 1.25220.
+- Configuration screen with the configuration modes (Disabled, Custom), the main toggle, a version and a "follow server" setting per feature, and the defaults, reset rules, multiplayer mode, and server list of the author's other mods. Settings are saved to `config/version.json`.
+- Key bindings to toggle the mod and to open its settings, both unbound by default.
+- Mod Menu integration.
+- Server support: a server with the mod applies its versions (`config/version-server.json`) and suggests them to players with the mod, who can decline each suggestion. Singleplayer and LAN worlds follow the host's settings.
+- `/version rules`, `/version set`, `/version preset`, and `/version reload`, added to vanilla's `/version`.
 - Mod icon: a rewind clock.

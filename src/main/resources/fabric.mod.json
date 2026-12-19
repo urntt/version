@@ -15,10 +15,30 @@
 	"license": "MIT",
 	"icon": "assets/version/icon.png",
 	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.urntt.version.VersionMod"
+		],
+		"client": [
+			"com.urntt.version.client.VersionClient"
+		],
+		"modmenu": [
+			"com.urntt.version.client.compat.ModMenuIntegration"
+		]
+	},
+	"mixins": [
+		{
+			"config": "version.client.mixins.json",
+			"environment": "client"
+		}
+	],
 	"depends": {
 		"fabricloader": ">=${loader_version}",
 		"minecraft": "~${minecraft_version}",
 		"java": ">=${java_version}",
 		"fabric-api": ">=${fabric_api_version}"
+	},
+	"suggests": {
+		"modmenu": "*"
 	}
 }

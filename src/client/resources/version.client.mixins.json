@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "com.urntt.version.client.mixin",
+	"compatibilityLevel": "JAVA_${java_version}",
+	"client": [
+		"movement.LivingEntityMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

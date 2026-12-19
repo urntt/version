@@ -4,6 +4,16 @@ plugins {
 
 version = "${project.mod_version}+${project.minecraft_version}"
 
+repositories {
+	maven {
+		name = 'TerraformersMC'
+		url = 'https://maven.terraformersmc.com/releases/'
+		content {
+			includeGroup 'com.terraformersmc'
+		}
+	}
+}
+
 loom {
 	splitEnvironmentSourceSets()
 
@@ -15,11 +25,33 @@ loom {
 	}
 }
 
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "version-gametest"
+		enableGameTests = false
+		enableClientGameTests = true
+		// The multiplayer game tests start a local dedicated server, which only runs once the Minecraft EULA is accepted.
+		eula = true
+	}
+}
+
+// On headless machines such as CI, the client game tests render with Mesa's lavapipe, a Vulkan driver that runs on
+// the CPU. Minecraft's Vulkan backend skips CPU devices unless this system property is set, and without a GPU it then
+// finds no graphics backend at all.
+loom.runs.matching { it.name == "clientGameTest" }.configureEach {
+	vmArg "-Drenderpearl.vulkan.allowcpudevice=true"
+}
+
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Mod Menu is optional: compile against it, and load it only in the development client.
+	clientCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+	localRuntime "com.terraformersmc:modmenu:${project.modmenu_version}"
 }
 
 def javaVersion = project.java_version as int
@@ -42,6 +74,14 @@ processResources {
 }
 
 processClientResources {
+	inputs.properties resourceProperties
+
+	filesMatching("*.mixins.json") {
+		expand resourceProperties
+	}
+}
+
+processGametestResources {
 	inputs.properties resourceProperties
 
 	filesMatching("*.mixins.json") {
