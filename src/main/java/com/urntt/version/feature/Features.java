@@ -49,8 +49,26 @@ public final class Features {
 	 */
 	public static final Feature POSITION_PACKETS = Feature.of("position_packets", Category.MOVEMENT, Kind.CLIENT_FEEL);
 
+	/**
+	 * Whether brushing a wall stops sprinting: any horizontal collision did in 1.8.9; now only one that is not minor
+	 * (since 1.18).
+	 */
+	public static final Feature SPRINT_WALLS = Feature.of("sprint_walls", Category.MOVEMENT, Kind.CLIENT_FEEL);
+
+	/**
+	 * Whether sneaking or using an item stops sprinting: both slowed the forward input below 0.8 in 1.8.9, which
+	 * stopped it; now they only keep it from starting.
+	 */
+	public static final Feature SPRINT_SLOW_INPUT = Feature.of("sprint_slow_input", Category.MOVEMENT, Kind.CLIENT_FEEL);
+
+	/**
+	 * Whether blindness and shallow water stop sprinting: neither did in 1.8.9, where blindness only kept it from
+	 * starting and water did not matter; now both stop it and keep it from starting.
+	 */
+	public static final Feature SPRINT_BLIND_WATER = Feature.of("sprint_blind_water", Category.MOVEMENT, Kind.CLIENT_FEEL);
+
 	public static final List<Feature> ALL = List.of(VELOCITY_CUTOFF, COLLISION_ORDER, STEP_UP, SNEAK_EDGE, MOVEMENT_BLOCK,
-			LADDER_JUMP, POSITION_PACKETS);
+			LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER);
 
 	private Features() {
 	}

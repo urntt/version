@@ -4,7 +4,8 @@
 	"compatibilityLevel": "JAVA_${java_version}",
 	"client": [
 		"movement.LivingEntityMixin",
-		"movement.LocalPlayerMixin"
+		"movement.LocalPlayerMixin",
+		"movement.LocalPlayerSprintMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

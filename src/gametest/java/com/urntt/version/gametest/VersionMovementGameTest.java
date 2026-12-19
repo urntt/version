@@ -35,6 +35,9 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 			checkMovementBlock(context, server, base);
 			checkLadderJump(context, server, base);
 			checkPositionPackets(context, server, base);
+			checkSprintWalls(context, server, base);
+			checkSprintSlowInput(context, server, base);
+			checkSprintBlindWater(context, server, base);
 		}
 		TestSupport.resetConfig(context);
 	}
@@ -117,5 +120,66 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 		LOGGER.info("Server's lag behind a 0.02 block move with 1.8.9's threshold: {}", old);
 		checkClose(old, 0.02, "the server's distance from the client after a 0.02 block move with 1.8.9's threshold");
 		setVersion(context, Features.POSITION_PACKETS, GameVersion.CURRENT);
+	}
+
+	private static void checkSprintWalls(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		int current = SprintScenarios.alongWall(context, server, base);
+		LOGGER.info("Ticks sprinting along a wall at 5 degrees with the current rule: {} of {}", current, SprintScenarios.WATCHED_TICKS);
+		check(current == SprintScenarios.WATCHED_TICKS, "with the current rule brushing a wall should not stop sprinting, "
+				+ "but the player only sprinted for " + current + " ticks");
+
+		setVersion(context, Features.SPRINT_WALLS, GameVersion.V1_8_9);
+		int old = SprintScenarios.alongWall(context, server, base);
+		LOGGER.info("Ticks sprinting along a wall at 5 degrees with 1.8.9's rule: {} of {}", old, SprintScenarios.WATCHED_TICKS);
+		check(old <= SprintScenarios.STOP_TICKS, "with 1.8.9's rule touching the wall should stop sprinting, but the player sprinted for " + old + " ticks");
+		setVersion(context, Features.SPRINT_WALLS, GameVersion.CURRENT);
+	}
+
+	private static void checkSprintSlowInput(final ClientGameTestContext context, final TestServerContext server,
+			final BlockPos base) {
+		int sneaking = SprintScenarios.sneaking(context, server, base);
+		int drawing = SprintScenarios.drawingBow(context, server, base);
+		LOGGER.info("Ticks sprinting while sneaking and while drawing a bow with the current rule: {} and {} of {}", sneaking,
+				drawing, SprintScenarios.WATCHED_TICKS);
+		check(sneaking == SprintScenarios.WATCHED_TICKS, "with the current rule sneaking should not stop sprinting, but the player "
+				+ "only sprinted for " + sneaking + " ticks");
+		check(drawing == SprintScenarios.WATCHED_TICKS, "with the current rule drawing a bow should not stop sprinting, but the "
+				+ "player only sprinted for " + drawing + " ticks");
+
+		setVersion(context, Features.SPRINT_SLOW_INPUT, GameVersion.V1_8_9);
+		int oldSneaking = SprintScenarios.sneaking(context, server, base);
+		int oldDrawing = SprintScenarios.drawingBow(context, server, base);
+		LOGGER.info("Ticks sprinting while sneaking and while drawing a bow with 1.8.9's rule: {} and {} of {}", oldSneaking,
+				oldDrawing, SprintScenarios.WATCHED_TICKS);
+		check(oldSneaking <= SprintScenarios.STOP_TICKS, "with 1.8.9's rule sneaking should stop sprinting, but the player sprinted for " + oldSneaking
+				+ " ticks");
+		check(oldDrawing <= SprintScenarios.STOP_TICKS, "with 1.8.9's rule drawing a bow should stop sprinting, but the player sprinted for " + oldDrawing
+				+ " ticks");
+		setVersion(context, Features.SPRINT_SLOW_INPUT, GameVersion.CURRENT);
+	}
+
+	private static void checkSprintBlindWater(final ClientGameTestContext context, final TestServerContext server,
+			final BlockPos base) {
+		SprintScenarios.Run water = SprintScenarios.intoShallowWater(context, server, base);
+		SprintScenarios.Run blind = SprintScenarios.blind(context, server, base);
+		LOGGER.info("Sprinting into shallow water and while blind with the current rule: {} and {}", water, blind);
+		check(water.sprintingTicks() <= SprintScenarios.STOP_TICKS, "with the current rule shallow water should stop sprinting, but the player sprinted "
+				+ "for " + water.sprintingTicks() + " ticks");
+		check(!water.started(), "with the current rule the player should not start sprinting in shallow water");
+		check(blind.sprintingTicks() <= SprintScenarios.STOP_TICKS, "with the current rule blindness should stop sprinting, but the player sprinted for "
+				+ blind.sprintingTicks() + " ticks");
+		check(!blind.started(), "with the current rule a blind player should not start sprinting");
+
+		setVersion(context, Features.SPRINT_BLIND_WATER, GameVersion.V1_8_9);
+		SprintScenarios.Run oldWater = SprintScenarios.intoShallowWater(context, server, base);
+		SprintScenarios.Run oldBlind = SprintScenarios.blind(context, server, base);
+		LOGGER.info("Sprinting into shallow water and while blind with 1.8.9's rule: {} and {}", oldWater, oldBlind);
+		check(oldWater.sprintingTicks() == SprintScenarios.WATCHED_TICKS, "with 1.8.9's rule shallow water should not stop "
+				+ "sprinting, but the player only sprinted for " + oldWater.sprintingTicks() + " ticks");
+		check(oldWater.started(), "with 1.8.9's rule the player should start sprinting in shallow water");
+		check(oldBlind.sprintingTicks() == SprintScenarios.WATCHED_TICKS, "with 1.8.9's rule blindness should not stop "
+				+ "sprinting, but the player only sprinted for " + oldBlind.sprintingTicks() + " ticks");
+		check(!oldBlind.started(), "with 1.8.9's rule blindness should still keep the player from starting to sprint");
+		setVersion(context, Features.SPRINT_BLIND_WATER, GameVersion.CURRENT);
 	}
 }

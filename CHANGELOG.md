@@ -16,6 +16,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Ground Block: in 1.8.9, the block under the player's center set the ground's friction, even when the player stood on another block.
 - Ladder Jump: in 1.8.9, holding jump did not climb ladders; only walking into them did.
 - Position Updates: 1.8.9 only sent the player's position to the server after a move of 0.03 blocks, or once a second.
+- Sprint: Walls: in 1.8.9, touching any wall stopped sprinting, also when brushing along it at a small angle.
+- Sprint: Slow Input: in 1.8.9, sneaking and using an item stopped sprinting.
+- Sprint: Blindness and Water: in 1.8.9, neither blindness nor shallow water stopped sprinting, and sprinting could start in shallow water.
+- With urntt's sprint mod installed, its Sprint While Sneaking and Keep Sprinting at Walls win over the 1.8.9 sprint rules.
 - Configuration screen with the configuration modes (Disabled, Custom), the main toggle, a version and a "follow server" setting per feature, and the defaults, reset rules, multiplayer mode, and server list of the author's other mods. Settings are saved to `config/version.json`.
 - Key bindings to toggle the mod and to open its settings, both unbound by default.
 - Mod Menu integration.

@@ -34,12 +34,17 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Ground Block | Client feel | The block under your center decides how slippery the ground is, even if you stand on another one. On the edge of ice with your center over air, you slide no farther than on other blocks. | The block that actually holds you up decides it. |
 | Ladder Jump | Client feel | Only walking into a ladder climbs it. | Holding jump climbs it too. |
 | Position Updates | Client feel | Your game tells the server where you are after you move 0.03 blocks, or once a second. | After 0.0002 blocks, or once a second. |
+| Sprint: Walls | Client feel | Touching any wall stops sprinting. | Only running into a wall stops it; brushing along one at a small angle does not. |
+| Sprint: Slow Input | Client feel | Sneaking or using an item, for example drawing a bow, stops sprinting. | They only keep you from starting to sprint. |
+| Sprint: Blindness and Water | Client feel | Neither blindness nor shallow water stops sprinting, and you can start sprinting in shallow water. Blindness only keeps you from starting. | Both stop sprinting and keep you from starting. |
 
 Each feature has a kind, which decides where it applies:
 
 - **Display** features only change what you see, hear, or how your mouse feels. They apply everywhere.
 - **Client feel** features change your movement, timing, or hits. On servers without the mod they follow the multiplayer mode; servers with the mod suggest a version.
 - **Server rule** features are computed by the server. On a server with the mod, its setting applies to everyone.
+
+With urntt's [sprint](https://github.com/urntt/sprint) mod installed, its settings win where both mods change the same rule: with its Sprint While Sneaking on, sneaking does not stop sprinting, and with its Keep Sprinting at Walls on, walls do not.
 
 ## Installation
 
@@ -145,12 +150,17 @@ The multiplayer tests start a local dedicated server, so the test setup in `buil
 | 脚下方块 | 客户端手感 | 地面有多滑，由身体中心正下方的方块决定，即使你其实站在别的方块上。中心悬空站在冰的边上时，滑得和在普通方块上一样远。 | 由实际托住你的方块决定。 |
 | 跳跃爬梯子 | 客户端手感 | 只有贴着梯子往前走才会往上爬。 | 按住跳跃也会往上爬。 |
 | 位置更新 | 客户端手感 | 你移动 0.03 格后，或者每秒一次，游戏才把你的位置告诉服务器。 | 移动 0.0002 格后，或者每秒一次。 |
+| 疾跑：撞墙 | 客户端手感 | 碰到任何墙都会停止疾跑。 | 只有迎面撞墙才会停止；以很小的角度贴着墙擦过不会。 |
+| 疾跑：减速输入 | 客户端手感 | 潜行或使用物品（比如拉弓）会停止疾跑。 | 它们只是让你不能开始疾跑。 |
+| 疾跑：失明和浅水 | 客户端手感 | 失明和浅水都不会停止疾跑，在浅水里也能开始疾跑。失明只是让你不能开始疾跑。 | 两者都会停止疾跑，也让你不能开始疾跑。 |
 
 每项功能都有一个类别，决定它在哪里生效：
 
 - **显示**类功能只改变你看到、听到的内容或鼠标手感，在哪里都生效。
 - **客户端手感**类功能改变你的移动、时机或命中。在没装模组的服务器上受多人游戏模式限制；装了模组的服务器会给出建议的版本。
 - **服务端规则**类功能由服务器计算。在装了模组的服务器上，服务器的设置对所有人生效。
+
+同时装了 urntt 的 [sprint](https://github.com/urntt/sprint) 模组时，两个模组改同一条规则的地方以 sprint 的设置为准：打开它的“潜行时可疾跑”后，潜行不会停止疾跑；打开“撞墙不停止疾跑”后，撞墙也不会。
 
 ## 安装
 

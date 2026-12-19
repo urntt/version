@@ -1,0 +1,88 @@
+package com.urntt.version.client.mixin.movement;
+
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.urntt.version.VersionRules;
+import com.urntt.version.client.compat.SprintCompat;
+import com.urntt.version.feature.Features;
+import com.urntt.version.feature.GameVersion;
+import net.minecraft.client.player.LocalPlayer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+
+/**
+ * When the local player stops run sprinting. Vanilla's {@code shouldStopRunSprinting} stops it when sprinting is not
+ * possible ({@code isSprintingPossible}: blindness, hunger, shallow water), without forward input, or on a horizontal
+ * collision that is not minor. 1.8.9 ({@code ClientPlayerEntity.tickMovement}) stopped it when the forward input was
+ * below 0.8, on any horizontal collision, and when hungry.
+ *
+ * <ul>
+ *   <li>{@link Features#SPRINT_WALLS}: every horizontal collision counts, minor or not.</li>
+ *   <li>{@link Features#SPRINT_SLOW_INPUT}: sneaking (the input times 0.3) and using an item (times 0.2) brought the
+ *       forward input below 0.8, so both stopped sprinting. 1.8.9 slowed the input whenever the sneak key was held, also
+ *       while flying, and for item use only when not riding.</li>
+ *   <li>{@link Features#SPRINT_BLIND_WATER}: blindness only kept sprinting from starting, and water did not matter at
+ *       all, so neither stops it and shallow water does not keep it from starting either.</li>
+ * </ul>
+ *
+ * <p>urntt's sprint mod changes some of the same rules. Its setting wins: this mixin's priority is lower than the
+ * default, so the sprint mod's handlers on the same expressions wrap these, and 1.8.9's sneaking rule gives way to its
+ * "sprint while sneaking" ({@link SprintCompat}). Hunger stops sprinting the same way in both versions, so the sprint
+ * mod's "sprint when hungry" is not touched. Swim sprinting has its own rules and stays vanilla.
+ */
+@Mixin(value = LocalPlayer.class, priority = 900)
+public abstract class LocalPlayerSprintMixin {
+	/** True while {@code shouldStopRunSprinting} asks {@code isSprintingPossible} and blindness does not count. */
+	@Unique
+	private boolean version$ignoreBlindness;
+
+	@Shadow
+	private boolean isSlowDueToUsingItem() {
+		throw new AssertionError();
+	}
+
+	@WrapMethod(method = "shouldStopRunSprinting")
+	private boolean version$stopRunSprinting(final Operation<Boolean> original) {
+		this.version$ignoreBlindness = VersionRules.clientIs(Features.SPRINT_BLIND_WATER, GameVersion.V1_8_9);
+		boolean stop;
+		try {
+			stop = original.call();
+		} finally {
+			this.version$ignoreBlindness = false;
+		}
+		return stop || this.version$slowInputStops();
+	}
+
+	@ModifyExpressionValue(method = "shouldStopRunSprinting",
+			at = @At(value = "FIELD", target = "Lnet/minecraft/client/player/LocalPlayer;minorHorizontalCollision:Z"))
+	private boolean version$minorCollision(final boolean minor) {
+		return minor && !VersionRules.clientIs(Features.SPRINT_WALLS, GameVersion.V1_8_9);
+	}
+
+	@ModifyExpressionValue(method = "isSprintingPossible",
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isMobilityRestricted()Z"))
+	private boolean version$blindness(final boolean restricted) {
+		return restricted && !this.version$ignoreBlindness;
+	}
+
+	@ModifyExpressionValue(method = "isSprintingPossible",
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isInShallowWater()Z"))
+	private boolean version$shallowWater(final boolean shallow) {
+		return shallow && !VersionRules.clientIs(Features.SPRINT_BLIND_WATER, GameVersion.V1_8_9);
+	}
+
+	/** Whether 1.8.9's input slowdown alone stops sprinting now. */
+	@Unique
+	private boolean version$slowInputStops() {
+		if (!VersionRules.clientIs(Features.SPRINT_SLOW_INPUT, GameVersion.V1_8_9)) {
+			return false;
+		}
+		LocalPlayer player = (LocalPlayer) (Object) this;
+		boolean sneaking = player.input.keyPresses.shift() && !SprintCompat.sprintsWhileSneaking();
+		boolean usingItem = this.isSlowDueToUsingItem() && !player.isPassenger();
+		return sneaking || usingItem;
+	}
+}

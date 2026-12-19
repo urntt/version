@@ -1,0 +1,187 @@
+package com.urntt.version.gametest;
+
+import static com.urntt.version.gametest.TestSupport.fill;
+import static com.urntt.version.gametest.TestSupport.teleport;
+
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Courses for the sprint rules. Each one is a straight run east, built a few blocks away from {@code base}, the block
+ * the player's feet were in on flat ground, away from the courses of {@link MovementScenarios}. The player starts
+ * sprinting with forward held, then the course adds what may stop it, and the scenario counts the ticks in which the
+ * player is still sprinting.
+ */
+@SuppressWarnings("UnstableApiUsage")
+final class SprintScenarios {
+	/** How many ticks each scenario watches the player. */
+	static final int WATCHED_TICKS = 8;
+	/**
+	 * A rule that stops sprinting does so within this many watched ticks: the stop rules read the collision of the tick
+	 * before, so a sprint into a wall lasts until the tick after the first move hits it.
+	 */
+	static final int STOP_TICKS = 2;
+	/** The length of each course, in blocks. */
+	private static final int LENGTH = 16;
+	/** Facing east, turned 5 degrees to the south: into a wall on the south side, at less than the minor angle (8). */
+	private static final float INTO_SOUTH_WALL = -85.0F;
+	private static final float EAST = -90.0F;
+	/** Ticks to wait after releasing the keys, until the player stands still. */
+	private static final int SETTLE_TICKS = 20;
+	/** At most this many ticks to wait for something the course leads to. */
+	private static final int TIMEOUT_TICKS = 100;
+
+	private SprintScenarios() {
+	}
+
+	/**
+	 * A wall on the south side of the run, with the player touching it and facing 5 degrees into it, so that every
+	 * tick's movement hits it at a minor angle.
+	 *
+	 * @return the ticks the player kept sprinting along the wall
+	 */
+	static int alongWall(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		BlockPos start = base.offset(-8, 0, 16);
+		clear(server, start);
+		fill(server, start.offset(-1, 0, 1), start.offset(LENGTH, 1, 1), "minecraft:stone");
+		teleport(context, server, new Vec3(start.getX() + 0.5, start.getY(), start.getZ() + 0.7), INTO_SOUTH_WALL);
+		int ticks = startSprintingAndCount(context);
+		stop(context);
+		return ticks;
+	}
+
+	/**
+	 * Open ground: the player sneaks while sprinting.
+	 *
+	 * @return the ticks the player kept sprinting while sneaking
+	 */
+	static int sneaking(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		openRun(context, server, base);
+		startSprinting(context);
+		context.getInput().holdKey(options -> options.keyShift);
+		int ticks = countSprinting(context);
+		context.getInput().releaseKey(options -> options.keyShift);
+		stop(context);
+		return ticks;
+	}
+
+	/**
+	 * Open ground: the player draws a bow while sprinting.
+	 *
+	 * @return the ticks the player kept sprinting while drawing it
+	 */
+	static int drawingBow(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		server.runCommand("item replace entity @p hotbar.0 with minecraft:bow");
+		server.runCommand("item replace entity @p hotbar.1 with minecraft:arrow 64");
+		context.runOnClient(client -> client.player.getInventory().setSelectedSlot(0));
+		try {
+			openRun(context, server, base);
+			startSprinting(context);
+			context.getInput().holdKey(options -> options.keyUse);
+			int ticks = countSprinting(context);
+			context.getInput().releaseKey(options -> options.keyUse);
+			stop(context);
+			return ticks;
+		} finally {
+			server.runCommand("clear @p");
+		}
+	}
+
+	/**
+	 * A channel of water one block deep in the ground, three blocks ahead: the player sprints into it, where the water
+	 * reaches the feet but not the eyes, then stops, and tries to start sprinting again in the water with the sprint
+	 * key.
+	 */
+	static Run intoShallowWater(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		BlockPos start = base.offset(-8, 0, 24);
+		clear(server, start);
+		fill(server, start.offset(3, -1, 0), start.offset(LENGTH - 1, -1, 0), "minecraft:water");
+		teleport(context, server, new Vec3(start.getX() + 0.5, start.getY(), start.getZ() + 0.5), EAST);
+		startSprinting(context);
+		context.waitFor(client -> client.player.isInWater(), TIMEOUT_TICKS);
+		int ticks = countSprinting(context);
+		stop(context);
+		boolean started = tryToStart(context);
+		stop(context);
+		return new Run(ticks, started);
+	}
+
+	/**
+	 * Open ground while blind: the player sprints, then stops and tries to start sprinting with the sprint key.
+	 */
+	static Run blind(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		openRun(context, server, base);
+		server.runCommand("effect give @p minecraft:blindness 60 0 true");
+		try {
+			context.waitFor(client -> client.player.hasEffect(MobEffects.BLINDNESS), TIMEOUT_TICKS);
+			int ticks = startSprintingAndCount(context);
+			stop(context);
+			boolean started = tryToStart(context);
+			stop(context);
+			return new Run(ticks, started);
+		} finally {
+			server.runCommand("effect clear @p minecraft:blindness");
+			context.waitFor(client -> !client.player.hasEffect(MobEffects.BLINDNESS), TIMEOUT_TICKS);
+		}
+	}
+
+	/** How long a sprint lasted, and whether the player could start sprinting again afterwards. */
+	record Run(int sprintingTicks, boolean started) {
+	}
+
+	private static void openRun(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		BlockPos start = base.offset(-8, 0, 20);
+		clear(server, start);
+		teleport(context, server, new Vec3(start.getX() + 0.5, start.getY(), start.getZ() + 0.5), EAST);
+	}
+
+	/** Holds forward and makes the player sprint, then waits three ticks so that the sprint is underway. */
+	private static void startSprinting(final ClientGameTestContext context) {
+		context.getInput().holdKey(options -> options.keyUp);
+		context.runOnClient(client -> client.player.setSprinting(true));
+		context.waitTicks(3);
+	}
+
+	/** Holds forward, makes the player sprint, and counts the ticks the player keeps sprinting from then on. */
+	private static int startSprintingAndCount(final ClientGameTestContext context) {
+		context.getInput().holdKey(options -> options.keyUp);
+		context.runOnClient(client -> client.player.setSprinting(true));
+		return countSprinting(context);
+	}
+
+	private static int countSprinting(final ClientGameTestContext context) {
+		int ticks = 0;
+		for (int tick = 0; tick < WATCHED_TICKS; tick++) {
+			context.waitTick();
+			if (context.computeOnClient(client -> client.player.isSprinting())) {
+				ticks++;
+			}
+		}
+		return ticks;
+	}
+
+	/** Holds forward and the sprint key for a few ticks, from standing still, and returns whether that started sprinting. */
+	private static boolean tryToStart(final ClientGameTestContext context) {
+		context.getInput().holdKey(options -> options.keyUp);
+		context.getInput().holdKey(options -> options.keySprint);
+		context.waitTicks(3);
+		boolean started = context.computeOnClient(client -> client.player.isSprinting());
+		context.getInput().releaseKey(options -> options.keySprint);
+		return started;
+	}
+
+	/** Releases forward, stops sprinting, and waits until the player stands still. */
+	private static void stop(final ClientGameTestContext context) {
+		context.getInput().releaseKey(options -> options.keyUp);
+		context.runOnClient(client -> client.player.setSprinting(false));
+		context.waitTicks(SETTLE_TICKS);
+	}
+
+	/** Clears the run and the space beside it, from the ground up. */
+	private static void clear(final TestServerContext server, final BlockPos start) {
+		fill(server, start.offset(-2, 0, -2), start.offset(LENGTH + 1, 3, 2), "minecraft:air");
+	}
+}

@@ -93,5 +93,17 @@
 	"feature.version.position_packets": "位置更新",
 	"feature.version.position_packets.description": "你移动多远后，游戏才把位置告诉服务器。",
 	"feature.version.position_packets.1.8.9": "1.8.9：0.03 格，或者每秒一次。",
-	"feature.version.position_packets.current": "现在：0.0002 格，或者每秒一次。"
+	"feature.version.position_packets.current": "现在：0.0002 格，或者每秒一次。",
+	"feature.version.sprint_walls": "疾跑：撞墙",
+	"feature.version.sprint_walls.description": "贴着墙擦过时会不会停止疾跑。",
+	"feature.version.sprint_walls.1.8.9": "1.8.9：碰到任何墙都会停止。",
+	"feature.version.sprint_walls.current": "现在：只有迎面撞墙才会停止。",
+	"feature.version.sprint_slow_input": "疾跑：减速输入",
+	"feature.version.sprint_slow_input.description": "潜行或使用物品时会不会停止疾跑。",
+	"feature.version.sprint_slow_input.1.8.9": "1.8.9：都会停止。",
+	"feature.version.sprint_slow_input.current": "现在：只是不能开始疾跑。",
+	"feature.version.sprint_blind_water": "疾跑：失明和浅水",
+	"feature.version.sprint_blind_water.description": "失明或在浅水里时会不会停止疾跑。",
+	"feature.version.sprint_blind_water.1.8.9": "1.8.9：都不会停止；失明只是不能开始疾跑。",
+	"feature.version.sprint_blind_water.current": "现在：都会停止，也不能开始疾跑。"
 }
