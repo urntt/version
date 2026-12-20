@@ -10,6 +10,9 @@
 		"camera.LocalPlayerCameraMixin",
 		"camera.LocalPlayerPickMixin",
 		"camera.MouseHandlerMixin",
+		"combat.FirstPersonHandsAndItemsMixin",
+		"combat.LocalPlayerReachMixin",
+		"combat.ProjectileUtilMixin",
 		"movement.LivingEntityMixin",
 		"movement.LocalPlayerMixin",
 		"movement.LocalPlayerSprintMixin"

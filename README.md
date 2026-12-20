@@ -60,6 +60,9 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Enchanted Golden Apple | Server rule | Regeneration V for 30 seconds and Absorption I, plus Resistance and Fire Resistance. | Regeneration II for 20 seconds and Absorption IV, plus the same. |
 | Sword Blocking | Server rule | Using a sword blocks: you take about half the damage, before armor. Until the animation features, it is drawn with the current blocking pose. | Swords cannot block. |
 | Fishing Rod Hits | Server rule | A bobber hurts the mob it hits by 0, which knocks it back, and then hooks it. Players ignore damage of 0, so they are neither pushed nor hooked, as in vanilla 1.8.9. | The bobber only hooks what it hits. |
+| Targeting Margin | Client feel | Every entity counts as 0.1 blocks bigger on each side when you aim at it. | Only the entity's own box counts. |
+| Creative Reach | Client feel | In creative mode you reach entities up to 6 blocks away. | Up to 5 blocks. |
+| Hand Dip | Display | Your first-person hand stays up after a swing. | It dips and rises again with the attack cooldown. |
 
 Each feature has a kind, which decides where it applies:
 
@@ -201,6 +204,9 @@ The multiplayer tests start a local dedicated server, so the test setup in `buil
 | 附魔金苹果 | 服务端规则 | 再生 V 30 秒、伤害吸收 I，另有抗性提升和抗火。 | 再生 II 20 秒、伤害吸收 IV，另有同样的抗性提升和抗火。 |
 | 剑格挡 | 服务端规则 | 使用剑会格挡：受到的伤害在算护甲前约减半。在做动画功能之前，先用现在的格挡姿势显示。 | 剑不能格挡。 |
 | 钓竿击中 | 服务端规则 | 浮漂打中生物时造成 0 伤害，会把它击退，然后钩住。玩家会忽略 0 伤害，所以不会被击退也不会被钩住，和原版 1.8.9 一样。 | 浮漂只钩住打中的东西。 |
+| 判定框外扩 | 客户端手感 | 瞄准时，每个实体各方向都算大 0.1 格。 | 只算实体本身的碰撞箱。 |
+| 创造模式攻击距离 | 客户端手感 | 创造模式下能打到 6 格内的实体。 | 5 格内。 |
+| 挥手后手臂下沉 | 显示 | 第一人称下挥手后手一直举着。 | 随攻击冷却下沉再抬起。 |
 
 每项功能都有一个类别，决定它在哪里生效：
 

@@ -9,6 +9,7 @@
 	"client": [
 		"AbstractWidgetAccessor",
 		"CameraInvoker",
+		"FirstPersonHandsAndItemsAccessor",
 		"GameRendererInvoker",
 		"GuiGraphicsExtractorMixin",
 		"LocalPlayerAccessor",

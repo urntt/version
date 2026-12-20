@@ -197,5 +197,17 @@
 	"feature.version.rod_hit": "Fishing Rod Hits",
 	"feature.version.rod_hit.description": "What a fishing bobber does to the mob it hits.",
 	"feature.version.rod_hit.1.8.9": "1.8.9: 0 damage with knockback, then hooks; not players.",
-	"feature.version.rod_hit.current": "Now: it only hooks it."
+	"feature.version.rod_hit.current": "Now: it only hooks it.",
+	"feature.version.target_margin": "Targeting Margin",
+	"feature.version.target_margin.description": "How close to an entity your aim has to be to hit it.",
+	"feature.version.target_margin.1.8.9": "1.8.9: every entity counts as 0.1 bigger on each side.",
+	"feature.version.target_margin.current": "Now: only the entity's own box counts.",
+	"feature.version.creative_reach": "Creative Reach",
+	"feature.version.creative_reach.description": "How far you reach entities in creative mode.",
+	"feature.version.creative_reach.1.8.9": "1.8.9: 6 blocks.",
+	"feature.version.creative_reach.current": "Now: 5 blocks.",
+	"feature.version.hand_dip": "Hand Dip",
+	"feature.version.hand_dip.description": "Whether your hand dips after every swing.",
+	"feature.version.hand_dip.1.8.9": "1.8.9: it stays up.",
+	"feature.version.hand_dip.current": "Now: it dips and rises with the attack cooldown."
 }

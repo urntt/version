@@ -2,6 +2,7 @@ package com.urntt.version.gametest;
 
 import static com.urntt.version.gametest.TestSupport.teleport;
 
+import com.urntt.version.gametest.mixin.FirstPersonHandsAndItemsAccessor;
 import com.urntt.version.gametest.mixin.FoodDataAccessor;
 import java.util.List;
 import java.util.Locale;
@@ -15,11 +16,13 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -34,6 +37,7 @@ final class CombatScenarios {
 	static final String TARGET = "version_target";
 	static final String NEIGHBOR = "version_neighbor";
 	static final String ATTACKER = "version_attacker";
+	static final String STAND = "version_stand";
 	/** An iron sword with Knockback I. */
 	static final String KNOCKBACK_SWORD = "minecraft:iron_sword[minecraft:enchantments={\"minecraft:knockback\":1}]";
 	private static final float EAST = -90.0F;
@@ -350,6 +354,42 @@ final class CombatScenarios {
 			server.runOnServer(minecraft -> husk(minecraft, TARGET).setDeltaMovement(Vec3.ZERO));
 			holdItem(context, server, "minecraft:iron_sword");
 		}
+	}
+
+	/**
+	 * An armor stand {@code distance} blocks east of the player, measured to its center, and {@code side} blocks to the
+	 * south: the client picks along the player's view to the east.
+	 *
+	 * @return what the client picks
+	 */
+	static HitResult.Type pickStand(final ClientGameTestContext context, final TestServerContext server, final BlockPos spot,
+			final double distance, final double side) {
+		teleport(context, server, Vec3.atBottomCenterOf(spot), EAST);
+		server.runCommand(String.format(Locale.ROOT, "summon minecraft:armor_stand %.3f %d %.3f {NoGravity:1b,Invulnerable:1b,Tags:[\"%s\"]}",
+				spot.getX() + 0.5 + distance, spot.getY(), spot.getZ() + 0.5 + side, STAND));
+		try {
+			context.waitFor(client -> !client.level.getEntitiesOfClass(ArmorStand.class, new AABB(spot).inflate(8.0)).isEmpty());
+			return context.computeOnClient(client -> client.player.raycastHitResult(1.0F, client.player).getType());
+		} finally {
+			server.runOnServer(minecraft -> player(minecraft).level().getEntitiesOfClass(ArmorStand.class,
+					new AABB(spot).inflate(8.0), stand -> stand.entityTags().contains(STAND)).forEach(Entity::discard));
+			context.waitTicks(2);
+		}
+	}
+
+	/**
+	 * The client swings: its attack strength starts over.
+	 *
+	 * @return how high the first-person main hand is two ticks later
+	 */
+	static float handHeightAfterSwing(final ClientGameTestContext context) {
+		context.waitTicks(FULL_STRENGTH_TICKS);
+		context.runOnClient(client -> client.player.resetAttackStrengthTicker());
+		context.waitTicks(2);
+		float height = context.computeOnClient(client ->
+				((FirstPersonHandsAndItemsAccessor) client.player.firstPersonHandsAndItems()).versionTest$getMainHandHeight());
+		context.waitTicks(FULL_STRENGTH_TICKS);
+		return height;
 	}
 
 	private static Effect effect(final ServerPlayer player, final net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect) {

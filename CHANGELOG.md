@@ -43,6 +43,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Enchanted Golden Apple: 1.8.9's gave Regeneration V for 30 seconds and Absorption I.
 - Sword Blocking: in 1.8.9, using a sword blocked and let about half of the damage through, before armor.
 - Fishing Rod Hits: in 1.8.9, a bobber hurt the mob it hit by 0, which knocked it back, before hooking it; players were not affected.
+- Targeting Margin: in 1.8.9, every entity counted as 0.1 blocks bigger on each side when aiming at it.
+- Creative Reach: in 1.8.9, creative mode reached entities up to 6 blocks away instead of 5.
+- Hand Dip: in 1.8.9, the first-person hand stayed up after a swing.
 - Configuration screen with the configuration modes (Disabled, Custom), the main toggle, a version and a "follow server" setting per feature, and the defaults, reset rules, multiplayer mode, and server list of the author's other mods. Settings are saved to `config/version.json`.
 - Key bindings to toggle the mod and to open its settings, both unbound by default.
 - Mod Menu integration.

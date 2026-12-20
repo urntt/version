@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -57,6 +58,9 @@ public final class VersionCombatGameTest implements FabricClientGameTest {
 			checkEnchantedApple(context, server);
 			checkSwordBlock(context, server, base);
 			checkRodHit(context, server);
+			checkTargetMargin(context, server, base);
+			checkCreativeReach(context, server, base);
+			checkHandDip(context);
 		}
 		TestSupport.resetConfig(context);
 	}
@@ -342,5 +346,49 @@ public final class VersionCombatGameTest implements FabricClientGameTest {
 		check(old.hooked() && old.targetHurtTime() > 0 && old.targetSpeed().horizontalDistance() > 0.1,
 				"a 1.8.9 bobber should hurt the husk, push it, and hook it, but " + old);
 		setVersion(context, Features.ROD_HIT, GameVersion.CURRENT);
+	}
+
+	private static void checkTargetMargin(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		// The view passes 0.05 blocks beside the armor stand's box, which is 0.5 wide.
+		double side = 0.25 + 0.05;
+		HitResult.Type current = CombatScenarios.pickStand(context, server, base.south(6), 3.0, side);
+		LOGGER.info("Aiming 0.05 blocks beside an armor stand with the current margin: {}", current);
+		check(current == HitResult.Type.MISS, "with the current margin the view should miss the armor stand, but found " + current);
+
+		setVersion(context, Features.TARGET_MARGIN, GameVersion.V1_8_9);
+		HitResult.Type old = CombatScenarios.pickStand(context, server, base.south(6), 3.0, side);
+		LOGGER.info("Aiming 0.05 blocks beside an armor stand with 1.8.9's margin: {}", old);
+		check(old == HitResult.Type.ENTITY, "with 1.8.9's margin the view should find the armor stand, but found " + old);
+		setVersion(context, Features.TARGET_MARGIN, GameVersion.CURRENT);
+	}
+
+	private static void checkCreativeReach(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		server.runCommand("gamemode creative @a");
+		try {
+			// The armor stand's box starts 5.5 blocks away.
+			HitResult.Type current = CombatScenarios.pickStand(context, server, base.south(10), 5.75, 0.0);
+			LOGGER.info("Aiming at an armor stand 5.5 blocks away in creative mode with the current reach: {}", current);
+			check(current == HitResult.Type.MISS, "the current creative reach should not reach 5.5 blocks, but found " + current);
+
+			setVersion(context, Features.CREATIVE_REACH, GameVersion.V1_8_9);
+			HitResult.Type old = CombatScenarios.pickStand(context, server, base.south(10), 5.75, 0.0);
+			LOGGER.info("Aiming at an armor stand 5.5 blocks away in creative mode with 1.8.9's reach: {}", old);
+			check(old == HitResult.Type.ENTITY, "1.8.9's creative reach should reach 5.5 blocks, but found " + old);
+		} finally {
+			setVersion(context, Features.CREATIVE_REACH, GameVersion.CURRENT);
+			server.runCommand("gamemode survival @a");
+		}
+	}
+
+	private static void checkHandDip(final ClientGameTestContext context) {
+		float current = CombatScenarios.handHeightAfterSwing(context);
+		LOGGER.info("First-person hand height two ticks after a swing with the current hand: {}", current);
+		check(current < 0.5F, "the current hand should dip after a swing, but was at " + current);
+
+		setVersion(context, Features.HAND_DIP, GameVersion.V1_8_9);
+		float old = CombatScenarios.handHeightAfterSwing(context);
+		LOGGER.info("First-person hand height two ticks after a swing with 1.8.9's hand: {}", old);
+		check(old == 1.0F, "1.8.9's hand should stay up after a swing, but was at " + old);
+		setVersion(context, Features.HAND_DIP, GameVersion.CURRENT);
 	}
 }

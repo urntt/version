@@ -197,5 +197,17 @@
 	"feature.version.rod_hit": "钓竿击中",
 	"feature.version.rod_hit.description": "浮漂打中生物时会怎样。",
 	"feature.version.rod_hit.1.8.9": "1.8.9：0 伤害、有击退，再钩住；玩家不受影响。",
-	"feature.version.rod_hit.current": "现在：只钩住。"
+	"feature.version.rod_hit.current": "现在：只钩住。",
+	"feature.version.target_margin": "判定框外扩",
+	"feature.version.target_margin.description": "准星离实体多近才算瞄中。",
+	"feature.version.target_margin.1.8.9": "1.8.9：每个实体各方向都算大 0.1 格。",
+	"feature.version.target_margin.current": "现在：只算实体本身的碰撞箱。",
+	"feature.version.creative_reach": "创造模式攻击距离",
+	"feature.version.creative_reach.description": "创造模式下能打到多远的实体。",
+	"feature.version.creative_reach.1.8.9": "1.8.9：6 格。",
+	"feature.version.creative_reach.current": "现在：5 格。",
+	"feature.version.hand_dip": "挥手后手臂下沉",
+	"feature.version.hand_dip.description": "每次挥手后手会不会往下沉。",
+	"feature.version.hand_dip.1.8.9": "1.8.9：不会，一直举着。",
+	"feature.version.hand_dip.current": "现在：随攻击冷却下沉再抬起。"
 }

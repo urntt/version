@@ -169,10 +169,20 @@ public final class Features {
 	/** What a fishing bobber does to the mob it hits: in 1.8.9, 0 damage with knockback before hooking it; now it only hooks it. */
 	public static final Feature ROD_HIT = Feature.of("rod_hit", Category.SERVER_RULES, Kind.SERVER_RULE);
 
+	/** How much bigger an entity is than its box when the player aims at it: 0.1 on every side in 1.8.9, nothing now. */
+	public static final Feature TARGET_MARGIN = Feature.of("target_margin", Category.COMBAT_FEEL, Kind.CLIENT_FEEL);
+
+	/** How far a player in creative mode reaches entities: 6 blocks in 1.8.9, 5 now. */
+	public static final Feature CREATIVE_REACH = Feature.of("creative_reach", Category.COMBAT_FEEL, Kind.CLIENT_FEEL);
+
+	/** Whether the first-person hand dips after every swing: not in 1.8.9, which had no attack cooldown to show. */
+	public static final Feature HAND_DIP = Feature.of("hand_dip", Category.COMBAT_FEEL, Kind.DISPLAY);
+
 	public static final List<Feature> ALL = List.of(VELOCITY_CUTOFF, COLLISION_ORDER, STEP_UP, SNEAK_EDGE, MOVEMENT_BLOCK,
 			LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER, SNEAK_EYE, SNEAK_BOX, POSES,
 			SNEAK_CAMERA, BOB_PITCH, HURT_TILT, TARGET_LAG, MOUSE_INPUT, RAW_INPUT, ATTACK_COOLDOWN, SWEEP, CRITS, KNOCKBACK,
-			ATTACK_EXHAUSTION, WEAPONS, SHARPNESS, STRENGTH, ARMOR, PROTECTION, REGEN, NOTCH_APPLE, SWORD_BLOCK, ROD_HIT);
+			ATTACK_EXHAUSTION, WEAPONS, SHARPNESS, STRENGTH, ARMOR, PROTECTION, REGEN, NOTCH_APPLE, SWORD_BLOCK, ROD_HIT,
+			TARGET_MARGIN, CREATIVE_REACH, HAND_DIP);
 
 	private Features() {
 	}
