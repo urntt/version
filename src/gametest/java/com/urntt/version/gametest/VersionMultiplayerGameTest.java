@@ -43,6 +43,7 @@ public final class VersionMultiplayerGameTest implements FabricClientGameTest {
 				server.runCommand("gamemode survival @a");
 				checkSuggestions(context, server);
 				checkServerRule(context, server);
+				checkServerCombat(context, server);
 			}
 
 			SilentServer.enabled = true;
@@ -112,6 +113,31 @@ public final class VersionMultiplayerGameTest implements FabricClientGameTest {
 
 		server.runCommand("version set sneak_box current");
 		waitForSuggestion(context, Features.SNEAK_BOX, GameVersion.CURRENT);
+	}
+
+	/**
+	 * A server rule computed only by the server: the damage of a quick hit follows the server's attack cooldown, also
+	 * when the player declines the suggestion.
+	 */
+	private static void checkServerCombat(final ClientGameTestContext context, final TestDedicatedServerContext server) {
+		CombatScenarios.setUp(context, server, TestSupport.feet(context));
+		try {
+			server.runCommand("version set attack_cooldown 1.8.9");
+			waitForSuggestion(context, Features.ATTACK_COOLDOWN, GameVersion.V1_8_9);
+			configure(context, config -> config.setFollowServer(Features.ATTACK_COOLDOWN, false));
+			CombatScenarios.Hit declined = CombatScenarios.quickHit(context, server);
+			LOGGER.info("A quick hit on a server without an attack cooldown, declining it: {}", declined);
+			check(declined.damage() == 6.0F, "the server should deal full damage with its 1.8.9 cooldown, but " + declined);
+			configure(context, config -> config.setFollowServer(Features.ATTACK_COOLDOWN, true));
+
+			server.runCommand("version set attack_cooldown current");
+			waitForSuggestion(context, Features.ATTACK_COOLDOWN, GameVersion.CURRENT);
+			CombatScenarios.Hit current = CombatScenarios.quickHit(context, server);
+			LOGGER.info("A quick hit on a server with the current attack cooldown: {}", current);
+			check(current.damage() < 2.0F, "the server should weaken a quick hit with its current cooldown, but " + current);
+		} finally {
+			CombatScenarios.remove(server, CombatScenarios.TARGET);
+		}
 	}
 
 	private static void checkServerWithoutMod(final ClientGameTestContext context) {

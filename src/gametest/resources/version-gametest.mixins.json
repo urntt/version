@@ -3,6 +3,7 @@
 	"package": "com.urntt.version.gametest.mixin",
 	"compatibilityLevel": "JAVA_${java_version}",
 	"mixins": [
+		"FoodDataAccessor",
 		"VersionNetworkingMixin"
 	],
 	"client": [

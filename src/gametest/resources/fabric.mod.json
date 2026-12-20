@@ -11,6 +11,7 @@
 			"com.urntt.version.gametest.VersionClientGameTest",
 			"com.urntt.version.gametest.VersionMovementGameTest",
 			"com.urntt.version.gametest.VersionCameraGameTest",
+			"com.urntt.version.gametest.VersionCombatGameTest",
 			"com.urntt.version.gametest.VersionMultiplayerGameTest"
 		]
 	},

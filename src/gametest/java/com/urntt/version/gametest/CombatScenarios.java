@@ -1,0 +1,222 @@
+package com.urntt.version.gametest;
+
+import static com.urntt.version.gametest.TestSupport.teleport;
+
+import com.urntt.version.gametest.mixin.FoodDataAccessor;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Consumer;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.monster.zombie.Husk;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Hits measured on the server, which applies the server rules. The player stands at {@code base}, facing east, with a
+ * husk two blocks east of them (husks do not burn in daylight), which has no AI, 1000 health, and none of its natural
+ * armor. Every hit runs on the
+ * server thread, so the attacker's state (attack strength, sprinting, falling) is set exactly, and the target's
+ * health and speed are read right after the hit, before the next tick moves anything.
+ */
+@SuppressWarnings("UnstableApiUsage")
+final class CombatScenarios {
+	static final String TARGET = "version_target";
+	static final String NEIGHBOR = "version_neighbor";
+	static final String ATTACKER = "version_attacker";
+	/** An iron sword with Knockback I. */
+	static final String KNOCKBACK_SWORD = "minecraft:iron_sword[minecraft:enchantments={\"minecraft:knockback\":1}]";
+	private static final float EAST = -90.0F;
+	/** Ticks that charge any weapon's attack strength fully. */
+	private static final int FULL_STRENGTH_TICKS = 30;
+
+	private CombatScenarios() {
+	}
+
+	/** Puts the player at {@code base} facing east with an iron sword, and the target husk two blocks east. */
+	static void setUp(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		teleport(context, server, Vec3.atBottomCenterOf(base), EAST);
+		summonHusk(server, base.east(2), TARGET);
+		holdItem(context, server, "minecraft:iron_sword");
+	}
+
+	/** Puts {@code item} in the player's main hand, and waits until the player's attributes include it. */
+	static void holdItem(final ClientGameTestContext context, final TestServerContext server, final String item) {
+		server.runCommand("item replace entity @p weapon.mainhand with " + item);
+		context.waitTicks(2);
+	}
+
+	static void summonHusk(final TestServerContext server, final BlockPos pos, final String tag) {
+		server.runCommand(String.format(Locale.ROOT, "summon minecraft:husk %.1f %d %.1f {NoAI:1b,Silent:1b,PersistenceRequired:1b,"
+				+ "Tags:[\"%s\"],attributes:[{id:\"minecraft:max_health\",base:1000.0},{id:\"minecraft:armor\",base:0.0}],"
+				+ "Health:1000.0f}", pos.getX() + 0.5,
+				pos.getY(), pos.getZ() + 0.5, tag));
+	}
+
+	/** Removes the husks with {@code tag} at once, without the dying husk that killing it leaves for a second. */
+	static void remove(final TestServerContext server, final String tag) {
+		server.runOnServer(minecraft -> {
+			ServerPlayer player = player(minecraft);
+			player.level().getEntitiesOfClass(Husk.class, new AABB(player.blockPosition()).inflate(16.0),
+					husk -> husk.entityTags().contains(tag)).forEach(Entity::discard);
+		});
+	}
+
+	/**
+	 * Waits until the attack strength is full, then hits the target once with {@code before} applied to the attacker
+	 * first, and undoes the attacker's state afterwards.
+	 */
+	static Hit hit(final ClientGameTestContext context, final TestServerContext server, final Consumer<ServerPlayer> before) {
+		context.waitTicks(FULL_STRENGTH_TICKS);
+		return server.computeOnServer(minecraft -> {
+			ServerPlayer player = player(minecraft);
+			Husk target = husk(minecraft, TARGET);
+			// Let the hit count in full, as after the damage cooldown.
+				target.damageCooldownTime = 0;
+			// Mobs without AI do not fall, so the target only stands on the ground because it is set to.
+			target.setOnGround(true);
+			float health = target.getHealth();
+			float exhaustion = ((FoodDataAccessor) player.getFoodData()).versionTest$getExhaustion();
+			before.accept(player);
+			player.attack(target);
+			Hit hit = new Hit(health - target.getHealth(), target.getDeltaMovement(),
+					((FoodDataAccessor) player.getFoodData()).versionTest$getExhaustion() - exhaustion);
+			player.setSprinting(false);
+			player.resetFallDistance();
+			player.setOnGround(true);
+			target.setDeltaMovement(Vec3.ZERO);
+			target.setHealth(target.getMaxHealth());
+			return hit;
+		});
+	}
+
+	/** A full-strength hit from a player standing still. */
+	static Hit plainHit(final ClientGameTestContext context, final TestServerContext server) {
+		return hit(context, server, player -> {
+		});
+	}
+
+	/** A hit right after the attack strength was reset, as when hitting twice in quick succession. */
+	static Hit quickHit(final ClientGameTestContext context, final TestServerContext server) {
+		return hit(context, server, ServerPlayer::resetAttackStrengthTicker);
+	}
+
+	/** A falling hit right after the attack strength was reset: critical only if the strength counts as full. */
+	static Hit quickFallingHit(final ClientGameTestContext context, final TestServerContext server) {
+		return hit(context, server, player -> {
+			player.resetAttackStrengthTicker();
+			player.fallDistance = 1.0;
+			player.setOnGround(false);
+		});
+	}
+
+	/**
+	 * A husk west of the target, facing east and holding {@code item}, hits the target.
+	 *
+	 * @return the target's speed right after the hit
+	 */
+	static Vec3 mobHit(final ClientGameTestContext context, final TestServerContext server, final BlockPos base, final String item) {
+		BlockPos pos = base.east();
+		server.runCommand(String.format(Locale.ROOT, "summon minecraft:husk %.1f %d %.1f {NoAI:1b,Silent:1b,PersistenceRequired:1b,"
+				+ "Rotation:[-90.0f,0.0f],Tags:[\"%s\"]}", pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, ATTACKER));
+		server.runCommand("item replace entity @e[tag=" + ATTACKER + ",limit=1] weapon.mainhand with " + item);
+		context.waitTicks(2);
+		try {
+			return server.computeOnServer(minecraft -> {
+				Husk target = husk(minecraft, TARGET);
+				// Let the hit count in full, as after the damage cooldown.
+				target.damageCooldownTime = 0;
+				target.setOnGround(true);
+				husk(minecraft, ATTACKER).doHurtTarget(player(minecraft).level(), target);
+				Vec3 speed = target.getDeltaMovement();
+				target.setDeltaMovement(Vec3.ZERO);
+				target.setHealth(target.getMaxHealth());
+				return speed;
+			});
+		} finally {
+			remove(server, ATTACKER);
+		}
+	}
+
+	/** A sprinting hit right after the attack strength was reset. */
+	static Hit quickSprintingHit(final ClientGameTestContext context, final TestServerContext server) {
+		return hit(context, server, player -> {
+			player.resetAttackStrengthTicker();
+			player.setSprinting(true);
+		});
+	}
+
+	/** A full-strength hit while sprinting and falling. */
+	static Hit sprintingFallingHit(final ClientGameTestContext context, final TestServerContext server) {
+		return hit(context, server, player -> {
+			player.setSprinting(true);
+			player.fallDistance = 1.0;
+			player.setOnGround(false);
+		});
+	}
+
+	/** A full-strength hit while sprinting, on the ground. */
+	static Hit sprintingHit(final ClientGameTestContext context, final TestServerContext server) {
+		return hit(context, server, player -> player.setSprinting(true));
+	}
+
+	/** A full-strength hit on a target in the air, falling at 0.5 blocks per tick. */
+	static Hit hitInTheAir(final ClientGameTestContext context, final TestServerContext server) {
+		return hit(context, server, player -> {
+			Husk target = husk(player.level().getServer(), TARGET);
+			target.setDeltaMovement(0.0, -0.5, 0.0);
+			target.setOnGround(false);
+		});
+	}
+
+	/**
+	 * A full-strength sword hit with a second husk right next to the target.
+	 *
+	 * @return the damage the second husk took
+	 */
+	static float sweptNeighborDamage(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		summonHusk(server, base.east(2).south(), NEIGHBOR);
+		context.waitTicks(2);
+		try {
+			float before = server.computeOnServer(minecraft -> husk(minecraft, NEIGHBOR).getHealth());
+			plainHit(context, server);
+			return before - server.computeOnServer(minecraft -> husk(minecraft, NEIGHBOR).getHealth());
+		} finally {
+			remove(server, NEIGHBOR);
+		}
+	}
+
+	/** Gives the target {@code resistance} knockback resistance, hits it {@code count} times, and lists the pushes. */
+	static List<Double> pushesWithResistance(final ClientGameTestContext context, final TestServerContext server,
+			final double resistance, final int count) {
+		server.runCommand(String.format(Locale.ROOT, "attribute @e[tag=%s,limit=1] minecraft:knockback_resistance base set %.2f",
+				TARGET, resistance));
+		try {
+			List<Double> pushes = new java.util.ArrayList<>();
+			for (int i = 0; i < count; i++) {
+				pushes.add(plainHit(context, server).speed().horizontalDistance());
+			}
+			return pushes;
+		} finally {
+			server.runCommand(String.format(Locale.ROOT, "attribute @e[tag=%s,limit=1] minecraft:knockback_resistance base reset", TARGET));
+		}
+	}
+
+	/** The damage a hit dealt, the target's speed right after it, and the exhaustion it cost the attacker. */
+	record Hit(float damage, Vec3 speed, float exhaustion) {
+	}
+
+	static ServerPlayer player(final MinecraftServer minecraft) {
+		return minecraft.getPlayerList().getPlayers().getFirst();
+	}
+
+	static Husk husk(final MinecraftServer minecraft, final String tag) {
+		ServerPlayer player = player(minecraft);
+		return player.level().getEntitiesOfClass(Husk.class, new AABB(player.blockPosition()).inflate(16.0),
+				husk -> husk.isAlive() && husk.entityTags().contains(tag)).getFirst();
+	}
+}

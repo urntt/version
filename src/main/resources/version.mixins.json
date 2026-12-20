@@ -3,6 +3,9 @@
 	"package": "com.urntt.version.mixin",
 	"compatibilityLevel": "JAVA_${java_version}",
 	"mixins": [
+		"combat.LivingEntityAccessor",
+		"combat.LivingEntityKnockbackMixin",
+		"combat.PlayerAttackMixin",
 		"movement.EntityMixin",
 		"movement.AvatarMixin",
 		"movement.PlayerMixin",

@@ -115,9 +115,28 @@ public final class Features {
 	 */
 	public static final Feature RAW_INPUT = Feature.of("raw_input", Category.CAMERA, Kind.DISPLAY);
 
+	/** Whether a hit's damage depends on how long the attacker waited: not in 1.8.9, which had no attack cooldown. */
+	public static final Feature ATTACK_COOLDOWN = Feature.of("attack_cooldown", Category.SERVER_RULES, Kind.SERVER_RULE);
+
+	/** Whether sword hits also damage the mobs around the target: not in 1.8.9. */
+	public static final Feature SWEEP = Feature.of("sweep", Category.SERVER_RULES, Kind.SERVER_RULE);
+
+	/** Whether a sprinting player can land a critical hit: yes in 1.8.9, no now. */
+	public static final Feature CRITS = Feature.of("crits", Category.SERVER_RULES, Kind.SERVER_RULE);
+
+	/**
+	 * How hits push their target: in 1.8.9 also upwards in the air, with knockback resistance as a chance to ignore it,
+	 * and the extra knockback of sprinting and the Knockback enchantment added with a little lift on top.
+	 */
+	public static final Feature KNOCKBACK = Feature.of("knockback", Category.SERVER_RULES, Kind.SERVER_RULE);
+
+	/** The exhaustion a hit costs the attacker: 0.3 in 1.8.9, 0.1 now. */
+	public static final Feature ATTACK_EXHAUSTION = Feature.of("attack_exhaustion", Category.SERVER_RULES, Kind.SERVER_RULE);
+
 	public static final List<Feature> ALL = List.of(VELOCITY_CUTOFF, COLLISION_ORDER, STEP_UP, SNEAK_EDGE, MOVEMENT_BLOCK,
 			LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER, SNEAK_EYE, SNEAK_BOX, POSES,
-			SNEAK_CAMERA, BOB_PITCH, HURT_TILT, TARGET_LAG, MOUSE_INPUT, RAW_INPUT);
+			SNEAK_CAMERA, BOB_PITCH, HURT_TILT, TARGET_LAG, MOUSE_INPUT, RAW_INPUT, ATTACK_COOLDOWN, SWEEP, CRITS, KNOCKBACK,
+			ATTACK_EXHAUSTION);
 
 	private Features() {
 	}
