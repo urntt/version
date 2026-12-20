@@ -3,8 +3,12 @@
 	"package": "com.urntt.version.mixin",
 	"compatibilityLevel": "JAVA_${java_version}",
 	"mixins": [
+		"combat.ApplyStatusEffectsConsumeEffectMixin",
 		"combat.EnchantmentHelperMixin",
 		"combat.EquipmentModifiersMixin",
+		"combat.FishingHookMixin",
+		"combat.FoodDataMixin",
+		"combat.ItemMixin",
 		"combat.LivingEntityAccessor",
 		"combat.LivingEntityDamageMixin",
 		"combat.LivingEntityKnockbackMixin",

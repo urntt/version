@@ -2,12 +2,15 @@ package com.urntt.version.mixin.combat;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.urntt.version.VersionRules;
 import com.urntt.version.combat.LegacyDamage;
 import com.urntt.version.feature.Feature;
 import com.urntt.version.feature.Features;
 import com.urntt.version.feature.GameVersion;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,15 +18,19 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 /**
  * Damage numbers of the entity that takes the damage or has the effect, with the server's version (all of this only
  * runs on the server).
  *
  * <ul>
+ *   <li>{@link Features#SWORD_BLOCK}: while a player holds a sword up, damage that armor reduces became (1 + damage) / 2
+ *       before the armor ({@code PlayerEntity.applyDamage}).</li>
  *   <li>{@link Features#ARMOR}: vanilla's armor ({@code CombatRules.getDamageAfterAbsorb}) takes a share that shrinks
  *       with the damage and grows with the armor's toughness. 1.8.9 took 1/25 of the damage per point
  *       ({@link LegacyDamage#afterArmor1_8_9}).</li>
@@ -36,6 +43,20 @@ import org.spongepowered.asm.mixin.injection.At;
  */
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityDamageMixin {
+	/** The share of the damage, plus 1, that a sword held up let through in 1.8.9. */
+	@Unique
+	private static final float SWORD_BLOCK_SHARE_1_8_9 = 0.5F;
+
+	@ModifyVariable(method = "getDamageAfterArmorAbsorb", at = @At("HEAD"), argsOnly = true)
+	private float version$swordBlock(final float damage, @Local(argsOnly = true) final DamageSource source) {
+		LivingEntity entity = (LivingEntity) (Object) this;
+		if (entity instanceof Player && entity.isUsingItem() && entity.getUseItem().is(ItemTags.SWORDS) && damage > 0.0F
+				&& !source.is(DamageTypeTags.BYPASSES_ARMOR) && this.version$is(Features.SWORD_BLOCK)) {
+			return (1.0F + damage) * SWORD_BLOCK_SHARE_1_8_9;
+		}
+		return damage;
+	}
+
 	@WrapOperation(method = "getDamageAfterArmorAbsorb", at = @At(value = "INVOKE",
 			target = "Lnet/minecraft/world/damagesource/CombatRules;getDamageAfterAbsorb(Lnet/minecraft/world/entity/LivingEntity;FLnet/minecraft/world/damagesource/DamageSource;FF)F"))
 	private float version$armor(final LivingEntity victim, final float damage, final DamageSource source, final float armor,

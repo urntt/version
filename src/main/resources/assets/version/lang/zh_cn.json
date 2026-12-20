@@ -181,5 +181,21 @@
 	"feature.version.protection": "保护附魔",
 	"feature.version.protection.description": "护甲上的保护类附魔怎样叠加。",
 	"feature.version.protection.1.8.9": "1.8.9：带随机成分，最多减伤 80%。",
-	"feature.version.protection.current": "现在：每级固定，最多减伤 80%。"
+	"feature.version.protection.current": "现在：每级固定，最多减伤 80%。",
+	"feature.version.regen": "自然回血",
+	"feature.version.regen.description": "饱食度足够时怎样回血。",
+	"feature.version.regen.1.8.9": "1.8.9：饱食度 18 以上每 4 秒回 1 点，消耗 3；没有快速回血。",
+	"feature.version.regen.current": "现在：饱食度满时用饱和度快速回血；慢速回血消耗 6。",
+	"feature.version.notch_apple": "附魔金苹果",
+	"feature.version.notch_apple.description": "附魔金苹果给的效果。",
+	"feature.version.notch_apple.1.8.9": "1.8.9：再生 V 30 秒，伤害吸收 I。",
+	"feature.version.notch_apple.current": "现在：再生 II 20 秒，伤害吸收 IV。",
+	"feature.version.sword_block": "剑格挡",
+	"feature.version.sword_block.description": "使用剑时会不会格挡。",
+	"feature.version.sword_block.1.8.9": "1.8.9：会格挡，受到的伤害在算护甲前约减半。",
+	"feature.version.sword_block.current": "现在：剑不能格挡。",
+	"feature.version.rod_hit": "钓竿击中",
+	"feature.version.rod_hit.description": "浮漂打中生物时会怎样。",
+	"feature.version.rod_hit.1.8.9": "1.8.9：0 伤害、有击退，再钩住；玩家不受影响。",
+	"feature.version.rod_hit.current": "现在：只钩住。"
 }

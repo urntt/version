@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -37,6 +38,8 @@ public final class VersionCombatGameTest implements FabricClientGameTest {
 			singleplayer.getConnection().waitForChunksRender();
 			TestServerContext server = singleplayer.getServer();
 			server.runCommand("gamemode survival @a");
+			// Peaceful heals on its own, which would hide natural regeneration.
+			server.runCommand("difficulty normal");
 			BlockPos base = TestSupport.feet(context);
 			CombatScenarios.setUp(context, server, base);
 
@@ -50,6 +53,10 @@ public final class VersionCombatGameTest implements FabricClientGameTest {
 			checkStrength(context, server);
 			checkArmor(context, server);
 			checkProtection(context, server);
+			checkRegeneration(context, server);
+			checkEnchantedApple(context, server);
+			checkSwordBlock(context, server, base);
+			checkRodHit(context, server);
 		}
 		TestSupport.resetConfig(context);
 	}
@@ -272,5 +279,68 @@ public final class VersionCombatGameTest implements FabricClientGameTest {
 			damages.add(CombatScenarios.hurtPlayer(server, 10.0F));
 		}
 		return damages;
+	}
+
+	private static void checkRegeneration(final ClientGameTestContext context, final TestServerContext server) {
+		CombatScenarios.Food slow = CombatScenarios.regenerate(context, server, 18, 0.0F, 85);
+		CombatScenarios.Food quick = CombatScenarios.regenerate(context, server, 20, 5.0F, 40);
+		LOGGER.info("Regeneration with the current rules: from 18 food for 85 ticks {}, from full food for 40 ticks {}", slow, quick);
+		check(Math.abs(slow.healed() - 1.0F) < TOLERANCE && slow.food() == 17, "the current slow healing should heal 1 and cost "
+				+ "6 exhaustion, which takes a food point, but " + slow);
+		check(quick.healed() > 1.5F, "the current rules should heal quickly from saturation with full food, but " + quick);
+
+		setVersion(context, Features.REGEN, GameVersion.V1_8_9);
+		CombatScenarios.Food oldSlow = CombatScenarios.regenerate(context, server, 18, 0.0F, 85);
+		CombatScenarios.Food oldQuick = CombatScenarios.regenerate(context, server, 20, 5.0F, 40);
+		LOGGER.info("Regeneration with 1.8.9's rules: from 18 food for 85 ticks {}, from full food for 40 ticks {}", oldSlow, oldQuick);
+		check(Math.abs(oldSlow.healed() - 1.0F) < TOLERANCE && oldSlow.food() == 18 && Math.abs(oldSlow.exhaustion() - 3.0F) < TOLERANCE,
+				"1.8.9's healing should heal 1 for 3 exhaustion, but " + oldSlow);
+		check(oldQuick.healed() == 0.0F, "1.8.9 should not heal quickly with full food, but " + oldQuick);
+		setVersion(context, Features.REGEN, GameVersion.CURRENT);
+	}
+
+	private static void checkEnchantedApple(final ClientGameTestContext context, final TestServerContext server) {
+		CombatScenarios.Effects current = CombatScenarios.eatEnchantedApple(server);
+		LOGGER.info("Effects of an enchanted golden apple with the current rules: {}", current);
+		check(current.regeneration().equals(new CombatScenarios.Effect(1, 400)) && current.absorption().amplifier() == 3,
+				"the current apple should give Regeneration II for 400 ticks and Absorption IV, but " + current);
+
+		setVersion(context, Features.NOTCH_APPLE, GameVersion.V1_8_9);
+		CombatScenarios.Effects old = CombatScenarios.eatEnchantedApple(server);
+		LOGGER.info("Effects of an enchanted golden apple with 1.8.9's rules: {}", old);
+		check(old.regeneration().equals(new CombatScenarios.Effect(4, 600)) && old.absorption().equals(new CombatScenarios.Effect(0, 2400))
+				&& old.resistance().equals(new CombatScenarios.Effect(0, 6000)) && old.fireResistance().equals(new CombatScenarios.Effect(0, 6000)),
+				"1.8.9's apple should give Regeneration V for 600 ticks, Absorption I for 2400, and Resistance and Fire Resistance "
+						+ "for 6000, but " + old);
+		setVersion(context, Features.NOTCH_APPLE, GameVersion.CURRENT);
+	}
+
+	private static void checkSwordBlock(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		CombatScenarios.Block current = CombatScenarios.holdSwordUp(context, server, base);
+		LOGGER.info("Holding use with a sword and taking 10 damage with the current rules: {}", current);
+		check(!current.using() && current.animation() == ItemUseAnimation.NONE && Math.abs(current.damage() - 10.0F) < TOLERANCE,
+				"a current sword should not block, but " + current);
+
+		setVersion(context, Features.SWORD_BLOCK, GameVersion.V1_8_9);
+		CombatScenarios.Block old = CombatScenarios.holdSwordUp(context, server, base);
+		LOGGER.info("Holding use with a sword and taking 10 damage with 1.8.9's rules: {}", old);
+		check(old.using() && old.animation() == ItemUseAnimation.BLOCK && Math.abs(old.damage() - 5.5F) < TOLERANCE,
+				"a 1.8.9 sword should block, drawn as blocking, and let 5.5 of 10 through, but " + old);
+		// 1.8.9 held a sword up for at most 72000 ticks, as long as a shield now.
+		check(old.remainingTicks() > 71000, "a 1.8.9 sword should be held up for 72000 ticks, but " + old);
+		setVersion(context, Features.SWORD_BLOCK, GameVersion.CURRENT);
+	}
+
+	private static void checkRodHit(final ClientGameTestContext context, final TestServerContext server) {
+		CombatScenarios.Rod current = CombatScenarios.castAtTarget(context, server);
+		LOGGER.info("A bobber hitting the husk with the current rules: {}", current);
+		check(current.hooked() && current.targetHurtTime() == 0, "a current bobber should only hook the husk, but " + current);
+
+		setVersion(context, Features.ROD_HIT, GameVersion.V1_8_9);
+		CombatScenarios.Rod old = CombatScenarios.castAtTarget(context, server);
+		LOGGER.info("A bobber hitting the husk with 1.8.9's rules: {}", old);
+		check(old.hooked() && old.targetHurtTime() > 0 && old.targetSpeed().horizontalDistance() > 0.1,
+				"a 1.8.9 bobber should hurt the husk, push it, and hook it, but " + old);
+		setVersion(context, Features.ROD_HIT, GameVersion.CURRENT);
 	}
 }

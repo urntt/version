@@ -12,8 +12,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.zombie.Husk;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -32,6 +37,12 @@ final class CombatScenarios {
 	/** An iron sword with Knockback I. */
 	static final String KNOCKBACK_SWORD = "minecraft:iron_sword[minecraft:enchantments={\"minecraft:knockback\":1}]";
 	private static final float EAST = -90.0F;
+	private static final float WEST = 90.0F;
+	private static final float HURT_HEALTH = 10.0F;
+	private static final int FULL_FOOD = 20;
+	private static final float FULL_SATURATION = 5.0F;
+	/** At most this many ticks for a cast bobber to reach the target. */
+	private static final int CAST_TICKS = 40;
 	/** Ticks that charge any weapon's attack strength fully. */
 	private static final int FULL_STRENGTH_TICKS = 30;
 
@@ -245,6 +256,126 @@ final class CombatScenarios {
 		} finally {
 			server.runCommand(String.format(Locale.ROOT, "attribute @e[tag=%s,limit=1] minecraft:knockback_resistance base reset", TARGET));
 		}
+	}
+
+	/**
+	 * Sets the player to 10 health with {@code food} food, {@code saturation} saturation and no exhaustion, waits
+	 * {@code ticks}, and then reads what natural regeneration did. The player is back to full health and food afterwards.
+	 */
+	static Food regenerate(final ClientGameTestContext context, final TestServerContext server, final int food,
+			final float saturation, final int ticks) {
+		server.runOnServer(minecraft -> {
+			ServerPlayer player = player(minecraft);
+			player.setHealth(HURT_HEALTH);
+			player.getFoodData().setFoodLevel(food);
+			player.getFoodData().setSaturation(saturation);
+			((FoodDataAccessor) player.getFoodData()).versionTest$setExhaustion(0.0F);
+		});
+		context.waitTicks(ticks);
+		return server.computeOnServer(minecraft -> {
+			ServerPlayer player = player(minecraft);
+			Food result = new Food(player.getHealth() - HURT_HEALTH, player.getFoodData().getFoodLevel(),
+					((FoodDataAccessor) player.getFoodData()).versionTest$getExhaustion());
+			player.setHealth(player.getMaxHealth());
+			player.getFoodData().setFoodLevel(FULL_FOOD);
+			player.getFoodData().setSaturation(FULL_SATURATION);
+			return result;
+		});
+	}
+
+	/** The player eats an enchanted golden apple, without any effect before; the effects are cleared afterwards. */
+	static Effects eatEnchantedApple(final TestServerContext server) {
+		return server.computeOnServer(minecraft -> {
+			ServerPlayer player = player(minecraft);
+			player.removeAllEffects();
+			new ItemStack(Items.ENCHANTED_GOLDEN_APPLE).finishUsingItem(player.level(), player);
+			Effects effects = new Effects(effect(player, MobEffects.REGENERATION), effect(player, MobEffects.ABSORPTION),
+					effect(player, MobEffects.RESISTANCE), effect(player, MobEffects.FIRE_RESISTANCE));
+			player.removeAllEffects();
+			player.setAbsorptionAmount(0.0F);
+			return effects;
+		});
+	}
+
+	/**
+	 * The player, facing away from the target with an iron sword, holds the use key, and takes 10 damage meanwhile.
+	 *
+	 * @return whether the server saw the player using the sword, and the health the player lost
+	 */
+	static Block holdSwordUp(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		teleport(context, server, Vec3.atBottomCenterOf(base), WEST);
+		context.getInput().holdKey(options -> options.keyUse);
+		try {
+			context.waitTicks(5);
+			boolean using = server.computeOnServer(minecraft -> {
+				ServerPlayer player = player(minecraft);
+				return player.isUsingItem() && player.getUseItem().is(Items.IRON_SWORD);
+			});
+			int remaining = server.computeOnServer(minecraft -> player(minecraft).getUseItemRemainingTicks());
+			ItemUseAnimation animation = context.computeOnClient(client -> client.player.getMainHandItem().getUseAnimation());
+			return new Block(using, remaining, animation, hurtPlayer(server, 10.0F));
+		} finally {
+			context.getInput().releaseKey(options -> options.keyUse);
+			context.waitTicks(5);
+			teleport(context, server, Vec3.atBottomCenterOf(base), EAST);
+		}
+	}
+
+	/**
+	 * The player, facing the target with a fishing rod, casts it, and the bobber flies into the target.
+	 *
+	 * @return whether the bobber hooked the target, and the target's hurt time and speed right then
+	 */
+	static Rod castAtTarget(final ClientGameTestContext context, final TestServerContext server) {
+		holdItem(context, server, "minecraft:fishing_rod");
+		// Let the hurt time of earlier hits run out.
+		context.waitTicks(FULL_STRENGTH_TICKS);
+		try {
+			context.getInput().pressKey(options -> options.keyUse);
+			for (int tick = 0; tick < CAST_TICKS; tick++) {
+				context.waitTick();
+				Rod rod = server.computeOnServer(minecraft -> {
+					ServerPlayer player = player(minecraft);
+					Husk target = husk(minecraft, TARGET);
+					boolean hooked = player.fishing != null && player.fishing.getHookedIn() == target;
+					return new Rod(hooked, target.hurtTime, target.getDeltaMovement());
+				});
+				if (rod.hooked()) {
+					return rod;
+				}
+			}
+			return new Rod(false, 0, Vec3.ZERO);
+		} finally {
+			server.runCommand("kill @e[type=minecraft:fishing_bobber]");
+			server.runOnServer(minecraft -> husk(minecraft, TARGET).setDeltaMovement(Vec3.ZERO));
+			holdItem(context, server, "minecraft:iron_sword");
+		}
+	}
+
+	private static Effect effect(final ServerPlayer player, final net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect) {
+		MobEffectInstance instance = player.getEffect(effect);
+		return instance == null ? new Effect(-1, 0) : new Effect(instance.getAmplifier(), instance.getDuration());
+	}
+
+	/** Health gained, and the food level and exhaustion afterwards. */
+	record Food(float healed, int food, float exhaustion) {
+	}
+
+	/** An effect's amplifier (-1 without the effect) and duration in ticks. */
+	record Effect(int amplifier, int duration) {
+	}
+
+	record Effects(Effect regeneration, Effect absorption, Effect resistance, Effect fireResistance) {
+	}
+
+	/**
+	 * Whether the server saw the sword in use, for how many more ticks it could be held up, the use animation the client
+	 * draws, and the health the player lost.
+	 */
+	record Block(boolean using, int remainingTicks, ItemUseAnimation animation, float damage) {
+	}
+
+	record Rod(boolean hooked, int targetHurtTime, Vec3 targetSpeed) {
 	}
 
 	/** The damage a hit dealt, the target's speed right after it, and the exhaustion it cost the attacker. */

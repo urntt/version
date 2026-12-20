@@ -56,6 +56,10 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Strength and Weakness | Server rule | Strength multiplies your attack damage by 1 + 1.3 per level; Weakness takes 0.5. | Strength adds 3 per level; Weakness takes 4. |
 | Armor | Server rule | Each armor point takes 4% of any hit, without toughness. | Armor takes less of a big hit; toughness helps. |
 | Protection Enchantments | Server rule | The armor's protection enchantments add up with a random part, to at most 80% less damage. | A fixed amount per level, to at most 80%. |
+| Natural Regeneration | Server rule | From 18 food you heal 1 health every 4 seconds for 3 exhaustion; full food does not heal faster. | Full food heals quickly from saturation; the slow healing costs 6 exhaustion. |
+| Enchanted Golden Apple | Server rule | Regeneration V for 30 seconds and Absorption I, plus Resistance and Fire Resistance. | Regeneration II for 20 seconds and Absorption IV, plus the same. |
+| Sword Blocking | Server rule | Using a sword blocks: you take about half the damage, before armor. Until the animation features, it is drawn with the current blocking pose. | Swords cannot block. |
+| Fishing Rod Hits | Server rule | A bobber hurts the mob it hits by 0, which knocks it back, and then hooks it. Players ignore damage of 0, so they are neither pushed nor hooked, as in vanilla 1.8.9. | The bobber only hooks what it hits. |
 
 Each feature has a kind, which decides where it applies:
 
@@ -193,6 +197,10 @@ The multiplayer tests start a local dedicated server, so the test setup in `buil
 | 力量和虚弱 | 服务端规则 | 力量每级让攻击伤害乘以 1 + 1.3；虚弱减 0.5。 | 力量每级加 3；虚弱减 4。 |
 | 护甲 | 服务端规则 | 每点护甲固定减少 4% 的伤害，没有韧性。 | 伤害越大，护甲减得越少；韧性有帮助。 |
 | 保护附魔 | 服务端规则 | 护甲上的保护类附魔叠加时带随机成分，最多减伤 80%。 | 每级固定，最多减伤 80%。 |
+| 自然回血 | 服务端规则 | 饱食度 18 以上时每 4 秒回 1 点血，消耗 3 点饥饿值；饱食度满时不会回得更快。 | 饱食度满时用饱和度快速回血；慢速回血消耗 6 点。 |
+| 附魔金苹果 | 服务端规则 | 再生 V 30 秒、伤害吸收 I，另有抗性提升和抗火。 | 再生 II 20 秒、伤害吸收 IV，另有同样的抗性提升和抗火。 |
+| 剑格挡 | 服务端规则 | 使用剑会格挡：受到的伤害在算护甲前约减半。在做动画功能之前，先用现在的格挡姿势显示。 | 剑不能格挡。 |
+| 钓竿击中 | 服务端规则 | 浮漂打中生物时造成 0 伤害，会把它击退，然后钩住。玩家会忽略 0 伤害，所以不会被击退也不会被钩住，和原版 1.8.9 一样。 | 浮漂只钩住打中的东西。 |
 
 每项功能都有一个类别，决定它在哪里生效：
 

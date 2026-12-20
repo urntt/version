@@ -154,10 +154,25 @@ public final class Features {
 	/** How the armor's protection enchantments add up: with a random part in 1.8.9, a fixed amount per level now. */
 	public static final Feature PROTECTION = Feature.of("protection", Category.SERVER_RULES, Kind.SERVER_RULE);
 
+	/**
+	 * Natural regeneration: in 1.8.9, 1 health every 80 ticks from 18 food for 3 exhaustion, and no quick healing from
+	 * saturation with full food; now the quick healing exists and the slow one costs 6.
+	 */
+	public static final Feature REGEN = Feature.of("regen", Category.SERVER_RULES, Kind.SERVER_RULE);
+
+	/** The enchanted golden apple's effects: Regeneration V and Absorption I in 1.8.9, Regeneration II and Absorption IV now. */
+	public static final Feature NOTCH_APPLE = Feature.of("notch_apple", Category.SERVER_RULES, Kind.SERVER_RULE);
+
+	/** Whether a sword can block: in 1.8.9, using it held it up and halved the damage taken (plus a half), now it cannot. */
+	public static final Feature SWORD_BLOCK = Feature.of("sword_block", Category.SERVER_RULES, Kind.SERVER_RULE);
+
+	/** What a fishing bobber does to the mob it hits: in 1.8.9, 0 damage with knockback before hooking it; now it only hooks it. */
+	public static final Feature ROD_HIT = Feature.of("rod_hit", Category.SERVER_RULES, Kind.SERVER_RULE);
+
 	public static final List<Feature> ALL = List.of(VELOCITY_CUTOFF, COLLISION_ORDER, STEP_UP, SNEAK_EDGE, MOVEMENT_BLOCK,
 			LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER, SNEAK_EYE, SNEAK_BOX, POSES,
 			SNEAK_CAMERA, BOB_PITCH, HURT_TILT, TARGET_LAG, MOUSE_INPUT, RAW_INPUT, ATTACK_COOLDOWN, SWEEP, CRITS, KNOCKBACK,
-			ATTACK_EXHAUSTION, WEAPONS, SHARPNESS, STRENGTH, ARMOR, PROTECTION);
+			ATTACK_EXHAUSTION, WEAPONS, SHARPNESS, STRENGTH, ARMOR, PROTECTION, REGEN, NOTCH_APPLE, SWORD_BLOCK, ROD_HIT);
 
 	private Features() {
 	}

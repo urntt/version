@@ -39,6 +39,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Strength and Weakness: in 1.8.9, Strength multiplied the attack damage by 1 + 1.3 per level, and Weakness took 0.5.
 - Armor: in 1.8.9, each armor point took 4% of any hit, without toughness.
 - Protection Enchantments: 1.8.9 added up the armor's protection enchantments with a random part.
+- Natural Regeneration: in 1.8.9, full food did not heal quickly from saturation, and healing from 18 food cost 3 exhaustion instead of 6.
+- Enchanted Golden Apple: 1.8.9's gave Regeneration V for 30 seconds and Absorption I.
+- Sword Blocking: in 1.8.9, using a sword blocked and let about half of the damage through, before armor.
+- Fishing Rod Hits: in 1.8.9, a bobber hurt the mob it hit by 0, which knocked it back, before hooking it; players were not affected.
 - Configuration screen with the configuration modes (Disabled, Custom), the main toggle, a version and a "follow server" setting per feature, and the defaults, reset rules, multiplayer mode, and server list of the author's other mods. Settings are saved to `config/version.json`.
 - Key bindings to toggle the mod and to open its settings, both unbound by default.
 - Mod Menu integration.

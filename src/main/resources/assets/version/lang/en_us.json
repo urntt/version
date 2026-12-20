@@ -181,5 +181,21 @@
 	"feature.version.protection": "Protection Enchantments",
 	"feature.version.protection.description": "How the armor's protection enchantments add up.",
 	"feature.version.protection.1.8.9": "1.8.9: with a random part; at most 80% less damage.",
-	"feature.version.protection.current": "Now: a fixed amount per level; at most 80%."
+	"feature.version.protection.current": "Now: a fixed amount per level; at most 80%.",
+	"feature.version.regen": "Natural Regeneration",
+	"feature.version.regen.description": "How you heal while your food bar is full enough.",
+	"feature.version.regen.1.8.9": "1.8.9: 1 health per 4 s from 18 food, costing 3; no quick healing.",
+	"feature.version.regen.current": "Now: full food heals quickly from saturation; slow healing costs 6.",
+	"feature.version.notch_apple": "Enchanted Golden Apple",
+	"feature.version.notch_apple.description": "What the enchanted golden apple gives.",
+	"feature.version.notch_apple.1.8.9": "1.8.9: Regeneration V for 30 s and Absorption I.",
+	"feature.version.notch_apple.current": "Now: Regeneration II for 20 s and Absorption IV.",
+	"feature.version.sword_block": "Sword Blocking",
+	"feature.version.sword_block.description": "Whether using a sword blocks.",
+	"feature.version.sword_block.1.8.9": "1.8.9: it does; you take about half the damage, before armor.",
+	"feature.version.sword_block.current": "Now: swords cannot block.",
+	"feature.version.rod_hit": "Fishing Rod Hits",
+	"feature.version.rod_hit.description": "What a fishing bobber does to the mob it hits.",
+	"feature.version.rod_hit.1.8.9": "1.8.9: 0 damage with knockback, then hooks; not players.",
+	"feature.version.rod_hit.current": "Now: it only hooks it."
 }
