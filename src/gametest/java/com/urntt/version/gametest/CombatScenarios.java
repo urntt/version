@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.phys.AABB;
@@ -44,10 +45,50 @@ final class CombatScenarios {
 		holdItem(context, server, "minecraft:iron_sword");
 	}
 
-	/** Puts {@code item} in the player's main hand, and waits until the player's attributes include it. */
+	/**
+	 * Puts {@code item} in the player's main hand, and waits until the player's attributes include it. The hand is emptied
+	 * first, because putting the same item back changes nothing, so its modifiers would stay as they were.
+	 */
 	static void holdItem(final ClientGameTestContext context, final TestServerContext server, final String item) {
+		server.runCommand("item replace entity @p weapon.mainhand with minecraft:air");
+		context.waitTicks(2);
 		server.runCommand("item replace entity @p weapon.mainhand with " + item);
 		context.waitTicks(2);
+	}
+
+	/** Puts iron armor on the player, each piece with {@code enchantments} (a component value, or empty). */
+	static void wearIronArmor(final ClientGameTestContext context, final TestServerContext server, final String enchantments) {
+		String components = enchantments.isEmpty() ? "" : "[minecraft:enchantments=" + enchantments + "]";
+		for (String piece : new String[] {"head:iron_helmet", "chest:iron_chestplate", "legs:iron_leggings", "feet:iron_boots"}) {
+			String[] parts = piece.split(":");
+			server.runCommand("item replace entity @p armor." + parts[0] + " with minecraft:" + parts[1] + components);
+		}
+		context.waitTicks(2);
+	}
+
+	static void takeOffArmor(final ClientGameTestContext context, final TestServerContext server) {
+		for (String slot : new String[] {"head", "chest", "legs", "feet"}) {
+			server.runCommand("item replace entity @p armor." + slot + " with minecraft:air");
+		}
+		context.waitTicks(2);
+	}
+
+	/**
+	 * Hurts the player by {@code damage} with a mob attack that has no attacker, which armor and enchantments reduce and
+	 * the difficulty does not scale.
+	 *
+	 * @return the health the player lost
+	 */
+	static float hurtPlayer(final TestServerContext server, final float damage) {
+		return server.computeOnServer(minecraft -> {
+			ServerPlayer player = player(minecraft);
+			player.damageCooldownTime = 0;
+			float health = player.getHealth();
+			player.hurtServer(player.level(), player.damageSources().source(DamageTypes.MOB_ATTACK), damage);
+			float lost = health - player.getHealth();
+			player.setHealth(player.getMaxHealth());
+			return lost;
+		});
 	}
 
 	static void summonHusk(final TestServerContext server, final BlockPos pos, final String tag) {

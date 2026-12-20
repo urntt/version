@@ -3,7 +3,10 @@
 	"package": "com.urntt.version.mixin",
 	"compatibilityLevel": "JAVA_${java_version}",
 	"mixins": [
+		"combat.EnchantmentHelperMixin",
+		"combat.EquipmentModifiersMixin",
 		"combat.LivingEntityAccessor",
+		"combat.LivingEntityDamageMixin",
 		"combat.LivingEntityKnockbackMixin",
 		"combat.PlayerAttackMixin",
 		"movement.EntityMixin",

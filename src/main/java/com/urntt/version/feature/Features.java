@@ -133,10 +133,31 @@ public final class Features {
 	/** The exhaustion a hit costs the attacker: 0.3 in 1.8.9, 0.1 now. */
 	public static final Feature ATTACK_EXHAUSTION = Feature.of("attack_exhaustion", Category.SERVER_RULES, Kind.SERVER_RULE);
 
+	/**
+	 * The damage of swords, axes, pickaxes and shovels: in 1.8.9, 4, 3, 2 and 1 plus the material's bonus (0 to 3), on top
+	 * of the wielder's own.
+	 */
+	public static final Feature WEAPONS = Feature.of("weapons", Category.SERVER_RULES, Kind.SERVER_RULE);
+
+	/** Sharpness's damage: 1.25 per level in 1.8.9, 1 + 0.5 per level above the first now. */
+	public static final Feature SHARPNESS = Feature.of("sharpness", Category.SERVER_RULES, Kind.SERVER_RULE);
+
+	/**
+	 * Strength and Weakness: in 1.8.9, Strength multiplied the attack damage by 1 + 1.3 per level and Weakness took 0.5
+	 * per level; now Strength adds 3 per level and Weakness takes 4.
+	 */
+	public static final Feature STRENGTH = Feature.of("strength", Category.SERVER_RULES, Kind.SERVER_RULE);
+
+	/** How armor reduces damage: by 4 percent per point in 1.8.9, without toughness; now the share depends on the damage. */
+	public static final Feature ARMOR = Feature.of("armor", Category.SERVER_RULES, Kind.SERVER_RULE);
+
+	/** How the armor's protection enchantments add up: with a random part in 1.8.9, a fixed amount per level now. */
+	public static final Feature PROTECTION = Feature.of("protection", Category.SERVER_RULES, Kind.SERVER_RULE);
+
 	public static final List<Feature> ALL = List.of(VELOCITY_CUTOFF, COLLISION_ORDER, STEP_UP, SNEAK_EDGE, MOVEMENT_BLOCK,
 			LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER, SNEAK_EYE, SNEAK_BOX, POSES,
 			SNEAK_CAMERA, BOB_PITCH, HURT_TILT, TARGET_LAG, MOUSE_INPUT, RAW_INPUT, ATTACK_COOLDOWN, SWEEP, CRITS, KNOCKBACK,
-			ATTACK_EXHAUSTION);
+			ATTACK_EXHAUSTION, WEAPONS, SHARPNESS, STRENGTH, ARMOR, PROTECTION);
 
 	private Features() {
 	}

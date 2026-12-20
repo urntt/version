@@ -28,6 +28,7 @@ public final class VersionCombatGameTest implements FabricClientGameTest {
 	private static final double PUSH = 0.4;
 	private static final double SPRINT_PUSH_1_8_9 = 0.5;
 	private static final int RESISTANCE_HITS = 8;
+	private static final int PROTECTION_HITS = 12;
 
 	@Override
 	public void runTest(final ClientGameTestContext context) {
@@ -44,6 +45,11 @@ public final class VersionCombatGameTest implements FabricClientGameTest {
 			checkCrits(context, server);
 			checkKnockback(context, server, base);
 			checkAttackExhaustion(context, server);
+			checkWeapons(context, server);
+			checkSharpness(context, server);
+			checkStrength(context, server);
+			checkArmor(context, server);
+			checkProtection(context, server);
 		}
 		TestSupport.resetConfig(context);
 	}
@@ -157,5 +163,114 @@ public final class VersionCombatGameTest implements FabricClientGameTest {
 
 	private static void checkSpeed(final Vec3 speed, final Vec3 expected, final String situation) {
 		check(speed.distanceTo(expected) < TOLERANCE, situation + " should leave the target at " + expected + ", but it was at " + speed);
+	}
+
+	private static void checkWeapons(final ClientGameTestContext context, final TestServerContext server) {
+		float sword = weaponHit(context, server, "minecraft:iron_sword");
+		float axe = weaponHit(context, server, "minecraft:diamond_axe");
+		LOGGER.info("Damage of an iron sword and a diamond axe with the current weapons: {} and {}", sword, axe);
+		check(Math.abs(sword - IRON_SWORD) < TOLERANCE && Math.abs(axe - 9.0F) < TOLERANCE,
+				"the current weapons should deal 6 and 9, but dealt " + sword + " and " + axe);
+
+		setVersion(context, Features.WEAPONS, GameVersion.V1_8_9);
+		float oldSword = weaponHit(context, server, "minecraft:iron_sword");
+		float oldAxe = weaponHit(context, server, "minecraft:diamond_axe");
+		LOGGER.info("Damage of an iron sword and a diamond axe with 1.8.9's weapons: {} and {}", oldSword, oldAxe);
+		check(Math.abs(oldSword - 7.0F) < TOLERANCE && Math.abs(oldAxe - 7.0F) < TOLERANCE,
+				"1.8.9's weapons should deal 7 and 7, but dealt " + oldSword + " and " + oldAxe);
+		setVersion(context, Features.WEAPONS, GameVersion.CURRENT);
+		CombatScenarios.holdItem(context, server, "minecraft:iron_sword");
+	}
+
+	private static void checkSharpness(final ClientGameTestContext context, final TestServerContext server) {
+		String sword = "minecraft:iron_sword[minecraft:enchantments={\"minecraft:sharpness\":5}]";
+		float current = weaponHit(context, server, sword);
+		LOGGER.info("Damage of an iron sword with Sharpness V with the current Sharpness: {}", current);
+		check(Math.abs(current - (IRON_SWORD + 3.0F)) < TOLERANCE, "the current Sharpness V should add 3, but the hit dealt " + current);
+
+		setVersion(context, Features.SHARPNESS, GameVersion.V1_8_9);
+		float old = weaponHit(context, server, sword);
+		LOGGER.info("Damage of an iron sword with Sharpness V with 1.8.9's Sharpness: {}", old);
+		check(Math.abs(old - (IRON_SWORD + 6.25F)) < TOLERANCE, "1.8.9's Sharpness V should add 6.25, but the hit dealt " + old);
+		setVersion(context, Features.SHARPNESS, GameVersion.CURRENT);
+		CombatScenarios.holdItem(context, server, "minecraft:iron_sword");
+	}
+
+	private static void checkStrength(final ClientGameTestContext context, final TestServerContext server) {
+		float strength = effectHit(context, server, "minecraft:strength");
+		float weakness = effectHit(context, server, "minecraft:weakness");
+		LOGGER.info("Damage of an iron sword under Strength I and Weakness I with the current effects: {} and {}", strength, weakness);
+		check(Math.abs(strength - 9.0F) < TOLERANCE && Math.abs(weakness - 2.0F) < TOLERANCE,
+				"the current Strength and Weakness should give 9 and 2, but gave " + strength + " and " + weakness);
+
+		setVersion(context, Features.STRENGTH, GameVersion.V1_8_9);
+		float oldStrength = effectHit(context, server, "minecraft:strength");
+		float oldWeakness = effectHit(context, server, "minecraft:weakness");
+		LOGGER.info("Damage of an iron sword under Strength I and Weakness I with 1.8.9's effects: {} and {}", oldStrength, oldWeakness);
+		check(Math.abs(oldStrength - IRON_SWORD * 2.3F) < TOLERANCE && Math.abs(oldWeakness - 5.5F) < TOLERANCE,
+				"1.8.9's Strength and Weakness should give 13.8 and 5.5, but gave " + oldStrength + " and " + oldWeakness);
+		setVersion(context, Features.STRENGTH, GameVersion.CURRENT);
+	}
+
+	private static void checkArmor(final ClientGameTestContext context, final TestServerContext server) {
+		CombatScenarios.wearIronArmor(context, server, "");
+		try {
+			float current = CombatScenarios.hurtPlayer(server, 10.0F);
+			LOGGER.info("Damage taken from 10 in full iron armor with the current armor: {}", current);
+			check(Math.abs(current - 6.0F) < TOLERANCE, "the current armor should leave 6 of 10, but left " + current);
+
+			setVersion(context, Features.ARMOR, GameVersion.V1_8_9);
+			float old = CombatScenarios.hurtPlayer(server, 10.0F);
+			LOGGER.info("Damage taken from 10 in full iron armor with 1.8.9's armor: {}", old);
+			check(Math.abs(old - 4.0F) < TOLERANCE, "1.8.9's armor should leave 4 of 10, but left " + old);
+		} finally {
+			setVersion(context, Features.ARMOR, GameVersion.CURRENT);
+			CombatScenarios.takeOffArmor(context, server);
+		}
+	}
+
+	private static void checkProtection(final ClientGameTestContext context, final TestServerContext server) {
+		CombatScenarios.wearIronArmor(context, server, "{\"minecraft:protection\":4}");
+		try {
+			List<Float> current = hurtRepeatedly(server);
+			LOGGER.info("Damage taken from 10 in iron armor with Protection IV with the current protection: {}", current);
+			check(current.stream().allMatch(damage -> Math.abs(damage - 6.0F * (1.0F - 16.0F / 25.0F)) < TOLERANCE),
+					"the current Protection IV should always leave 2.16, but left " + current);
+
+			setVersion(context, Features.PROTECTION, GameVersion.V1_8_9);
+			List<Float> old = hurtRepeatedly(server);
+			LOGGER.info("Damage taken from 10 in iron armor with Protection IV with 1.8.9's protection: {}", old);
+			// 1.8.9: each piece gives floor((6 + 16) / 3 * 0.75) = 5, so 20 in all, which counts as 10 to 20 at random.
+			check(old.stream().allMatch(damage -> damage > 6.0F * 5.0F / 25.0F - TOLERANCE && damage < 6.0F * 15.0F / 25.0F + TOLERANCE),
+					"1.8.9's Protection IV should leave between 1.2 and 3.6, but left " + old);
+			check(old.stream().distinct().count() > 1, "1.8.9's protection should vary at random, but always left " + old);
+		} finally {
+			setVersion(context, Features.PROTECTION, GameVersion.CURRENT);
+			CombatScenarios.takeOffArmor(context, server);
+		}
+	}
+
+	/** A full-strength hit with {@code item}, which the player takes in hand after the version was set. */
+	private static float weaponHit(final ClientGameTestContext context, final TestServerContext server, final String item) {
+		CombatScenarios.holdItem(context, server, item);
+		return CombatScenarios.plainHit(context, server).damage();
+	}
+
+	/** A full-strength iron sword hit under {@code effect} at level I, which starts after the version was set. */
+	private static float effectHit(final ClientGameTestContext context, final TestServerContext server, final String effect) {
+		server.runCommand("effect give @p " + effect + " 60 0 true");
+		try {
+			return CombatScenarios.plainHit(context, server).damage();
+		} finally {
+			server.runCommand("effect clear @p " + effect);
+		}
+	}
+
+	private static List<Float> hurtRepeatedly(final TestServerContext server) {
+		List<Float> damages = new java.util.ArrayList<>();
+		for (int i = 0; i < PROTECTION_HITS; i++) {
+			damages.add(CombatScenarios.hurtPlayer(server, 10.0F));
+		}
+		return damages;
 	}
 }

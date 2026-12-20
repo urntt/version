@@ -51,12 +51,19 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Critical Hits | Server rule | A falling hit is critical even while sprinting. | Not while sprinting, and only at full strength. |
 | Knockback | Server rule | Hits push their target up in the air too; knockback resistance is a chance to ignore a push completely; sprinting and the Knockback enchantment add their push on top, with a little lift, at any attack strength. | Hits only lift a target on the ground; resistance weakens every push; the extra push of sprinting needs full strength. |
 | Attack Exhaustion | Server rule | A hit costs 0.3 exhaustion. | 0.1 exhaustion. |
+| Weapon Damage | Server rule | Swords add 4, axes 3, pickaxes 2 and shovels 1 to your damage, plus 0 for wood and gold, 1 for stone, 2 for iron and 3 for diamond. | The current values, where axes hit hardest. |
+| Sharpness | Server rule | Sharpness adds 1.25 damage per level. | 1, plus 0.5 per level above I. |
+| Strength and Weakness | Server rule | Strength multiplies your attack damage by 1 + 1.3 per level; Weakness takes 0.5. | Strength adds 3 per level; Weakness takes 4. |
+| Armor | Server rule | Each armor point takes 4% of any hit, without toughness. | Armor takes less of a big hit; toughness helps. |
+| Protection Enchantments | Server rule | The armor's protection enchantments add up with a random part, to at most 80% less damage. | A fixed amount per level, to at most 80%. |
 
 Each feature has a kind, which decides where it applies:
 
 - **Display** features only change what you see, hear, or how your mouse feels. They apply everywhere.
 - **Client feel** features change your movement, timing, or hits. On servers without the mod they follow the multiplayer mode; servers with the mod suggest a version.
 - **Server rule** features are computed by the server. On a server with the mod, its setting applies to everyone.
+
+Weapon Damage applies from the next time you or a mob take the weapon in hand, and Strength and Weakness from the next time they start; item tooltips keep showing the current values.
 
 With urntt's [sprint](https://github.com/urntt/sprint) mod installed, its settings win where both mods change the same rule: with its Sprint While Sneaking on, sneaking does not stop sprinting, and with its Keep Sprinting at Walls on, walls do not.
 
@@ -181,12 +188,19 @@ The multiplayer tests start a local dedicated server, so the test setup in `buil
 | 暴击 | 服务端规则 | 疾跑时下落攻击也能暴击。 | 疾跑时不能暴击，而且要满蓄力。 |
 | 击退 | 服务端规则 | 在空中被打也会往上飞；击退抗性是完全不被击退的概率；疾跑和击退附魔的额外击退直接叠加，还会往上推一点，而且不要求满蓄力。 | 只有在地面上才会往上推；击退抗性按比例减弱每次击退；疾跑的额外击退要满蓄力。 |
 | 攻击饥饿消耗 | 服务端规则 | 每次命中消耗 0.3 点饥饿值。 | 0.1 点。 |
+| 武器伤害 | 服务端规则 | 剑加 4、斧加 3、镐加 2、锹加 1，木和金再加 0，石加 1，铁加 2，钻石加 3。 | 现在的数值，斧的伤害最高。 |
+| 锋利 | 服务端规则 | 锋利每级加 1.25 伤害。 | 1 级加 1，之后每级再加 0.5。 |
+| 力量和虚弱 | 服务端规则 | 力量每级让攻击伤害乘以 1 + 1.3；虚弱减 0.5。 | 力量每级加 3；虚弱减 4。 |
+| 护甲 | 服务端规则 | 每点护甲固定减少 4% 的伤害，没有韧性。 | 伤害越大，护甲减得越少；韧性有帮助。 |
+| 保护附魔 | 服务端规则 | 护甲上的保护类附魔叠加时带随机成分，最多减伤 80%。 | 每级固定，最多减伤 80%。 |
 
 每项功能都有一个类别，决定它在哪里生效：
 
 - **显示**类功能只改变你看到、听到的内容或鼠标手感，在哪里都生效。
 - **客户端手感**类功能改变你的移动、时机或命中。在没装模组的服务器上受多人游戏模式限制；装了模组的服务器会给出建议的版本。
 - **服务端规则**类功能由服务器计算。在装了模组的服务器上，服务器的设置对所有人生效。
+
+武器伤害从你或生物下一次把武器拿到手上时生效，力量和虚弱从下一次获得效果时生效；物品提示里显示的仍是现在的数值。
 
 同时装了 urntt 的 [sprint](https://github.com/urntt/sprint) 模组时，两个模组改同一条规则的地方以 sprint 的设置为准：打开它的“潜行时可疾跑”后，潜行不会停止疾跑；打开“撞墙不停止疾跑”后，撞墙也不会。
 

@@ -120,6 +120,9 @@ public final class VersionMultiplayerGameTest implements FabricClientGameTest {
 	 * when the player declines the suggestion.
 	 */
 	private static void checkServerCombat(final ClientGameTestContext context, final TestDedicatedServerContext server) {
+		// Only the attack cooldown differs from the current release, so the weapon and its modifiers keep current values.
+		server.runCommand("version preset current");
+		waitForSuggestion(context, Features.WEAPONS, GameVersion.CURRENT);
 		CombatScenarios.setUp(context, server, TestSupport.feet(context));
 		try {
 			server.runCommand("version set attack_cooldown 1.8.9");
