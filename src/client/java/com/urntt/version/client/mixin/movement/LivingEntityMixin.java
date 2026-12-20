@@ -27,12 +27,19 @@ import org.spongepowered.asm.mixin.injection.At;
  *       supports the box. 1.8.9 took the block under the player's center, one below the box's bottom.</li>
  *   <li>{@link Features#LADDER_JUMP}: vanilla climbs when the player is pushed into a ladder or jumps. 1.8.9 only
  *       climbed when pushed into it.</li>
+ *   <li>Water ({@code travelInWater}), against 1.8.9's water branch of {@code LivingEntity.travel}:
+ *       {@link Features#WATER_SINKING}: after the drag, vanilla takes a sixteenth of the gravity (none while sprinting)
+ *       and 1.8.9 took 0.02, a quarter of it. {@link Features#WATER_SPRINT_DRAG}: vanilla's drag is 0.9 while
+ *       sprinting; 1.8.9's was always 0.8. {@link Features#WATER_LADDER}: vanilla climbs a ladder in water; 1.8.9 only
+ *       climbed out of water.</li>
  * </ul>
  */
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
 	/** 1.8.9's cutoff, per axis, in blocks per tick. */
 	private static final double CUTOFF_1_8_9 = 0.005;
+	/** The share of the gravity a player sank by each tick in 1.8.9's water (0.02 of 0.08); vanilla's is a sixteenth. */
+	private static final double WATER_GRAVITY_SHARE_1_8_9 = 0.25;
 
 	@WrapOperation(method = "aiStep",
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;setDeltaMovement(DDD)V"))
@@ -59,6 +66,28 @@ public abstract class LivingEntityMixin {
 			at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/LivingEntity;jumping:Z"))
 	private boolean version$climbByJumping(final boolean jumping) {
 		return jumping && !this.version$isLocalPlayerOn(Features.LADDER_JUMP);
+	}
+
+	@WrapOperation(method = "travelInWater", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/entity/LivingEntity;getFluidFallingAdjustedMovement(DZLnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;"))
+	private Vec3 version$waterSinking(final LivingEntity entity, final double gravity, final boolean falling, final Vec3 movement,
+			final Operation<Vec3> original) {
+		if (this.version$isLocalPlayerOn(Features.WATER_SINKING)) {
+			return new Vec3(movement.x, movement.y - gravity * WATER_GRAVITY_SHARE_1_8_9, movement.z);
+		}
+		return original.call(entity, gravity, falling, movement);
+	}
+
+	@ModifyExpressionValue(method = "travelInWater",
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isSprinting()Z"))
+	private boolean version$waterSprintDrag(final boolean sprinting) {
+		return sprinting && !this.version$isLocalPlayerOn(Features.WATER_SPRINT_DRAG);
+	}
+
+	@ModifyExpressionValue(method = "travelInWater",
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;onClimbable()Z"))
+	private boolean version$waterLadder(final boolean climbable) {
+		return climbable && !this.version$isLocalPlayerOn(Features.WATER_LADDER);
 	}
 
 	private boolean version$isLocalPlayerOn(final com.urntt.version.feature.Feature feature) {

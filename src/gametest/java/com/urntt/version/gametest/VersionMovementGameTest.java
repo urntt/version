@@ -50,6 +50,10 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 			checkSneakingShape(context, server);
 			checkSneakingGap(context, server, base);
 			checkPoses(context, server, base);
+			checkWaterSinking(context, server, base);
+			checkWaterSprintDrag(context, server, base);
+			checkWaterCurrent(context, server, base);
+			checkWaterLadder(context, server, base);
 		}
 		TestSupport.resetConfig(context);
 	}
@@ -240,6 +244,63 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 		checkShape(oldWater, Pose.STANDING, false, STANDING_HEIGHT, STANDING_EYES, "sprinting under water with 1.8.9's poses");
 		checkShape(oldTunnel, Pose.STANDING, false, STANDING_HEIGHT, STANDING_EYES, "in a tunnel one block high with 1.8.9's poses");
 		setVersion(context, Features.POSES, GameVersion.CURRENT);
+	}
+
+	private static void checkWaterSinking(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		double current = FluidScenarios.sinkingSpeed(context, server, base);
+		LOGGER.info("Speed sinking in deep water with the current rule: {}", current);
+		check(current < -0.02 && current > -0.03, "with the current rule a player should sink at about 0.025 blocks a tick, "
+				+ "but the vertical speed was " + current);
+
+		setVersion(context, Features.WATER_SINKING, GameVersion.V1_8_9);
+		double old = FluidScenarios.sinkingSpeed(context, server, base);
+		LOGGER.info("Speed sinking in deep water with 1.8.9's rule: {}", old);
+		check(old < -0.09 && old > -0.1, "with 1.8.9's rule a player should sink at about 0.1 blocks a tick, but the "
+				+ "vertical speed was " + old);
+		setVersion(context, Features.WATER_SINKING, GameVersion.CURRENT);
+	}
+
+	private static void checkWaterSprintDrag(final ClientGameTestContext context, final TestServerContext server,
+			final BlockPos base) {
+		// Without 1.8.9's poses a player sprinting under water swims, which moves differently.
+		setVersion(context, Features.POSES, GameVersion.V1_8_9);
+		double current = FluidScenarios.sprintingSpeed(context, server, base);
+		LOGGER.info("Speed sprinting under water with the current drag: {}", current);
+		check(current > 0.12, "with the current drag a sprinting player should reach about 0.14 blocks a tick, but the "
+				+ "speed was " + current);
+
+		setVersion(context, Features.WATER_SPRINT_DRAG, GameVersion.V1_8_9);
+		double old = FluidScenarios.sprintingSpeed(context, server, base);
+		LOGGER.info("Speed sprinting under water with 1.8.9's drag: {}", old);
+		check(old > 0.07 && old < 0.085, "with 1.8.9's drag a sprinting player should reach about 0.078 blocks a tick, like "
+				+ "walking, but the speed was " + old);
+		setVersion(context, Features.WATER_SPRINT_DRAG, GameVersion.CURRENT);
+		setVersion(context, Features.POSES, GameVersion.CURRENT);
+	}
+
+	private static void checkWaterCurrent(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		double current = FluidScenarios.pushedByCurrent(context, server, base);
+		LOGGER.info("Distance pushed by shallow flowing water with the current rule: {}", current);
+		check(current > 0.1, "with the current rule shallow flowing water should push the player, but it only pushed " + current);
+
+		setVersion(context, Features.WATER_CURRENT, GameVersion.V1_8_9);
+		double old = FluidScenarios.pushedByCurrent(context, server, base);
+		LOGGER.info("Distance pushed by shallow flowing water with 1.8.9's rule: {}", old);
+		check(old > current * 2.5, "with 1.8.9's rule shallow flowing water should push the player about three times as far "
+				+ "as the current rule's " + current + ", but it pushed " + old);
+		setVersion(context, Features.WATER_CURRENT, GameVersion.CURRENT);
+	}
+
+	private static void checkWaterLadder(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		double current = FluidScenarios.climbedInWater(context, server, base);
+		LOGGER.info("Highest point walking into ladders under water with the current rule: {}", current);
+		check(current > 2.0, "with the current rule a player should climb the ladders under water, but only reached " + current);
+
+		setVersion(context, Features.WATER_LADDER, GameVersion.V1_8_9);
+		double old = FluidScenarios.climbedInWater(context, server, base);
+		LOGGER.info("Highest point walking into ladders under water with 1.8.9's rule: {}", old);
+		check(old < 0.1, "with 1.8.9's rule a player should not climb ladders under water, but reached " + old);
+		setVersion(context, Features.WATER_LADDER, GameVersion.CURRENT);
 	}
 
 	/**

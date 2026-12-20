@@ -23,6 +23,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Sneak Eye Height: in 1.8.9, a sneaking player's eyes were 1.54 blocks high instead of 1.27.
 - Sneak Hitbox: in 1.8.9, sneaking did not lower the player's box from 1.8 blocks to 1.5.
 - Swimming and Crawling: 1.8.9 had no swimming or crawling poses.
+- Water Sinking: in 1.8.9, players sank four times as fast in water, also while sprinting.
+- Sprinting in Water: in 1.8.9, sprinting did not lower the drag of water, so it did not make players faster in water.
+- Water Currents: in 1.8.9, flowing water pushed players with its full strength, also where it was shallow or at the edge of a current.
+- Ladders in Water: in 1.8.9, ladders did not climb in water.
 - Sneak Camera: in 1.8.9, the camera moved to the eye height at once instead of over a few ticks.
 - Bobbing Pitch: 1.8.9's view bobbing also tilted the camera with the vertical speed while in the air.
 - Hurt Tilt: in 1.8.9, the camera always tilted the same way when the player was hurt.

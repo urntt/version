@@ -40,6 +40,10 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Sneak Eye Height | Server rule | Your eyes are 1.54 blocks high while sneaking, only 0.08 lower than standing. | 1.27 blocks. |
 | Sneak Hitbox | Server rule | Sneaking keeps you 1.8 blocks tall, so you do not fit under 1.5 blocks. | You are 1.5 blocks tall while sneaking. |
 | Swimming and Crawling | Server rule | You never swim or crawl: you stay standing when you sprint under water or end up in a gap one block high. | Sprinting under water makes you swim, and you crawl where you fit neither standing nor sneaking. |
+| Water Sinking | Client feel | You sink four times as fast, up to 0.1 blocks per tick. | You sink up to 0.025 blocks per tick, and not at all while sprinting. |
+| Sprinting in Water | Client feel | The water slows you as much as when walking, so sprinting does not make you faster in water. | The water slows you less while sprinting, which almost doubles your speed in water. |
+| Water Currents | Client feel | Flowing water always pushes you with its full strength along the flow. | It pushes you less where it is shallower than 0.4 blocks or where the flows you touch disagree, for example at the edge of a current. |
+| Ladders in Water | Client feel | Walking into a ladder in water does not climb it. | It climbs as on land. |
 | Sneak Camera | Display | The camera moves to your eye height at once, for example when you start sneaking. | It glides there over a few ticks. |
 | Bobbing Pitch | Display | View bobbing also tilts the camera up or down while you are in the air, more the faster you rise or fall. | It does not. |
 | Hurt Tilt | Display | The camera always tilts the same way when you are hurt. | The tilt depends on where the hit came from. |
@@ -184,6 +188,10 @@ The multiplayer tests start a local dedicated server, so the test setup in `buil
 | 潜行视线高度 | 服务端规则 | 潜行时眼睛高 1.54 格，只比站立时低 0.08 格。 | 1.27 格。 |
 | 潜行碰撞箱 | 服务端规则 | 潜行时仍然高 1.8 格，所以钻不进 1.5 格高的空隙。 | 潜行时高 1.5 格。 |
 | 游泳和爬行 | 服务端规则 | 不会游泳也不会爬行：在水下疾跑，或者被卡在一格高的空隙里时，你仍然站着。 | 在水下疾跑会游泳，站着和潜行都容不下时会爬行。 |
+| 水中下沉 | 客户端手感 | 下沉快 4 倍，最快每刻 0.1 格。 | 最快每刻下沉 0.025 格，疾跑时不下沉。 |
+| 水中疾跑 | 客户端手感 | 水的阻力和走路时一样，所以在水里疾跑不会更快。 | 疾跑时水的阻力更小，在水里的速度几乎翻倍。 |
+| 水流推力 | 客户端手感 | 流动的水总是沿水流方向用全力推你。 | 水浅于 0.4 格，或者碰到的几股水流方向不一致（比如在水流边缘）时，推得更弱。 |
+| 水中爬梯子 | 客户端手感 | 在水里走向梯子不会往上爬。 | 和在陆地上一样能爬。 |
 | 潜行镜头 | 显示 | 镜头立刻移动到视线高度，比如刚开始潜行时。 | 用几刻的时间平滑移动过去。 |
 | 视角摇晃俯仰 | 显示 | 在空中时，视角摇晃还会让镜头上下倾斜，上升或下落越快倾斜越多。 | 不会。 |
 | 受伤倾斜 | 显示 | 受伤时镜头总是往同一个方向倾斜。 | 倾斜方向取决于攻击来自哪边。 |

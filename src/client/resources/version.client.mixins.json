@@ -13,6 +13,7 @@
 		"combat.FirstPersonHandsAndItemsMixin",
 		"combat.LocalPlayerReachMixin",
 		"combat.ProjectileUtilMixin",
+		"movement.CurrentAccumulatorMixin",
 		"movement.LivingEntityMixin",
 		"movement.LocalPlayerMixin",
 		"movement.LocalPlayerSprintMixin"

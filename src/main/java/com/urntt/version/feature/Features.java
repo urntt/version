@@ -178,11 +178,26 @@ public final class Features {
 	/** Whether the first-person hand dips after every swing: not in 1.8.9, which had no attack cooldown to show. */
 	public static final Feature HAND_DIP = Feature.of("hand_dip", Category.COMBAT_FEEL, Kind.DISPLAY);
 
+	/** How fast a player sinks in water: in 1.8.9, 0.02 per tick after the drag; now a sixteenth of the gravity, 0.005. */
+	public static final Feature WATER_SINKING = Feature.of("water_sinking", Category.MOVEMENT, Kind.CLIENT_FEEL);
+
+	/** The water's drag on a sprinting player: 0.8 as for walking in 1.8.9; now 0.9, so sprinting is faster in water. */
+	public static final Feature WATER_SPRINT_DRAG = Feature.of("water_sprint_drag", Category.MOVEMENT, Kind.CLIENT_FEEL);
+
+	/**
+	 * How water currents push a player: in 1.8.9 always with the full 0.014 along the sum of the currents; now with
+	 * their average, weaker where the water is shallow or the currents disagree.
+	 */
+	public static final Feature WATER_CURRENT = Feature.of("water_current", Category.MOVEMENT, Kind.CLIENT_FEEL);
+
+	/** Whether ladders climb in water: not in 1.8.9, where climbing only happened out of water. */
+	public static final Feature WATER_LADDER = Feature.of("water_ladder", Category.MOVEMENT, Kind.CLIENT_FEEL);
+
 	public static final List<Feature> ALL = List.of(VELOCITY_CUTOFF, COLLISION_ORDER, STEP_UP, SNEAK_EDGE, MOVEMENT_BLOCK,
 			LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER, SNEAK_EYE, SNEAK_BOX, POSES,
 			SNEAK_CAMERA, BOB_PITCH, HURT_TILT, TARGET_LAG, MOUSE_INPUT, RAW_INPUT, ATTACK_COOLDOWN, SWEEP, CRITS, KNOCKBACK,
 			ATTACK_EXHAUSTION, WEAPONS, SHARPNESS, STRENGTH, ARMOR, PROTECTION, REGEN, NOTCH_APPLE, SWORD_BLOCK, ROD_HIT,
-			TARGET_MARGIN, CREATIVE_REACH, HAND_DIP);
+			TARGET_MARGIN, CREATIVE_REACH, HAND_DIP, WATER_SINKING, WATER_SPRINT_DRAG, WATER_CURRENT, WATER_LADDER);
 
 	private Features() {
 	}

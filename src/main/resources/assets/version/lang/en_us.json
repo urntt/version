@@ -209,5 +209,21 @@
 	"feature.version.hand_dip": "Hand Dip",
 	"feature.version.hand_dip.description": "Whether your hand dips after every swing.",
 	"feature.version.hand_dip.1.8.9": "1.8.9: it stays up.",
-	"feature.version.hand_dip.current": "Now: it dips and rises with the attack cooldown."
+	"feature.version.hand_dip.current": "Now: it dips and rises with the attack cooldown.",
+	"feature.version.water_sinking": "Water Sinking",
+	"feature.version.water_sinking.description": "How fast you sink in water.",
+	"feature.version.water_sinking.1.8.9": "1.8.9: four times as fast as now, up to 0.1 blocks per tick.",
+	"feature.version.water_sinking.current": "Now: up to 0.025 blocks per tick, and not at all while sprinting.",
+	"feature.version.water_sprint_drag": "Sprinting in Water",
+	"feature.version.water_sprint_drag.description": "How much the water slows you while sprinting.",
+	"feature.version.water_sprint_drag.1.8.9": "1.8.9: as much as walking.",
+	"feature.version.water_sprint_drag.current": "Now: less, so sprinting is faster in water.",
+	"feature.version.water_current": "Water Currents",
+	"feature.version.water_current.description": "How hard flowing water pushes you.",
+	"feature.version.water_current.1.8.9": "1.8.9: always the full push along the flow.",
+	"feature.version.water_current.current": "Now: weaker where the water is shallow or the flows disagree.",
+	"feature.version.water_ladder": "Ladders in Water",
+	"feature.version.water_ladder.description": "Whether ladders climb under water.",
+	"feature.version.water_ladder.1.8.9": "1.8.9: they do not; you sink past them.",
+	"feature.version.water_ladder.current": "Now: they climb as on land."
 }

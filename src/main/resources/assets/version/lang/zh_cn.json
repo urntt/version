@@ -209,5 +209,21 @@
 	"feature.version.hand_dip": "挥手后手臂下沉",
 	"feature.version.hand_dip.description": "每次挥手后手会不会往下沉。",
 	"feature.version.hand_dip.1.8.9": "1.8.9：不会，一直举着。",
-	"feature.version.hand_dip.current": "现在：随攻击冷却下沉再抬起。"
+	"feature.version.hand_dip.current": "现在：随攻击冷却下沉再抬起。",
+	"feature.version.water_sinking": "水中下沉",
+	"feature.version.water_sinking.description": "在水里下沉得多快。",
+	"feature.version.water_sinking.1.8.9": "1.8.9：比现在快 4 倍，最快每刻 0.1 格。",
+	"feature.version.water_sinking.current": "现在：最快每刻 0.025 格，疾跑时不下沉。",
+	"feature.version.water_sprint_drag": "水中疾跑",
+	"feature.version.water_sprint_drag.description": "疾跑时水对你的阻力。",
+	"feature.version.water_sprint_drag.1.8.9": "1.8.9：和走路一样。",
+	"feature.version.water_sprint_drag.current": "现在：更小，所以在水里疾跑更快。",
+	"feature.version.water_current": "水流推力",
+	"feature.version.water_current.description": "流动的水推你有多大力。",
+	"feature.version.water_current.1.8.9": "1.8.9：总是沿水流方向全力推。",
+	"feature.version.water_current.current": "现在：水浅或水流方向不一致时推得更弱。",
+	"feature.version.water_ladder": "水中爬梯子",
+	"feature.version.water_ladder.description": "在水里能不能爬梯子。",
+	"feature.version.water_ladder.1.8.9": "1.8.9：不能，会沿着梯子往下沉。",
+	"feature.version.water_ladder.current": "现在：和在陆地上一样能爬。"
 }
