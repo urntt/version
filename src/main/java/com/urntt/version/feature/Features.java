@@ -193,11 +193,32 @@ public final class Features {
 	/** Whether ladders climb in water: not in 1.8.9, where climbing only happened out of water. */
 	public static final Feature WATER_LADDER = Feature.of("water_ladder", Category.MOVEMENT, Kind.CLIENT_FEEL);
 
+	/**
+	 * Which fluid blocks a player counts as being in. In 1.8.9, any water block that the box shrunk by 0.4 at the top and
+	 * bottom touches, whatever the water's height, and any lava block that the box shrunk by 0.4 at the top and bottom
+	 * and 0.1 at the sides touches; now any fluid that reaches above the bottom of the whole box. Both sides apply it:
+	 * the server decides falling into water and burning in lava with it.
+	 */
+	public static final Feature FLUID_BOX = Feature.of("fluid_box", Category.MOVEMENT, Kind.CLIENT_FEEL);
+
+	/** Jumping in a fluid: in 1.8.9 always swimming up; now a jump from the ground where the fluid is 0.4 blocks deep or less. */
+	public static final Feature FLUID_JUMP = Feature.of("fluid_jump", Category.MOVEMENT, Kind.CLIENT_FEEL);
+
+	/** The lift of 0.3 out of a fluid at a wall with room above: in 1.8.9 without jumping; now only while jumping or swimming. */
+	public static final Feature FLUID_LEDGE = Feature.of("fluid_ledge", Category.MOVEMENT, Kind.CLIENT_FEEL);
+
+	/** The drag in lava: 0.5 in every direction in 1.8.9; now 0.8 up and down where the lava is 0.4 blocks deep or less. */
+	public static final Feature LAVA_MOVEMENT = Feature.of("lava_movement", Category.MOVEMENT, Kind.CLIENT_FEEL);
+
+	/** Whether flowing lava pushes a player: not in 1.8.9. */
+	public static final Feature LAVA_CURRENT = Feature.of("lava_current", Category.MOVEMENT, Kind.CLIENT_FEEL);
+
 	public static final List<Feature> ALL = List.of(VELOCITY_CUTOFF, COLLISION_ORDER, STEP_UP, SNEAK_EDGE, MOVEMENT_BLOCK,
 			LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER, SNEAK_EYE, SNEAK_BOX, POSES,
 			SNEAK_CAMERA, BOB_PITCH, HURT_TILT, TARGET_LAG, MOUSE_INPUT, RAW_INPUT, ATTACK_COOLDOWN, SWEEP, CRITS, KNOCKBACK,
 			ATTACK_EXHAUSTION, WEAPONS, SHARPNESS, STRENGTH, ARMOR, PROTECTION, REGEN, NOTCH_APPLE, SWORD_BLOCK, ROD_HIT,
-			TARGET_MARGIN, CREATIVE_REACH, HAND_DIP, WATER_SINKING, WATER_SPRINT_DRAG, WATER_CURRENT, WATER_LADDER);
+			TARGET_MARGIN, CREATIVE_REACH, HAND_DIP, WATER_SINKING, WATER_SPRINT_DRAG, WATER_CURRENT, WATER_LADDER, FLUID_BOX,
+			FLUID_JUMP, FLUID_LEDGE, LAVA_MOVEMENT, LAVA_CURRENT);
 
 	private Features() {
 	}

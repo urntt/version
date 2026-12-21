@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.urntt.version.VersionRules;
+import com.urntt.version.feature.Feature;
 import com.urntt.version.feature.Features;
 import com.urntt.version.feature.GameVersion;
 import net.minecraft.client.player.LocalPlayer;
@@ -32,6 +33,12 @@ import org.spongepowered.asm.mixin.injection.At;
  *       and 1.8.9 took 0.02, a quarter of it. {@link Features#WATER_SPRINT_DRAG}: vanilla's drag is 0.9 while
  *       sprinting; 1.8.9's was always 0.8. {@link Features#WATER_LADDER}: vanilla climbs a ladder in water; 1.8.9 only
  *       climbed out of water.</li>
+ *   <li>Fluid edges: {@link Features#FLUID_JUMP}: on the ground, vanilla jumps instead of swimming up while the fluid
+ *       is 0.4 blocks deep or less ({@code getFluidJumpThreshold} in {@code aiStep}); 1.8.9 swam up in any fluid it
+ *       counted the player in. {@link Features#FLUID_LEDGE}: at a wall with room above, vanilla lifts the player out of
+ *       a fluid only while jumping or swimming ({@code jumpOutOfFluid}); 1.8.9 always did.
+ *       {@link Features#LAVA_MOVEMENT}: in lava 0.4 blocks deep or less, vanilla's vertical drag is 0.8 and it takes a
+ *       sixteenth of the gravity more ({@code travelInLava}); 1.8.9 had the drag of deep lava, 0.5, everywhere.</li>
  * </ul>
  */
 @Mixin(LivingEntity.class)
@@ -90,7 +97,25 @@ public abstract class LivingEntityMixin {
 		return climbable && !this.version$isLocalPlayerOn(Features.WATER_LADDER);
 	}
 
-	private boolean version$isLocalPlayerOn(final com.urntt.version.feature.Feature feature) {
+	@ModifyExpressionValue(method = "aiStep",
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getFluidJumpThreshold()D"))
+	private double version$fluidJump(final double threshold) {
+		return this.version$isLocalPlayerOn(Features.FLUID_JUMP) ? 0.0 : threshold;
+	}
+
+	@ModifyExpressionValue(method = "jumpOutOfFluid",
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isJumping()Z"))
+	private boolean version$fluidLedge(final boolean jumping) {
+		return jumping || this.version$isLocalPlayerOn(Features.FLUID_LEDGE);
+	}
+
+	@ModifyExpressionValue(method = "travelInLava", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/entity/LivingEntity;isFluidDeepEnoughToSwim(Lnet/minecraft/tags/TagKey;)Z"))
+	private boolean version$lavaMovement(final boolean deep) {
+		return deep || this.version$isLocalPlayerOn(Features.LAVA_MOVEMENT);
+	}
+
+	private boolean version$isLocalPlayerOn(final Feature feature) {
 		return (Object) this instanceof LocalPlayer && VersionRules.clientIs(feature, GameVersion.V1_8_9);
 	}
 

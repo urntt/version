@@ -27,6 +27,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Sprinting in Water: in 1.8.9, sprinting did not lower the drag of water, so it did not make players faster in water.
 - Water Currents: in 1.8.9, flowing water pushed players with its full strength, also where it was shallow or at the edge of a current.
 - Ladders in Water: in 1.8.9, ladders did not climb in water.
+- Fluid Box: in 1.8.9, water only counted where its block reached the middle of the body, more than 0.4 blocks from the feet and head, at any depth, and lava also only more than 0.1 blocks in from the sides. Both the client and the server apply it.
+- Jumping in Fluids: in 1.8.9, holding jump in water or lava always swam up, also where it was shallow.
+- Leaving Fluids: in 1.8.9, a wall with room above lifted players out of water or lava without jumping.
+- Shallow Lava: in 1.8.9, shallow lava slowed falling and rising as much as deep lava.
+- Lava Currents: in 1.8.9, flowing lava did not push players.
 - Sneak Camera: in 1.8.9, the camera moved to the eye height at once instead of over a few ticks.
 - Bobbing Pitch: 1.8.9's view bobbing also tilted the camera with the vertical speed while in the air.
 - Hurt Tilt: in 1.8.9, the camera always tilted the same way when the player was hurt.

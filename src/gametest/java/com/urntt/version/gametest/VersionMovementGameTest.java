@@ -54,6 +54,11 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 			checkWaterSprintDrag(context, server, base);
 			checkWaterCurrent(context, server, base);
 			checkWaterLadder(context, server, base);
+			checkFluidBox(context, server, base);
+			checkFluidJump(context, server, base);
+			checkFluidLedge(context, server, base);
+			checkLavaMovement(context, server, base);
+			checkLavaCurrent(context, server, base);
 		}
 		TestSupport.resetConfig(context);
 	}
@@ -289,6 +294,20 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 		check(old > current * 2.5, "with 1.8.9's rule shallow flowing water should push the player about three times as far "
 				+ "as the current rule's " + current + ", but it pushed " + old);
 		setVersion(context, Features.WATER_CURRENT, GameVersion.CURRENT);
+
+		// With 1.8.9's fluid box, water below the feet counts. Its flow has no height above the feet to be scaled by,
+		// so only 1.8.9's rule, which does not scale flows, lets it push.
+		setVersion(context, Features.FLUID_BOX, GameVersion.V1_8_9);
+		double scaled = FluidScenarios.pushedFromBelowFeet(context, server, base);
+		LOGGER.info("Distance pushed by water below the feet with 1.8.9's fluid box and the current rule: {}", scaled);
+		check(Math.abs(scaled) < 1.0E-3, "with the current rule water below the feet should not push the player, but it "
+				+ "pushed " + scaled);
+		setVersion(context, Features.WATER_CURRENT, GameVersion.V1_8_9);
+		double whole = FluidScenarios.pushedFromBelowFeet(context, server, base);
+		LOGGER.info("Distance pushed by water below the feet with 1.8.9's fluid box and 1.8.9's rule: {}", whole);
+		check(whole > 0.03, "with 1.8.9's rule water below the feet should push the player off it, but it only pushed " + whole);
+		setVersion(context, Features.WATER_CURRENT, GameVersion.CURRENT);
+		setVersion(context, Features.FLUID_BOX, GameVersion.CURRENT);
 	}
 
 	private static void checkWaterLadder(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
@@ -301,6 +320,82 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 		LOGGER.info("Highest point walking into ladders under water with 1.8.9's rule: {}", old);
 		check(old < 0.1, "with 1.8.9's rule a player should not climb ladders under water, but reached " + old);
 		setVersion(context, Features.WATER_LADDER, GameVersion.CURRENT);
+	}
+
+	private static void checkFluidBox(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		FluidScenarios.Edges current = FluidScenarios.atFluidEdges(context, server, base);
+		LOGGER.info("Fluids at the edges with the current box: {}", current);
+		checkBoth(current.waterOnChest(), true, "in water on a waterlogged chest with the current box");
+		checkBoth(current.lavaAtSide(), true, "in lava 0.05 blocks into the side with the current box");
+		checkBoth(current.waterBelowFeet(), false, "in water beside the feet but below them with the current box");
+		checkBoth(current.eyesUnderWater(), true, "under water on the bottom of a pool with the current box");
+
+		setVersion(context, Features.FLUID_BOX, GameVersion.V1_8_9);
+		FluidScenarios.Edges old = FluidScenarios.atFluidEdges(context, server, base);
+		LOGGER.info("Fluids at the edges with 1.8.9's box: {}", old);
+		checkBoth(old.waterOnChest(), false, "in water 0.014 blocks above the feet with 1.8.9's box");
+		checkBoth(old.lavaAtSide(), false, "in lava 0.05 blocks into the side with 1.8.9's box");
+		checkBoth(old.waterBelowFeet(), true, "in water beside the feet but below them with 1.8.9's box, whatever its depth");
+		checkBoth(old.eyesUnderWater(), true, "under water on the bottom of a pool with 1.8.9's box, which the eyes leave");
+		setVersion(context, Features.FLUID_BOX, GameVersion.CURRENT);
+	}
+
+	/** Checks that {@code sides} holds {@code expected} on the client and on the server. */
+	private static void checkBoth(final FluidScenarios.Sides sides, final boolean expected, final String situation) {
+		check(sides.client() == expected && sides.server() == expected, "the player should " + (expected ? "" : "not ")
+				+ "be " + situation + " on both sides, but was on the client: " + sides.client() + ", on the server: "
+				+ sides.server());
+	}
+
+	private static void checkFluidJump(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		double current = FluidScenarios.inShallowWater(context, server, base, false);
+		LOGGER.info("Highest point holding jump in water 0.389 blocks deep with the current rule: {}", current);
+		check(current > 0.9, "with the current rule a player should jump from the ground in shallow water, but only rose "
+				+ current);
+
+		setVersion(context, Features.FLUID_JUMP, GameVersion.V1_8_9);
+		double old = FluidScenarios.inShallowWater(context, server, base, false);
+		LOGGER.info("Highest point holding jump in water 0.389 blocks deep with 1.8.9's rule: {}", old);
+		check(old < 0.7, "with 1.8.9's rule a player should swim up in shallow water instead of jumping, but rose " + old);
+		setVersion(context, Features.FLUID_JUMP, GameVersion.CURRENT);
+	}
+
+	private static void checkFluidLedge(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		double current = FluidScenarios.inShallowWater(context, server, base, true);
+		LOGGER.info("Highest point walking into a wall in shallow water with the current rule: {}", current);
+		check(current < 0.05, "with the current rule a player should not be lifted at a wall without jumping, but rose " + current);
+
+		setVersion(context, Features.FLUID_LEDGE, GameVersion.V1_8_9);
+		double old = FluidScenarios.inShallowWater(context, server, base, true);
+		LOGGER.info("Highest point walking into a wall in shallow water with 1.8.9's rule: {}", old);
+		check(old > 0.5, "with 1.8.9's rule a player at a wall with room above should be lifted out of the water, but only "
+				+ "rose " + old);
+		setVersion(context, Features.FLUID_LEDGE, GameVersion.CURRENT);
+	}
+
+	private static void checkLavaMovement(final ClientGameTestContext context, final TestServerContext server,
+			final BlockPos base) {
+		double current = FluidScenarios.fallingInShallowLava(context, server, base);
+		LOGGER.info("Vertical speed one tick after falling at 0.2 in shallow lava with the current drag: {}", current);
+		checkClose(current, -0.185, "the vertical speed after falling at 0.2 in shallow lava with the current drag");
+
+		setVersion(context, Features.LAVA_MOVEMENT, GameVersion.V1_8_9);
+		double old = FluidScenarios.fallingInShallowLava(context, server, base);
+		LOGGER.info("Vertical speed one tick after falling at 0.2 in shallow lava with 1.8.9's drag: {}", old);
+		checkClose(old, -0.12, "the vertical speed after falling at 0.2 in shallow lava with 1.8.9's drag");
+		setVersion(context, Features.LAVA_MOVEMENT, GameVersion.CURRENT);
+	}
+
+	private static void checkLavaCurrent(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		double current = FluidScenarios.pushedByLava(context, server, base);
+		LOGGER.info("Distance pushed by flowing lava with the current rule: {}", current);
+		check(current > 0.02, "with the current rule flowing lava should push the player, but it only pushed " + current);
+
+		setVersion(context, Features.LAVA_CURRENT, GameVersion.V1_8_9);
+		double old = FluidScenarios.pushedByLava(context, server, base);
+		LOGGER.info("Distance pushed by flowing lava with 1.8.9's rule: {}", old);
+		check(Math.abs(old) < 1.0E-3, "with 1.8.9's rule flowing lava should not push the player, but it pushed " + old);
+		setVersion(context, Features.LAVA_CURRENT, GameVersion.CURRENT);
 	}
 
 	/**

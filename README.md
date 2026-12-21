@@ -44,6 +44,11 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Sprinting in Water | Client feel | The water slows you as much as when walking, so sprinting does not make you faster in water. | The water slows you less while sprinting, which almost doubles your speed in water. |
 | Water Currents | Client feel | Flowing water always pushes you with its full strength along the flow. | It pushes you less where it is shallower than 0.4 blocks or where the flows you touch disagree, for example at the edge of a current. |
 | Ladders in Water | Client feel | Walking into a ladder in water does not climb it. | It climbs as on land. |
+| Fluid Box | Client feel | Water counts only where its block reaches the middle of your body, more than 0.4 blocks from your feet and head, at any depth, even below your feet; lava also only more than 0.1 blocks in from your sides. | Any water or lava that reaches above your feet touches you. |
+| Jumping in Fluids | Client feel | Holding jump in water or lava always swims up, also where it is shallow. | You jump from the ground where the water or lava reaches 0.4 blocks above your feet or less. |
+| Leaving Fluids | Client feel | At a wall with room above, you are lifted out of water or lava without jumping. | Only while you jump or swim. |
+| Shallow Lava | Client feel | Shallow lava slows your falling and rising as much as deep lava. | Lava 0.4 blocks deep or less slows them less, and you sink a little faster. |
+| Lava Currents | Client feel | Flowing lava does not push you. | It pushes you slowly along the flow. |
 | Sneak Camera | Display | The camera moves to your eye height at once, for example when you start sneaking. | It glides there over a few ticks. |
 | Bobbing Pitch | Display | View bobbing also tilts the camera up or down while you are in the air, more the faster you rise or fall. | It does not. |
 | Hurt Tilt | Display | The camera always tilts the same way when you are hurt. | The tilt depends on where the hit came from. |
@@ -192,6 +197,11 @@ The multiplayer tests start a local dedicated server, so the test setup in `buil
 | 水中疾跑 | 客户端手感 | 水的阻力和走路时一样，所以在水里疾跑不会更快。 | 疾跑时水的阻力更小，在水里的速度几乎翻倍。 |
 | 水流推力 | 客户端手感 | 流动的水总是沿水流方向用全力推你。 | 水浅于 0.4 格，或者碰到的几股水流方向不一致（比如在水流边缘）时，推得更弱。 |
 | 水中爬梯子 | 客户端手感 | 在水里走向梯子不会往上爬。 | 和在陆地上一样能爬。 |
+| 液体判定范围 | 客户端手感 | 水所在的方块要伸进你身体中间、离脚底和头顶都超过 0.4 格的部分才算，不管多深，比脚底低也算；岩浆还要离身体两侧超过 0.1 格。 | 高过你脚底的水和岩浆都算碰到你。 |
+| 液体中跳跃 | 客户端手感 | 在水或岩浆里按住跳跃总是往上游，浅的地方也一样。 | 水或岩浆高出脚底不超过 0.4 格时，会从地上正常起跳。 |
+| 液体中上岸 | 客户端手感 | 贴着上方有空间的墙时，不按跳跃也会被抬出水或岩浆。 | 只在按住跳跃或游泳时。 |
+| 浅岩浆中的移动 | 客户端手感 | 浅岩浆让你下落和上升慢得和深岩浆一样。 | 深度不超过 0.4 格的岩浆慢得少一些，下沉也稍快。 |
+| 岩浆流推力 | 客户端手感 | 流动的岩浆不会推你。 | 会沿着流向慢慢推你。 |
 | 潜行镜头 | 显示 | 镜头立刻移动到视线高度，比如刚开始潜行时。 | 用几刻的时间平滑移动过去。 |
 | 视角摇晃俯仰 | 显示 | 在空中时，视角摇晃还会让镜头上下倾斜，上升或下落越快倾斜越多。 | 不会。 |
 | 受伤倾斜 | 显示 | 受伤时镜头总是往同一个方向倾斜。 | 倾斜方向取决于攻击来自哪边。 |

@@ -12,9 +12,9 @@ import org.spongepowered.asm.mixin.injection.At;
 
 /**
  * {@link Features#WATER_CURRENT}: vanilla pushes a player by the average of the currents of the fluid blocks the player
- * is in, scaled down where the fluid is shallow, and every other entity by their sum, normalized
- * ({@code EntityFluidInteraction.CurrentAccumulator.getImpulse}). 1.8.9 ({@code World.updateMovementInFluid}) pushed
- * every entity the second way, players too. Only for the local player.
+ * is in, and every other entity by their sum, normalized ({@code EntityFluidInteraction.CurrentAccumulator.getImpulse}).
+ * 1.8.9 ({@code World.method_0_294}, from {@code Entity.checkWaterState}) pushed every entity the second way, players
+ * too. Only for the local player; {@code EntityFluidInteractionCurrentsMixin} keeps the flows of shallow water whole.
  */
 @Mixin(targets = "net.minecraft.world.entity.EntityFluidInteraction$CurrentAccumulator")
 public abstract class CurrentAccumulatorMixin {

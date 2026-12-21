@@ -13,8 +13,11 @@
 		"combat.LivingEntityDamageMixin",
 		"combat.LivingEntityKnockbackMixin",
 		"combat.PlayerAttackMixin",
-		"movement.EntityMixin",
 		"movement.AvatarMixin",
+		"movement.EntityFluidInteractionAccessor",
+		"movement.EntityFluidInteractionMixin",
+		"movement.EntityMixin",
+		"movement.FluidTrackerAccessor",
 		"movement.PlayerMixin",
 		"movement.PlayerPoseMixin"
 	],
