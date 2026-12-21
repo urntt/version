@@ -377,5 +377,13 @@
 	"feature.version.tooltip_attributes": "物品提示的属性",
 	"feature.version.tooltip_attributes.description": "物品提示怎么列出属性，比如攻击伤害。",
 	"feature.version.tooltip_attributes.1.8.9": "1.8.9：蓝色的“+N”行，是物品本身的数值并算上锋利。",
-	"feature.version.tooltip_attributes.current": "现在：绿色的行放在标题下，加上了基础值。"
+	"feature.version.tooltip_attributes.current": "现在：绿色的行放在标题下，加上了基础值。",
+	"feature.version.spawner_mob": "刷怪笼里的生物",
+	"feature.version.spawner_mob.description": "刷怪笼里旋转的生物怎么画。",
+	"feature.version.spawner_mob.1.8.9": "1.8.9：所有生物一样大，位置更低。",
+	"feature.version.spawner_mob.current": "现在：大生物会缩小到放得下。",
+	"feature.version.beacon_beam": "信标光柱",
+	"feature.version.beacon_beam.description": "信标的光柱怎么画。",
+	"feature.version.beacon_beam.1.8.9": "1.8.9：外层光晕更宽，转得稍慢，到世界顶部为止。",
+	"feature.version.beacon_beam.current": "现在：远处会变宽，一直延伸到很高的天上。"
 }

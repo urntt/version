@@ -377,5 +377,13 @@
 	"feature.version.tooltip_attributes": "Tooltip Attributes",
 	"feature.version.tooltip_attributes.description": "How tooltips list an item's attributes, such as its attack damage.",
 	"feature.version.tooltip_attributes.1.8.9": "1.8.9: blue \"+N\" lines, with Sharpness counted.",
-	"feature.version.tooltip_attributes.current": "Now: green lines under a heading, with the base values added."
+	"feature.version.tooltip_attributes.current": "Now: green lines under a heading, with the base values added.",
+	"feature.version.spawner_mob": "Spawner Mob",
+	"feature.version.spawner_mob.description": "How a spawner draws the mob spinning in it.",
+	"feature.version.spawner_mob.1.8.9": "1.8.9: every mob at the same size, lower in the cage.",
+	"feature.version.spawner_mob.current": "Now: large mobs are shrunk to fit.",
+	"feature.version.beacon_beam": "Beacon Beam",
+	"feature.version.beacon_beam.description": "How a beacon draws its beam.",
+	"feature.version.beacon_beam.1.8.9": "1.8.9: a wider glow, turning a little slower, up to the top of the world.",
+	"feature.version.beacon_beam.current": "Now: it widens from afar and reaches far into the sky."
 }

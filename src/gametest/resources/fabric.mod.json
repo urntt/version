@@ -15,6 +15,7 @@
 			"com.urntt.version.gametest.VersionBlocksGameTest",
 			"com.urntt.version.gametest.VersionAnimationGameTest",
 			"com.urntt.version.gametest.VersionHudGameTest",
+			"com.urntt.version.gametest.VersionBlockEntityGameTest",
 			"com.urntt.version.gametest.VersionMultiplayerGameTest"
 		]
 	},

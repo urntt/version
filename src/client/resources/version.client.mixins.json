@@ -13,6 +13,8 @@
 		"block.MinecraftMiningMixin",
 		"block.MultiPlayerGameModeMixin",
 		"block.SoundEngineMixin",
+		"blockentity.BeaconRendererMixin",
+		"blockentity.SpawnerRendererMixin",
 		"camera.AbstractClientPlayerMixin",
 		"camera.CameraMixin",
 		"camera.EntityPickMixin",

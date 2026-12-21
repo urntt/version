@@ -383,6 +383,18 @@ public final class Features {
 	 */
 	public static final Feature TOOLTIP_ATTRIBUTES = Feature.of("tooltip_attributes", Category.HUD, Kind.DISPLAY);
 
+	/**
+	 * How a spawner draws its spinning mob: in 1.8.9 every mob at a scale of 0.4375, tilted around a point 0.4 above the
+	 * spawner's bottom, so lower in the cage; now at 0.53125 divided by the mob's largest size.
+	 */
+	public static final Feature SPAWNER_MOB = Feature.of("spawner_mob", Category.BLOCKS, Kind.DISPLAY);
+
+	/**
+	 * How a beacon draws its beam: in 1.8.9 a glow 0.6 wide turning at 2.149 degrees a tick, the same width from any
+	 * distance, up to the top of the world; now a glow 0.5 wide at 2.25 degrees a tick, wider from afar, 2048 blocks up.
+	 */
+	public static final Feature BEACON_BEAM = Feature.of("beacon_beam", Category.BLOCKS, Kind.DISPLAY);
+
 	public static final List<Feature> ALL = List.of(VELOCITY_CUTOFF, COLLISION_ORDER, STEP_UP, SNEAK_EDGE,
 			MOVEMENT_BLOCK, LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER,
 			SPRINT_START, SNEAK_EYE, SNEAK_BOX, POSES, SNEAK_CAMERA, BOB_PITCH, HURT_TILT, TARGET_LAG, MOUSE_INPUT,
@@ -394,7 +406,7 @@ public final class Features {
 			ANVIL_SHAPE, MINING_FATIGUE, CLICK_PRECISION, ATTACK_SOUNDS, ARMOR_SOUNDS, CINEMATIC_CAMERA, BOB_TIMING,
 			FIRST_PERSON_ITEMS, THIRD_PERSON_ITEMS, SNEAK_HELD_ITEM, OWN_SNEAK_OFFSET, MINING_WHILE_USING,
 			SWING_WHILE_USING, HUD_EFFECTS, INVENTORY_EFFECTS, RECIPE_BOOK, OFFHAND_SLOT, AIR_BUBBLES, DURABILITY_BAR,
-			TOOLTIP_ATTRIBUTES);
+			TOOLTIP_ATTRIBUTES, SPAWNER_MOB, BEACON_BEAM);
 
 	private Features() {
 	}

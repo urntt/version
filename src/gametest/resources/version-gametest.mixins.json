@@ -8,8 +8,10 @@
 	],
 	"client": [
 		"AbstractWidgetAccessor",
+		"BeaconRendererRecorderMixin",
 		"CameraInvoker",
 		"DeltaTrackerTimerAccessor",
+		"EntityRenderDispatcherRecorderMixin",
 		"FirstPersonHandsAndItemsAccessor",
 		"FirstPersonItemRecorderMixin",
 		"GameRendererInvoker",
@@ -19,6 +21,7 @@
 		"ItemInHandLayerRecorderMixin",
 		"LocalPlayerAccessor",
 		"MouseHandlerAccessor",
+		"SpawnerRendererRecorderMixin",
 		"WindowAccessor"
 	],
 	"injectors": {
