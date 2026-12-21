@@ -48,6 +48,8 @@ public final class VersionBlocksGameTest implements FabricClientGameTest {
 			singleplayer.getConnection().waitForChunksRender();
 			TestServerContext server = singleplayer.getServer();
 			server.runCommand("gamemode survival @a");
+			// Dry farmland turns to dirt on a random tick, so a course could change while it is measured.
+			server.runCommand("gamerule random_tick_speed 0");
 			BlockPos base = TestSupport.feet(context);
 
 			checkLadder(context, server, base);
