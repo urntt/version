@@ -62,6 +62,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Targeting Margin: in 1.8.9, every entity counted as 0.1 blocks bigger on each side when aiming at it.
 - Creative Reach: in 1.8.9, creative mode reached entities up to 6 blocks away instead of 5.
 - Hand Dip: in 1.8.9, the first-person hand stayed up after a swing.
+- Ladder Shape: 1.8.9's ladders were 2/16 of a block thick instead of 3/16.
+- Lily Pad Shape: 1.8.9's lily pads were the whole block wide and 0.25/16 high, and boats passed through them.
+- Farmland Shape: 1.8.9's farmland collided as a whole block, although it looked 15/16 high.
+- Pane and Bars Shape: in 1.8.9, a glass pane or iron bars that connected to nothing were a cross the whole block wide.
+- End Portal Frame Shape: the eye on 1.8.9's end portal frames was 6/16 wide instead of 8/16, and the outline left it out.
 - Configuration screen with the configuration modes (Disabled, Custom), the main toggle, a version and a "follow server" setting per feature, and the defaults, reset rules, multiplayer mode, and server list of the author's other mods. Settings are saved to `config/version.json`.
 - Key bindings to toggle the mod and to open its settings, both unbound by default.
 - Mod Menu integration.

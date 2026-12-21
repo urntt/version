@@ -45,6 +45,11 @@ public final class VersionRules {
 		return entity.level().isClientSide() ? client(feature) : server(feature);
 	}
 
+	/** Whether {@code feature} follows {@code version} on the client, if {@code clientSide}, or else on the server. */
+	public static boolean is(final Feature feature, final GameVersion version, final boolean clientSide) {
+		return (clientSide ? client(feature) : server(feature)) == version;
+	}
+
 	/** Whether {@code feature} follows {@code version} for {@code entity}, on the side the entity lives on. */
 	public static boolean is(final Feature feature, final GameVersion version, final Entity entity) {
 		return version(feature, entity) == version;

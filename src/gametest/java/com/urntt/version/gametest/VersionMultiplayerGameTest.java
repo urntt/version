@@ -7,6 +7,7 @@ import static com.urntt.version.gametest.TestSupport.check;
 import static com.urntt.version.gametest.TestSupport.checkApex;
 import static com.urntt.version.gametest.TestSupport.checkClose;
 import static com.urntt.version.gametest.TestSupport.configure;
+import static com.urntt.version.gametest.TestSupport.fill;
 
 import com.urntt.version.client.Scene;
 import com.urntt.version.client.VersionClient;
@@ -23,7 +24,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Checks a local dedicated server, which the client reaches as {@code localhost}: the server's versions reach the
@@ -43,6 +47,7 @@ public final class VersionMultiplayerGameTest implements FabricClientGameTest {
 				server.runCommand("gamemode survival @a");
 				checkSuggestions(context, server);
 				checkServerRule(context, server);
+				checkServerShape(context, server);
 				checkServerCombat(context, server);
 			}
 
@@ -113,6 +118,35 @@ public final class VersionMultiplayerGameTest implements FabricClientGameTest {
 
 		server.runCommand("version set sneak_box current");
 		waitForSuggestion(context, Features.SNEAK_BOX, GameVersion.CURRENT);
+	}
+
+	/**
+	 * A block shape, a server rule both sides apply: while following the server, the client collides with the server's
+	 * ladder; after declining it, with its own, while the server keeps its.
+	 */
+	private static void checkServerShape(final ClientGameTestContext context, final TestDedicatedServerContext server) {
+		BlockPos ladder = BlockScenarios.spot(server, TestSupport.feet(context), 0);
+		fill(server, ladder.east(), ladder.east(), "minecraft:stone");
+		server.runCommand("version set ladder_shape 1.8.9");
+		waitForSuggestion(context, Features.LADDER_SHAPE, GameVersion.V1_8_9);
+		VoxelShape current = Block.box(13.0, 0.0, 0.0, 16.0, 16.0, 16.0);
+		VoxelShape old = Block.box(14.0, 0.0, 0.0, 16.0, 16.0, 16.0);
+		BlockScenarios.Shapes followed = BlockScenarios.place(context, server, ladder, "minecraft:ladder[facing=west]");
+		LOGGER.info("A ladder on a server that applies 1.8.9's shape, following it: {}", followed);
+		check(VersionBlocksGameTest.same(followed.clientCollision(), old), "the client should follow the server's ladder");
+		check(VersionBlocksGameTest.same(followed.serverCollision(), old), "the server should apply its 1.8.9 ladder");
+
+		configure(context, config -> config.setFollowServer(Features.LADDER_SHAPE, false));
+		BlockScenarios.Shapes declined = BlockScenarios.read(context, server, ladder);
+		LOGGER.info("A ladder on a server that applies 1.8.9's shape, declining it: {}", declined);
+		check(VersionBlocksGameTest.same(declined.clientCollision(), current), "after declining, the client should use its own "
+				+ "ladder, the current one");
+		check(VersionBlocksGameTest.same(declined.serverCollision(), old), "the server should keep its ladder, whatever the "
+				+ "client chose");
+		configure(context, config -> config.setFollowServer(Features.LADDER_SHAPE, true));
+
+		server.runCommand("version set ladder_shape current");
+		waitForSuggestion(context, Features.LADDER_SHAPE, GameVersion.CURRENT);
 	}
 
 	/**

@@ -1,0 +1,156 @@
+package com.urntt.version.gametest;
+
+import static com.urntt.version.gametest.TestSupport.LOGGER;
+import static com.urntt.version.gametest.TestSupport.check;
+import static com.urntt.version.gametest.TestSupport.checkClose;
+import static com.urntt.version.gametest.TestSupport.fill;
+import static com.urntt.version.gametest.TestSupport.setVersion;
+
+import com.urntt.version.feature.Feature;
+import com.urntt.version.feature.Features;
+import com.urntt.version.feature.GameVersion;
+import java.util.function.Supplier;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+/**
+ * Measures the block features in a singleplayer world, each in both of its versions: the collision on the client and on
+ * the integrated server, which follows the host, and the outline the client draws and aims at, and, where it shows in
+ * play, how the player moves against the block.
+ */
+@SuppressWarnings("UnstableApiUsage")
+public final class VersionBlocksGameTest implements FabricClientGameTest {
+	@Override
+	public void runTest(final ClientGameTestContext context) {
+		TestSupport.resetConfig(context);
+		try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
+			singleplayer.getConnection().waitForChunksRender();
+			TestServerContext server = singleplayer.getServer();
+			server.runCommand("gamemode survival @a");
+			BlockPos base = TestSupport.feet(context);
+
+			checkLadder(context, server, base);
+			checkLilyPad(context, server, base);
+			checkFarmland(context, server, base);
+			checkPane(context, server, base);
+			checkEndPortalFrame(context, server, base);
+		}
+		TestSupport.resetConfig(context);
+	}
+
+	private static void checkLadder(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		BlockPos ladder = BlockScenarios.spot(server, base, 0);
+		fill(server, ladder.east(), ladder.east().above(2), "minecraft:stone");
+		fill(server, ladder.above(), ladder.above(2), "minecraft:ladder[facing=west]");
+		measure(context, server, Features.LADDER_SHAPE, "a ladder facing west",
+				() -> BlockScenarios.place(context, server, ladder, "minecraft:ladder[facing=west]"),
+				Block.box(13.0, 0.0, 0.0, 16.0, 16.0, 16.0), Block.box(13.0, 0.0, 0.0, 16.0, 16.0, 16.0),
+				Block.box(14.0, 0.0, 0.0, 16.0, 16.0, 16.0), Block.box(14.0, 0.0, 0.0, 16.0, 16.0, 16.0));
+
+		double current = BlockScenarios.intoLadder(context, server, ladder);
+		setVersion(context, Features.LADDER_SHAPE, GameVersion.V1_8_9);
+		double old = BlockScenarios.intoLadder(context, server, ladder);
+		setVersion(context, Features.LADDER_SHAPE, GameVersion.CURRENT);
+		LOGGER.info("How far into the ladder's block walking into it gets the box, current and 1.8.9: {} and {}", current, old);
+		checkClose(current, 13.0 / 16.0, "how far walking into the current ladder gets the box");
+		checkClose(old, 14.0 / 16.0, "how far walking into 1.8.9's ladder gets the box");
+	}
+
+	private static void checkLilyPad(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		BlockPos pad = BlockScenarios.spot(server, base, 1);
+		fill(server, pad.below(), pad.below(), "minecraft:water");
+		VoxelShape current = Block.column(14.0, 0.0, 1.5);
+		VoxelShape old = Block.column(16.0, 0.0, 0.25);
+		measure(context, server, Features.LILY_PAD_SHAPE, "a lily pad", () -> BlockScenarios.place(context, server, pad,
+				"minecraft:lily_pad"), current, current, old, old);
+
+		VoxelShape currentBoat = BlockScenarios.forBoat(server, pad);
+		setVersion(context, Features.LILY_PAD_SHAPE, GameVersion.V1_8_9);
+		VoxelShape oldBoat = BlockScenarios.forBoat(server, pad);
+		setVersion(context, Features.LILY_PAD_SHAPE, GameVersion.CURRENT);
+		LOGGER.info("A lily pad's collision for a boat, current and 1.8.9: {} and {}", currentBoat, oldBoat);
+		check(same(currentBoat, current), "with the current shape a lily pad should collide with a boat, but " + currentBoat);
+		check(oldBoat.isEmpty(), "with 1.8.9's shape a lily pad should not collide with a boat, but " + oldBoat);
+	}
+
+	private static void checkFarmland(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		BlockPos farmland = BlockScenarios.spot(server, base, 2);
+		VoxelShape top = Block.column(16.0, 0.0, 15.0);
+		measure(context, server, Features.FARMLAND_SHAPE, "farmland", () -> BlockScenarios.place(context, server, farmland,
+				"minecraft:farmland"), top, top, Shapes.block(), top);
+
+		double current = BlockScenarios.onFarmland(context, server, farmland);
+		setVersion(context, Features.FARMLAND_SHAPE, GameVersion.V1_8_9);
+		double old = BlockScenarios.onFarmland(context, server, farmland);
+		setVersion(context, Features.FARMLAND_SHAPE, GameVersion.CURRENT);
+		LOGGER.info("Height of the feet on farmland, current and 1.8.9: {} and {}", current, old);
+		checkClose(current, 15.0 / 16.0, "the height of the feet on the current farmland");
+		checkClose(old, 1.0, "the height of the feet on 1.8.9's farmland");
+	}
+
+	private static void checkPane(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		BlockPos pane = BlockScenarios.spot(server, base, 3);
+		VoxelShape post = Block.column(2.0, 0.0, 16.0);
+		VoxelShape cross = Shapes.or(Block.box(0.0, 0.0, 7.0, 16.0, 16.0, 9.0), Block.box(7.0, 0.0, 0.0, 9.0, 16.0, 16.0));
+		measure(context, server, Features.PANE_SHAPE, "a glass pane that connects to nothing",
+				() -> BlockScenarios.place(context, server, pane, "minecraft:glass_pane"), post, post, cross, Shapes.block());
+
+		double current = BlockScenarios.pastLonePane(context, server, pane);
+		setVersion(context, Features.PANE_SHAPE, GameVersion.V1_8_9);
+		double old = BlockScenarios.pastLonePane(context, server, pane);
+		setVersion(context, Features.PANE_SHAPE, GameVersion.CURRENT);
+		LOGGER.info("How far east of a lone pane walking past it gets the player, current and 1.8.9: {} and {}", current, old);
+		check(current > 1.5, "the current lone pane should let the player walk past it, but the player only got to " + current);
+		checkClose(old, 7.0 / 16.0 - 0.3, "where 1.8.9's lone pane, a cross, stops the player's center");
+	}
+
+	private static void checkEndPortalFrame(final ClientGameTestContext context, final TestServerContext server,
+			final BlockPos base) {
+		BlockPos frame = BlockScenarios.spot(server, base, 4);
+		VoxelShape body = Block.column(16.0, 0.0, 13.0);
+		VoxelShape current = Shapes.or(body, Block.column(8.0, 13.0, 16.0));
+		measure(context, server, Features.END_PORTAL_FRAME_SHAPE, "an end portal frame with an eye",
+				() -> BlockScenarios.place(context, server, frame, "minecraft:end_portal_frame[eye=true,facing=north]"),
+				current, current, Shapes.or(body, Block.column(6.0, 13.0, 16.0)), body);
+	}
+
+	/**
+	 * Measures a block's shapes with the current version and with 1.8.9's, and checks the collision on both sides and
+	 * the outline against the expected ones.
+	 */
+	private static void measure(final ClientGameTestContext context, final TestServerContext server, final Feature feature,
+			final String block, final Supplier<BlockScenarios.Shapes> shapes, final VoxelShape currentCollision,
+			final VoxelShape currentOutline, final VoxelShape oldCollision, final VoxelShape oldOutline) {
+		BlockScenarios.Shapes current = shapes.get();
+		LOGGER.info("Shapes of {} with the current version: {}", block, current);
+		checkShapes(current, currentCollision, currentOutline, block + " with the current version");
+
+		setVersion(context, feature, GameVersion.V1_8_9);
+		BlockScenarios.Shapes old = shapes.get();
+		LOGGER.info("Shapes of {} with 1.8.9: {}", block, old);
+		checkShapes(old, oldCollision, oldOutline, block + " with 1.8.9");
+		setVersion(context, feature, GameVersion.CURRENT);
+	}
+
+	private static void checkShapes(final BlockScenarios.Shapes shapes, final VoxelShape collision, final VoxelShape outline,
+			final String situation) {
+		check(same(shapes.clientCollision(), collision), "the client's collision of " + situation + " should be " + collision
+				+ ", but is " + shapes.clientCollision());
+		check(same(shapes.serverCollision(), collision), "the server's collision of " + situation + " should be " + collision
+				+ ", but is " + shapes.serverCollision());
+		check(same(shapes.clientOutline(), outline), "the outline of " + situation + " should be " + outline + ", but is "
+				+ shapes.clientOutline());
+	}
+
+	/** Whether two shapes cover the same space. */
+	static boolean same(final VoxelShape first, final VoxelShape second) {
+		return !Shapes.joinIsNotEmpty(first, second, BooleanOp.NOT_SAME);
+	}
+}

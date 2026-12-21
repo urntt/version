@@ -3,6 +3,11 @@
 	"package": "com.urntt.version.mixin",
 	"compatibilityLevel": "JAVA_${java_version}",
 	"mixins": [
+		"block.EndPortalFrameBlockMixin",
+		"block.FarmlandBlockMixin",
+		"block.IronBarsBlockMixin",
+		"block.LadderBlockMixin",
+		"block.LilyPadBlockMixin",
 		"combat.ApplyStatusEffectsConsumeEffectMixin",
 		"combat.EnchantmentHelperMixin",
 		"combat.EntityFallMixin",

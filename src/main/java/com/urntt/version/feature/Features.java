@@ -244,6 +244,28 @@ public final class Features {
 	 */
 	public static final Feature BLOCK_PATH = Feature.of("block_path", Category.MOVEMENT, Kind.CLIENT_FEEL);
 
+	/** A ladder's thickness: 2/16 of a block in 1.8.9; now 3/16. */
+	public static final Feature LADDER_SHAPE = Feature.of("ladder_shape", Category.BLOCKS, Kind.SERVER_RULE);
+
+	/**
+	 * A lily pad's shape: in 1.8.9 the whole block wide and 0.25/16 high, and boats passed through it; now 14/16 wide and
+	 * 1.5/16 high.
+	 */
+	public static final Feature LILY_PAD_SHAPE = Feature.of("lily_pad_shape", Category.BLOCKS, Kind.SERVER_RULE);
+
+	/** Farmland's collision: a whole block in 1.8.9, although it looks 15/16 high as now. */
+	public static final Feature FARMLAND_SHAPE = Feature.of("farmland_shape", Category.BLOCKS, Kind.SERVER_RULE);
+
+	/**
+	 * The shape of glass panes and iron bars: in 1.8.9 a pane that connects to nothing was a cross the whole block wide, and
+	 * a pane with one arm ended at the center; now a lone pane is a post, and every pane has one.
+	 */
+	public static final Feature PANE_SHAPE = Feature.of("pane_shape", Category.BLOCKS, Kind.SERVER_RULE);
+
+	/** The eye on an end portal frame: 6/16 of a block wide in 1.8.9, and not part of the outline; now 8/16. */
+	public static final Feature END_PORTAL_FRAME_SHAPE = Feature.of("end_portal_frame_shape", Category.BLOCKS,
+			Kind.SERVER_RULE);
+
 	/**
 	 * The cinematic camera's smoothing: in 1.8.9, once per tick, with the turn spread over the tick's frames, so the
 	 * mouse only moves the view from the next tick; now every frame, by the frame's time.
@@ -259,7 +281,8 @@ public final class Features {
 			RAW_INPUT, ATTACK_COOLDOWN, SWEEP, CRITS, KNOCKBACK, ATTACK_EXHAUSTION, WEAPONS, SHARPNESS, STRENGTH, ARMOR,
 			PROTECTION, REGEN, NOTCH_APPLE, SWORD_BLOCK, ROD_HIT, WATER_FALL, FALL_DAMAGE, TARGET_MARGIN,
 			CREATIVE_REACH, HAND_DIP, WATER_SINKING, WATER_SPRINT_DRAG, WATER_CURRENT, WATER_LADDER, FLUID_BOX,
-			FLUID_JUMP, FLUID_LEDGE, LAVA_MOVEMENT, LAVA_CURRENT, SOUL_SAND, BLOCK_PATH, CINEMATIC_CAMERA, BOB_TIMING);
+			FLUID_JUMP, FLUID_LEDGE, LAVA_MOVEMENT, LAVA_CURRENT, SOUL_SAND, BLOCK_PATH, LADDER_SHAPE, LILY_PAD_SHAPE,
+			FARMLAND_SHAPE, PANE_SHAPE, END_PORTAL_FRAME_SHAPE, CINEMATIC_CAMERA, BOB_TIMING);
 
 	private Features() {
 	}

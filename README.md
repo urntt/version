@@ -79,6 +79,11 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Targeting Margin | Client feel | Every entity counts as 0.1 blocks bigger on each side when you aim at it. | Only the entity's own box counts. |
 | Creative Reach | Client feel | In creative mode you reach entities up to 6 blocks away. | Up to 5 blocks. |
 | Hand Dip | Display | Your first-person hand stays up after a swing. | It dips and rises again with the attack cooldown. |
+| Ladder Shape | Server rule | Ladders are 2/16 of a block thick. | 3/16 thick. |
+| Lily Pad Shape | Server rule | Lily pads are the whole block wide and 0.25/16 high, and boats pass through them. | 14/16 wide and 1.5/16 high. |
+| Farmland Shape | Server rule | Farmland collides as a whole block, so you stand 1/16 above it. | You stand on its top, 15/16 high. |
+| Pane and Bars Shape | Server rule | A glass pane or iron bars that connect to nothing are a cross the whole block wide. | They are a thin post. |
+| End Portal Frame Shape | Server rule | The eye on an end portal frame is 6/16 wide, and the outline leaves it out. | It is 8/16 wide. |
 
 Each feature has a kind, which decides where it applies:
 
@@ -239,6 +244,11 @@ The multiplayer tests start a local dedicated server, so the test setup in `buil
 | 判定框外扩 | 客户端手感 | 瞄准时，每个实体各方向都算大 0.1 格。 | 只算实体本身的碰撞箱。 |
 | 创造模式攻击距离 | 客户端手感 | 创造模式下能打到 6 格内的实体。 | 5 格内。 |
 | 挥手后手臂下沉 | 显示 | 第一人称下挥手后手一直举着。 | 随攻击冷却下沉再抬起。 |
+| 梯子的形状 | 服务端规则 | 梯子厚 2/16 格。 | 厚 3/16 格。 |
+| 睡莲的形状 | 服务端规则 | 睡莲占满整格宽，高 0.25/16，船可以穿过。 | 宽 14/16，高 1.5/16。 |
+| 耕地的形状 | 服务端规则 | 耕地的碰撞箱是一整格，所以你站得比它高 1/16。 | 站在它 15/16 高的表面上。 |
+| 玻璃板和铁栏杆的形状 | 服务端规则 | 不连接任何方块的玻璃板或铁栏杆是满格宽的十字。 | 是一根细柱。 |
+| 末地传送门框架的形状 | 服务端规则 | 末地传送门框架上的眼睛宽 6/16，选中框不包括它。 | 宽 8/16。 |
 
 每项功能都有一个类别，决定它在哪里生效：
 
