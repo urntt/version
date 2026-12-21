@@ -265,5 +265,13 @@
 	"feature.version.water_fall": "Falling Through Water",
 	"feature.version.water_fall.description": "Whether water you pass through within a tick takes away your fall.",
 	"feature.version.water_fall.1.8.9": "1.8.9: no; only being in it when a tick starts does.",
-	"feature.version.water_fall.current": "Now: yes."
+	"feature.version.water_fall.current": "Now: yes.",
+	"feature.version.fall_damage": "Fall Damage",
+	"feature.version.fall_damage.description": "How falls past the safe distance are rounded.",
+	"feature.version.fall_damage.1.8.9": "1.8.9: up, so any fall past 3 blocks hurts.",
+	"feature.version.fall_damage.current": "Now: down, so a fall needs a whole block past 3 blocks.",
+	"feature.version.block_path": "Blocks Along a Move",
+	"feature.version.block_path.description": "Which blocks a move touches, for cobwebs, climbing, and falls.",
+	"feature.version.block_path.1.8.9": "1.8.9: only those you are in after the move.",
+	"feature.version.block_path.current": "Now: every block along the move."
 }

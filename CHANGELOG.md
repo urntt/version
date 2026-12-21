@@ -34,6 +34,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Shallow Lava: in 1.8.9, shallow lava slowed falling and rising as much as deep lava.
 - Lava Currents: in 1.8.9, flowing lava did not push players.
 - Soul Sand: in 1.8.9, every soul sand block a player touched slowed them, so the seam between two slowed twice.
+- Blocks Along a Move: in 1.8.9, only the blocks a player was in after a move acted on them, so a fast move through a cobweb, a ladder, or a vine passed them by. Both the client and the server apply it.
 - Cinematic Camera Timing: 1.8.9's cinematic camera followed the mouse once per tick, so the view started turning up to a tick later.
 - Bobbing Timing: 1.8.9's view bobbing followed the speed right after the movement instead of a tick later.
 - Sneak Camera: in 1.8.9, the camera moved to the eye height at once instead of over a few ticks.
@@ -57,6 +58,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Sword Blocking: in 1.8.9, using a sword blocked and let about half of the damage through, before armor.
 - Fishing Rod Hits: in 1.8.9, a bobber hurt the mob it hit by 0, which knocked it back, before hooking it; players were not affected.
 - Falling Through Water: in 1.8.9, only being in water when a tick started took away a fall, so landing fast in shallow water could still hurt.
+- Fall Damage: 1.8.9 rounded fall damage up, so any fall past 3 blocks hurt.
 - Targeting Margin: in 1.8.9, every entity counted as 0.1 blocks bigger on each side when aiming at it.
 - Creative Reach: in 1.8.9, creative mode reached entities up to 6 blocks away instead of 5.
 - Hand Dip: in 1.8.9, the first-person hand stayed up after a swing.

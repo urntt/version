@@ -31,6 +31,8 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 	static final double SNEAKING_EYES_1_8_9 = 1.62F - 0.08F;
 	/** The current game's fall damage from 11.5 blocks: the fall distance less 3 blocks, rounded down. */
 	private static final float FALL_DAMAGE_THROUGH_WATER = 8.0F;
+	/** The current game's fall damage from 13.5 blocks: the fall distance less 3 blocks, rounded down. */
+	private static final float FALL_DAMAGE_PAST_COBWEB = 10.0F;
 	/** What one soul sand block multiplies the horizontal speed by. */
 	private static final double SOUL_SAND_FACTOR = 0.4;
 	@Override
@@ -66,6 +68,8 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 			checkLavaCurrent(context, server, base);
 			checkSoulSand(context, server, base);
 			checkWaterFall(context, server, base);
+			checkFallDamage(context, server, base);
+			checkBlockPath(context, server, base);
 		}
 		TestSupport.resetConfig(context);
 	}
@@ -435,6 +439,53 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 		check(old == FALL_DAMAGE_THROUGH_WATER, "with 1.8.9's rule the water only passed through should not take away the "
 				+ "fall, so the player should lose " + FALL_DAMAGE_THROUGH_WATER + " health, but lost " + old);
 		setVersion(context, Features.WATER_FALL, GameVersion.CURRENT);
+	}
+
+	private static void checkFallDamage(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		float currentShort = MovementScenarios.landing(context, server, base, 3.0);
+		float currentLong = MovementScenarios.landing(context, server, base, 3.75);
+		LOGGER.info("Health lost by falls of 3.5 and 4.25 blocks with the current rounding: {} and {}", currentShort, currentLong);
+		check(currentShort == 0.0F && currentLong == 1.0F, "with the current rounding falls of 3.5 and 4.25 blocks should "
+				+ "take 0 and 1 health, but took " + currentShort + " and " + currentLong);
+
+		setVersion(context, Features.FALL_DAMAGE, GameVersion.V1_8_9);
+		float oldShort = MovementScenarios.landing(context, server, base, 3.0);
+		float oldLong = MovementScenarios.landing(context, server, base, 3.75);
+		LOGGER.info("Health lost by falls of 3.5 and 4.25 blocks with 1.8.9's rounding: {} and {}", oldShort, oldLong);
+		check(oldShort == 1.0F && oldLong == 2.0F, "with 1.8.9's rounding falls of 3.5 and 4.25 blocks should take 1 and 2 "
+				+ "health, but took " + oldShort + " and " + oldLong);
+		setVersion(context, Features.FALL_DAMAGE, GameVersion.CURRENT);
+	}
+
+	private static void checkBlockPath(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		double currentSpeed = MovementScenarios.pastCobweb(context, server, base);
+		float currentFall = MovementScenarios.fallPastCobweb(context, server, base, 10.0);
+		float currentWater = FluidScenarios.fallingThroughWaterAbove(context, server, base);
+		LOGGER.info("Speed a tick after passing a cobweb, and health lost falling 13.5 blocks past one and through water, "
+				+ "with the current rule: {}, {}, and {}", currentSpeed, currentFall, currentWater);
+		check(currentWater == 0.0F, "with the current rules the water passed through should take away the fall, but the "
+				+ "player lost " + currentWater + " health");
+		check(Math.abs(currentSpeed) < 1.0E-6, "with the current rule the cobweb passed through should stop the player, but "
+				+ "the speed was " + currentSpeed);
+		check(currentFall == 0.0F, "with the current rule the cobweb passed through should take away the fall, but the "
+				+ "player lost " + currentFall + " health");
+
+		setVersion(context, Features.BLOCK_PATH, GameVersion.V1_8_9);
+		double oldSpeed = MovementScenarios.pastCobweb(context, server, base);
+		float oldFall = MovementScenarios.fallPastCobweb(context, server, base, 10.0);
+		LOGGER.info("Speed a tick after passing a cobweb, and health lost falling 13.5 blocks past one, with 1.8.9's rule: "
+				+ "{} and {}", oldSpeed, oldFall);
+		check(oldSpeed > 0.5, "with 1.8.9's rule a cobweb passed through should not slow the player, but the speed was "
+				+ oldSpeed);
+		check(oldFall == FALL_DAMAGE_PAST_COBWEB, "with 1.8.9's rule a cobweb passed through should not take away the fall, "
+				+ "so the player should lose " + FALL_DAMAGE_PAST_COBWEB + " health, but lost " + oldFall);
+		// The water a move passes through and leaves still counts as Falling Through Water decides.
+		float water = FluidScenarios.fallingThroughWaterAbove(context, server, base);
+		LOGGER.info("Health lost falling 13.5 blocks through water and onto dry ground with 1.8.9's rule for blocks along a "
+				+ "move: {}", water);
+		check(water == 0.0F, "with 1.8.9's rule for blocks along a move the water passed through should still take away the "
+				+ "fall with the current rule for it, but the player lost " + water + " health");
+		setVersion(context, Features.BLOCK_PATH, GameVersion.CURRENT);
 	}
 
 	private static void checkSoulSand(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {

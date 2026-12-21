@@ -265,5 +265,13 @@
 	"feature.version.water_fall": "穿过水的摔落",
 	"feature.version.water_fall.description": "一刻之内只是穿过的水，会不会抵消摔落。",
 	"feature.version.water_fall.1.8.9": "1.8.9：不会，只有一刻开始时在水里才会，所以高速落进浅水仍会受伤。",
-	"feature.version.water_fall.current": "现在：会。"
+	"feature.version.water_fall.current": "现在：会。",
+	"feature.version.fall_damage": "摔落伤害",
+	"feature.version.fall_damage.description": "超过安全高度的摔落怎样取整。",
+	"feature.version.fall_damage.1.8.9": "1.8.9：向上取整，摔落超过 3 格就会受伤。",
+	"feature.version.fall_damage.current": "现在：向下取整，要超过 3 格一整格才受伤。",
+	"feature.version.block_path": "移动途中的方块",
+	"feature.version.block_path.description": "一次移动会碰到哪些方块，影响蜘蛛网、攀爬和摔落。",
+	"feature.version.block_path.1.8.9": "1.8.9：只有移动结束时身处的方块。",
+	"feature.version.block_path.current": "现在：移动路径上的每一个方块。"
 }

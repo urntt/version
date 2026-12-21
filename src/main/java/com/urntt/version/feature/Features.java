@@ -181,6 +181,12 @@ public final class Features {
 	 */
 	public static final Feature WATER_FALL = Feature.of("water_fall", Category.SERVER_RULES, Kind.SERVER_RULE);
 
+	/**
+	 * How fall damage is rounded: in 1.8.9 the fall distance less the safe 3 blocks was rounded up, so any fall past 3
+	 * blocks hurt; now it is rounded down.
+	 */
+	public static final Feature FALL_DAMAGE = Feature.of("fall_damage", Category.SERVER_RULES, Kind.SERVER_RULE);
+
 	/** How much bigger an entity is than its box when the player aims at it: 0.1 on every side in 1.8.9, nothing now. */
 	public static final Feature TARGET_MARGIN = Feature.of("target_margin", Category.COMBAT_FEEL, Kind.CLIENT_FEEL);
 
@@ -232,6 +238,13 @@ public final class Features {
 	public static final Feature SOUL_SAND = Feature.of("soul_sand", Category.MOVEMENT, Kind.CLIENT_FEEL);
 
 	/**
+	 * Which blocks a move touches: in 1.8.9 only the blocks the box is in after the tick's movement, so a fast move
+	 * through a cobweb, a vine, or a ladder passes them by; now every block along the move. Both sides apply it: the
+	 * server clears the fall distance and deals block damage with it.
+	 */
+	public static final Feature BLOCK_PATH = Feature.of("block_path", Category.MOVEMENT, Kind.CLIENT_FEEL);
+
+	/**
 	 * The cinematic camera's smoothing: in 1.8.9, once per tick, with the turn spread over the tick's frames, so the
 	 * mouse only moves the view from the next tick; now every frame, by the frame's time.
 	 */
@@ -244,9 +257,9 @@ public final class Features {
 			MOVEMENT_BLOCK, LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER,
 			SPRINT_START, SNEAK_EYE, SNEAK_BOX, POSES, SNEAK_CAMERA, BOB_PITCH, HURT_TILT, TARGET_LAG, MOUSE_INPUT,
 			RAW_INPUT, ATTACK_COOLDOWN, SWEEP, CRITS, KNOCKBACK, ATTACK_EXHAUSTION, WEAPONS, SHARPNESS, STRENGTH, ARMOR,
-			PROTECTION, REGEN, NOTCH_APPLE, SWORD_BLOCK, ROD_HIT, WATER_FALL, TARGET_MARGIN, CREATIVE_REACH, HAND_DIP,
-			WATER_SINKING, WATER_SPRINT_DRAG, WATER_CURRENT, WATER_LADDER, FLUID_BOX, FLUID_JUMP, FLUID_LEDGE,
-			LAVA_MOVEMENT, LAVA_CURRENT, SOUL_SAND, CINEMATIC_CAMERA, BOB_TIMING);
+			PROTECTION, REGEN, NOTCH_APPLE, SWORD_BLOCK, ROD_HIT, WATER_FALL, FALL_DAMAGE, TARGET_MARGIN,
+			CREATIVE_REACH, HAND_DIP, WATER_SINKING, WATER_SPRINT_DRAG, WATER_CURRENT, WATER_LADDER, FLUID_BOX,
+			FLUID_JUMP, FLUID_LEDGE, LAVA_MOVEMENT, LAVA_CURRENT, SOUL_SAND, BLOCK_PATH, CINEMATIC_CAMERA, BOB_TIMING);
 
 	private Features() {
 	}

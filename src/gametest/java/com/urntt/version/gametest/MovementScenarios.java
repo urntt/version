@@ -27,6 +27,10 @@ final class MovementScenarios {
 	/** The top of soul sand, above its block's bottom, and the speed the player is given on it. */
 	private static final double SOUL_SAND_HEIGHT = 0.875;
 	static final double SOUL_SAND_SPEED = 0.3;
+	/** The last drop of a landing on flat ground, and the speeds of the moves past a cobweb. */
+	private static final double LAST_DROP = 0.5;
+	private static final double THROUGH_WEB_SPEED = 3.0;
+	private static final double WEB_FALL_SPEED = 4.0;
 
 	private MovementScenarios() {
 	}
@@ -146,6 +150,55 @@ final class MovementScenarios {
 		double speed = context.computeOnClient(client -> client.player.getDeltaMovement().x);
 		context.waitTicks(20);
 		return new SoulSand(walked, speed);
+	}
+
+	/**
+	 * Flat ground: the player lands from half a block above it, after a fall of {@code fallDistance} blocks before.
+	 *
+	 * @return the health the landing took
+	 */
+	static float landing(final ClientGameTestContext context, final TestServerContext server, final BlockPos base,
+			final double fallDistance) {
+		BlockPos spot = base.offset(0, 0, -28);
+		clear(server, spot);
+		return FluidScenarios.healthLostLanding(context, server, Vec3.atBottomCenterOf(spot).add(0.0, LAST_DROP, 0.0),
+				fallDistance, LAST_DROP + 0.5);
+	}
+
+	/**
+	 * A cobweb two blocks east of the player, at the feet: the player is given a speed of {@value #THROUGH_WEB_SPEED}
+	 * blocks per tick east, so that one move passes through the cobweb and leaves it, and moves on for another tick.
+	 *
+	 * @return the player's speed after the second tick
+	 */
+	static double pastCobweb(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		BlockPos spot = base.offset(0, 0, -36);
+		clear(server, spot);
+		fill(server, spot.east(2), spot.east(2), "minecraft:cobweb");
+		teleport(context, server, Vec3.atBottomCenterOf(spot), -90.0F);
+		context.runOnClient(client -> client.player.setDeltaMovement(THROUGH_WEB_SPEED, 0.0, 0.0));
+		context.waitTicks(2);
+		double speed = context.computeOnClient(client -> client.player.getDeltaMovement().x);
+		context.waitTicks(20);
+		clear(server, spot);
+		return speed;
+	}
+
+	/**
+	 * A cobweb two blocks above the ground: the player falls from above it onto the ground in one move, after a fall of
+	 * {@code fallDistance} blocks before, without being in the cobweb before or after the move.
+	 *
+	 * @return the health the landing took
+	 */
+	static float fallPastCobweb(final ClientGameTestContext context, final TestServerContext server, final BlockPos base,
+			final double fallDistance) {
+		BlockPos spot = base.offset(0, 0, -44);
+		clear(server, spot);
+		fill(server, spot.above(2), spot.above(2), "minecraft:cobweb");
+		float lost = FluidScenarios.healthLostLanding(context, server, Vec3.atBottomCenterOf(spot.above(3)).add(0.0, 0.5, 0.0),
+				fallDistance, WEB_FALL_SPEED);
+		clear(server, spot);
+		return lost;
 	}
 
 	/**

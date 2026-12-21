@@ -12,15 +12,19 @@
 		"combat.ItemMixin",
 		"combat.LivingEntityAccessor",
 		"combat.LivingEntityDamageMixin",
+		"combat.LivingEntityFallMixin",
 		"combat.LivingEntityKnockbackMixin",
 		"combat.PlayerAttackMixin",
 		"movement.AvatarMixin",
+		"movement.EntityBlockPathMixin",
+		"movement.EntityFluidAccessor",
 		"movement.EntityFluidInteractionAccessor",
 		"movement.EntityFluidInteractionMixin",
 		"movement.EntityMixin",
 		"movement.FluidTrackerAccessor",
 		"movement.PlayerMixin",
-		"movement.PlayerPoseMixin"
+		"movement.PlayerPoseMixin",
+		"movement.ServerPlayerBlockPathMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -51,6 +51,7 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Shallow Lava | Client feel | Shallow lava slows your falling and rising as much as deep lava. | Lava 0.4 blocks deep or less slows them less, and you sink a little faster. |
 | Lava Currents | Client feel | Flowing lava does not push you. | It pushes you slowly along the flow. |
 | Soul Sand | Client feel | Every soul sand block you touch slows you, so walking on the seam between two slows you twice. | Only the block you stand on slows you, once. |
+| Blocks Along a Move | Client feel | Only the blocks you are in after a move act on you, so a fast move through a cobweb, a ladder, or a vine passes them by. | Every block along the move acts on you: a cobweb you pass through stops you, and it or a climbable block takes away your fall. |
 | Sneak Camera | Display | The camera moves to your eye height at once, for example when you start sneaking. | It glides there over a few ticks. |
 | Bobbing Pitch | Display | View bobbing also tilts the camera up or down while you are in the air, more the faster you rise or fall. | It does not. |
 | Hurt Tilt | Display | The camera always tilts the same way when you are hurt. | The tilt depends on where the hit came from. |
@@ -74,6 +75,7 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Sword Blocking | Server rule | Using a sword blocks: you take about half the damage, before armor. Until the animation features, it is drawn with the current blocking pose. | Swords cannot block. |
 | Fishing Rod Hits | Server rule | A bobber hurts the mob it hits by 0, which knocks it back, and then hooks it. Players ignore damage of 0, so they are neither pushed nor hooked, as in vanilla 1.8.9. | The bobber only hooks what it hits. |
 | Falling Through Water | Server rule | Only being in water when a tick starts takes away your fall, so landing fast in shallow water can still hurt. | Water you pass through within a tick takes it away too. |
+| Fall Damage | Server rule | Fall damage is rounded up, so any fall past 3 blocks hurts. | It is rounded down, so a fall has to pass 3 blocks by a whole block to hurt. |
 | Targeting Margin | Client feel | Every entity counts as 0.1 blocks bigger on each side when you aim at it. | Only the entity's own box counts. |
 | Creative Reach | Client feel | In creative mode you reach entities up to 6 blocks away. | Up to 5 blocks. |
 | Hand Dip | Display | Your first-person hand stays up after a swing. | It dips and rises again with the attack cooldown. |
@@ -209,6 +211,7 @@ The multiplayer tests start a local dedicated server, so the test setup in `buil
 | 浅岩浆中的移动 | 客户端手感 | 浅岩浆让你下落和上升慢得和深岩浆一样。 | 深度不超过 0.4 格的岩浆慢得少一些，下沉也稍快。 |
 | 岩浆流推力 | 客户端手感 | 流动的岩浆不会推你。 | 会沿着流向慢慢推你。 |
 | 灵魂沙 | 客户端手感 | 碰到的每一块灵魂沙都让你减速，所以走在两块的接缝上减速两次。 | 只有脚下那一块让你减速一次。 |
+| 移动途中的方块 | 客户端手感 | 只有移动结束时身处的方块才对你起作用，所以高速穿过蜘蛛网、梯子或藤蔓时不受影响。 | 移动路径上的每一个方块都起作用：穿过的蜘蛛网会让你停下，它和可攀爬的方块会抵消摔落。 |
 | 潜行镜头 | 显示 | 镜头立刻移动到视线高度，比如刚开始潜行时。 | 用几刻的时间平滑移动过去。 |
 | 视角摇晃俯仰 | 显示 | 在空中时，视角摇晃还会让镜头上下倾斜，上升或下落越快倾斜越多。 | 不会。 |
 | 受伤倾斜 | 显示 | 受伤时镜头总是往同一个方向倾斜。 | 倾斜方向取决于攻击来自哪边。 |
@@ -232,6 +235,7 @@ The multiplayer tests start a local dedicated server, so the test setup in `buil
 | 剑格挡 | 服务端规则 | 使用剑会格挡：受到的伤害在算护甲前约减半。在做动画功能之前，先用现在的格挡姿势显示。 | 剑不能格挡。 |
 | 钓竿击中 | 服务端规则 | 浮漂打中生物时造成 0 伤害，会把它击退，然后钩住。玩家会忽略 0 伤害，所以不会被击退也不会被钩住，和原版 1.8.9 一样。 | 浮漂只钩住打中的东西。 |
 | 穿过水的摔落 | 服务端规则 | 只有一刻开始时在水里才会抵消摔落，所以高速落进浅水仍可能受伤。 | 一刻之内穿过的水也会抵消。 |
+| 摔落伤害 | 服务端规则 | 摔落伤害向上取整，摔落超过 3 格就会受伤。 | 向下取整，要超过 3 格一整格才受伤。 |
 | 判定框外扩 | 客户端手感 | 瞄准时，每个实体各方向都算大 0.1 格。 | 只算实体本身的碰撞箱。 |
 | 创造模式攻击距离 | 客户端手感 | 创造模式下能打到 6 格内的实体。 | 5 格内。 |
 | 挥手后手臂下沉 | 显示 | 第一人称下挥手后手一直举着。 | 随攻击冷却下沉再抬起。 |

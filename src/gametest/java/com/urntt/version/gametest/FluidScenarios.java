@@ -47,6 +47,8 @@ final class FluidScenarios {
 	private static final double LANDING_FALL_DISTANCE = 10.0;
 	private static final double LANDING_SPEED = 2.0;
 	private static final int LANDING_TICKS = 5;
+	/** The speed of a fall through water hanging above the ground, so that one move goes from above it to the ground. */
+	private static final double THROUGH_WATER_SPEED = 4.0;
 	/** The ticks after which the client sends its position even if it did not change ({@code LocalPlayer.sendPosition}). */
 	private static final int POSITION_REMINDER = 20;
 	/** How close to the position a player the water moves counts as placed there. */
@@ -338,29 +340,67 @@ final class FluidScenarios {
 		fill(server, pool.offset(-2, 0, -2), pool.offset(2, 0, 2), "minecraft:stone");
 		fill(server, pool.offset(-1, 0, -1), pool.offset(1, 0, 1), "minecraft:water");
 		Vec3 start = new Vec3(pool.getX() + 0.5, pool.getY() + LANDING_HEIGHT, pool.getZ() + 0.5);
+		float lost = healthLostLanding(context, server, start, LANDING_FALL_DISTANCE, LANDING_SPEED);
+		clear(server, pool, 3, 4);
+		return lost;
+	}
+
+	/**
+	 * A water source two blocks above the ground, placed right before the player falls through it from above onto the
+	 * ground in one move, after a fall of {@value #LANDING_FALL_DISTANCE} blocks: water flows only five ticks after it is
+	 * placed, and the player is in it neither before nor after the move.
+	 *
+	 * @return the health the landing took, on the server
+	 */
+	static float fallingThroughWaterAbove(final ClientGameTestContext context, final TestServerContext server,
+			final BlockPos base) {
+		BlockPos spot = base.offset(-40, 0, 48);
+		clear(server, spot, 3, 6);
+		Vec3 start = Vec3.atBottomCenterOf(spot.above(3)).add(0.0, 0.5, 0.0);
+		float lost = healthLostLanding(context, server, start, LANDING_FALL_DISTANCE, THROUGH_WATER_SPEED,
+				() -> fill(server, spot.above(2), spot.above(2), "minecraft:water"));
+		clear(server, spot, 3, 6);
+		return lost;
+	}
+
+	/**
+	 * Places the player at {@code start} with a fall distance of {@code fallDistance} blocks on the server, and lets the
+	 * player fall at {@code speed} blocks per tick, so fast that one move lands.
+	 *
+	 * @return the health the landing took, on the server, which deals fall damage
+	 */
+	static float healthLostLanding(final ClientGameTestContext context, final TestServerContext server, final Vec3 start,
+			final double fallDistance, final double speed) {
+		return healthLostLanding(context, server, start, fallDistance, speed, () -> { });
+	}
+
+	/** The same, running {@code beforeLanding} on the test thread right before the landing tick. */
+	static float healthLostLanding(final ClientGameTestContext context, final TestServerContext server, final Vec3 start,
+			final double fallDistance, final double speed, final Runnable beforeLanding) {
 		place(context, server, start);
+		beforeLanding.run();
 		float before = server.computeOnServer(minecraft -> {
 			Player player = minecraft.getPlayerList().getPlayers().getFirst();
 			player.setHealth(player.getMaxHealth());
-			player.fallDistance = LANDING_FALL_DISTANCE;
+			// Another landing's damage just before would otherwise only let the difference to it through.
+			player.damageCooldownTime = 0;
+			player.fallDistance = fallDistance;
 			return player.getHealth();
 		});
 		context.runOnClient(client -> {
 			client.player.setPos(start);
-			client.player.setDeltaMovement(0.0, -LANDING_SPEED, 0.0);
-			// The landing ends where the last one did, which the client already sent; it only sends a position again
-			// when it changed or when the countdown reaches 20, so let the countdown run out in the landing tick.
+			client.player.setDeltaMovement(0.0, -speed, 0.0);
+			// The landing may end where an earlier one did, which the client already sent; it only sends a position
+			// again when it changed or when the countdown reaches 20, so let the countdown run out in the landing tick.
 			((LocalPlayerAccessor) client.player).versionTest$setPositionReminder(POSITION_REMINDER - 1);
 		});
 		context.waitTicks(LANDING_TICKS);
-		float after = server.computeOnServer(minecraft -> {
+		return before - server.computeOnServer(minecraft -> {
 			Player player = minecraft.getPlayerList().getPlayers().getFirst();
 			float health = player.getHealth();
 			player.setHealth(player.getMaxHealth());
 			return health;
 		});
-		clear(server, pool, 3, 4);
-		return before - after;
 	}
 
 	/**
