@@ -131,6 +131,21 @@ public final class LegacyFluids {
 		}
 	}
 
+	/**
+	 * The fall distance multiplier of the fluids an entity is in ({@link Features#WATER_FALL}): the smallest of theirs,
+	 * as the current game takes it, but without the fluids the last move only passed through.
+	 */
+	public static float fallDistanceMultiplierInside(final EntityFluidInteraction interaction) {
+		float multiplier = 1.0F;
+		for (Object tracker : ((EntityFluidInteractionAccessor) interaction).version$trackers()) {
+			FluidTrackerAccessor accessor = (FluidTrackerAccessor) tracker;
+			if (accessor.version$height() > 0.0) {
+				multiplier = Math.min(multiplier, accessor.version$fluidType().value().getFallDistanceMultiplier());
+			}
+		}
+		return multiplier;
+	}
+
 	/** The water or lava the eyes are in, checked as the current game does for a block it counts. */
 	private static @Nullable Fluid fluidAtEyes(final Player player) {
 		Level level = player.level();

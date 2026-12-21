@@ -37,6 +37,7 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Sprint: Walls | Client feel | Touching any wall stops sprinting. | Only running into a wall stops it; brushing along one at a small angle does not. |
 | Sprint: Slow Input | Client feel | Sneaking or using an item, for example drawing a bow, stops sprinting. | They only keep you from starting to sprint. |
 | Sprint: Blindness and Water | Client feel | Neither blindness nor shallow water stops sprinting, and you can start sprinting in shallow water. Blindness only keeps you from starting. | Both stop sprinting and keep you from starting. |
+| Sprint: Double Tap | Client feel | Double-tapping forward only starts sprinting on the ground, and only using an item cancels the first tap. | It also works in the air, and walking backward or sneaking also cancels the first tap. |
 | Sneak Eye Height | Server rule | Your eyes are 1.54 blocks high while sneaking, only 0.08 lower than standing. | 1.27 blocks. |
 | Sneak Hitbox | Server rule | Sneaking keeps you 1.8 blocks tall, so you do not fit under 1.5 blocks. | You are 1.5 blocks tall while sneaking. |
 | Swimming and Crawling | Server rule | You never swim or crawl: you stay standing when you sprint under water or end up in a gap one block high. | Sprinting under water makes you swim, and you crawl where you fit neither standing nor sneaking. |
@@ -72,6 +73,7 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Enchanted Golden Apple | Server rule | Regeneration V for 30 seconds and Absorption I, plus Resistance and Fire Resistance. | Regeneration II for 20 seconds and Absorption IV, plus the same. |
 | Sword Blocking | Server rule | Using a sword blocks: you take about half the damage, before armor. Until the animation features, it is drawn with the current blocking pose. | Swords cannot block. |
 | Fishing Rod Hits | Server rule | A bobber hurts the mob it hits by 0, which knocks it back, and then hooks it. Players ignore damage of 0, so they are neither pushed nor hooked, as in vanilla 1.8.9. | The bobber only hooks what it hits. |
+| Falling Through Water | Server rule | Only being in water when a tick starts takes away your fall, so landing fast in shallow water can still hurt. | Water you pass through within a tick takes it away too. |
 | Targeting Margin | Client feel | Every entity counts as 0.1 blocks bigger on each side when you aim at it. | Only the entity's own box counts. |
 | Creative Reach | Client feel | In creative mode you reach entities up to 6 blocks away. | Up to 5 blocks. |
 | Hand Dip | Display | Your first-person hand stays up after a swing. | It dips and rises again with the attack cooldown. |
@@ -193,6 +195,7 @@ The multiplayer tests start a local dedicated server, so the test setup in `buil
 | 疾跑：撞墙 | 客户端手感 | 碰到任何墙都会停止疾跑。 | 只有迎面撞墙才会停止；以很小的角度贴着墙擦过不会。 |
 | 疾跑：减速输入 | 客户端手感 | 潜行或使用物品（比如拉弓）会停止疾跑。 | 它们只是让你不能开始疾跑。 |
 | 疾跑：失明和浅水 | 客户端手感 | 失明和浅水都不会停止疾跑，在浅水里也能开始疾跑。失明只是让你不能开始疾跑。 | 两者都会停止疾跑，也让你不能开始疾跑。 |
+| 疾跑：双击前进 | 客户端手感 | 双击前进只在地面上才会开始疾跑，只有使用物品会让第一下作废。 | 空中也可以，往后走或潜行也会让第一下作废。 |
 | 潜行视线高度 | 服务端规则 | 潜行时眼睛高 1.54 格，只比站立时低 0.08 格。 | 1.27 格。 |
 | 潜行碰撞箱 | 服务端规则 | 潜行时仍然高 1.8 格，所以钻不进 1.5 格高的空隙。 | 潜行时高 1.5 格。 |
 | 游泳和爬行 | 服务端规则 | 不会游泳也不会爬行：在水下疾跑，或者被卡在一格高的空隙里时，你仍然站着。 | 在水下疾跑会游泳，站着和潜行都容不下时会爬行。 |
@@ -228,6 +231,7 @@ The multiplayer tests start a local dedicated server, so the test setup in `buil
 | 附魔金苹果 | 服务端规则 | 再生 V 30 秒、伤害吸收 I，另有抗性提升和抗火。 | 再生 II 20 秒、伤害吸收 IV，另有同样的抗性提升和抗火。 |
 | 剑格挡 | 服务端规则 | 使用剑会格挡：受到的伤害在算护甲前约减半。在做动画功能之前，先用现在的格挡姿势显示。 | 剑不能格挡。 |
 | 钓竿击中 | 服务端规则 | 浮漂打中生物时造成 0 伤害，会把它击退，然后钩住。玩家会忽略 0 伤害，所以不会被击退也不会被钩住，和原版 1.8.9 一样。 | 浮漂只钩住打中的东西。 |
+| 穿过水的摔落 | 服务端规则 | 只有一刻开始时在水里才会抵消摔落，所以高速落进浅水仍可能受伤。 | 一刻之内穿过的水也会抵消。 |
 | 判定框外扩 | 客户端手感 | 瞄准时，每个实体各方向都算大 0.1 格。 | 只算实体本身的碰撞箱。 |
 | 创造模式攻击距离 | 客户端手感 | 创造模式下能打到 6 格内的实体。 | 5 格内。 |
 | 挥手后手臂下沉 | 显示 | 第一人称下挥手后手一直举着。 | 随攻击冷却下沉再抬起。 |

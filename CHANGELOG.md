@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Sprint: Walls: in 1.8.9, touching any wall stopped sprinting, also when brushing along it at a small angle.
 - Sprint: Slow Input: in 1.8.9, sneaking and using an item stopped sprinting.
 - Sprint: Blindness and Water: in 1.8.9, neither blindness nor shallow water stopped sprinting, and sprinting could start in shallow water.
+- Sprint: Double Tap: in 1.8.9, double-tapping forward only started sprinting on the ground, and only using an item cancelled the first tap.
 - With urntt's sprint mod installed, its Sprint While Sneaking and Keep Sprinting at Walls win over the 1.8.9 sprint rules.
 - Sneak Eye Height: in 1.8.9, a sneaking player's eyes were 1.54 blocks high instead of 1.27.
 - Sneak Hitbox: in 1.8.9, sneaking did not lower the player's box from 1.8 blocks to 1.5.
@@ -55,6 +56,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Enchanted Golden Apple: 1.8.9's gave Regeneration V for 30 seconds and Absorption I.
 - Sword Blocking: in 1.8.9, using a sword blocked and let about half of the damage through, before armor.
 - Fishing Rod Hits: in 1.8.9, a bobber hurt the mob it hit by 0, which knocked it back, before hooking it; players were not affected.
+- Falling Through Water: in 1.8.9, only being in water when a tick started took away a fall, so landing fast in shallow water could still hurt.
 - Targeting Margin: in 1.8.9, every entity counted as 0.1 blocks bigger on each side when aiming at it.
 - Creative Reach: in 1.8.9, creative mode reached entities up to 6 blocks away instead of 5.
 - Hand Dip: in 1.8.9, the first-person hand stayed up after a swing.

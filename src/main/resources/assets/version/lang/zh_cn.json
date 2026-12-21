@@ -257,5 +257,13 @@
 	"feature.version.bob_timing": "视角摇晃的时机",
 	"feature.version.bob_timing.description": "视角摇晃什么时候跟上你的速度。",
 	"feature.version.bob_timing.1.8.9": "1.8.9：移动之后马上跟上。",
-	"feature.version.bob_timing.current": "现在：晚一刻。"
+	"feature.version.bob_timing.current": "现在：晚一刻。",
+	"feature.version.sprint_start": "疾跑：双击前进",
+	"feature.version.sprint_start.description": "双击前进键什么时候会开始疾跑。",
+	"feature.version.sprint_start.1.8.9": "1.8.9：只在地面上；只有使用物品会让第一下作废。",
+	"feature.version.sprint_start.current": "现在：空中也可以；往后走或潜行也会让第一下作废。",
+	"feature.version.water_fall": "穿过水的摔落",
+	"feature.version.water_fall.description": "一刻之内只是穿过的水，会不会抵消摔落。",
+	"feature.version.water_fall.1.8.9": "1.8.9：不会，只有一刻开始时在水里才会，所以高速落进浅水仍会受伤。",
+	"feature.version.water_fall.current": "现在：会。"
 }

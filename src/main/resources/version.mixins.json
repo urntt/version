@@ -5,6 +5,7 @@
 	"mixins": [
 		"combat.ApplyStatusEffectsConsumeEffectMixin",
 		"combat.EnchantmentHelperMixin",
+		"combat.EntityFallMixin",
 		"combat.EquipmentModifiersMixin",
 		"combat.FishingHookMixin",
 		"combat.FoodDataMixin",

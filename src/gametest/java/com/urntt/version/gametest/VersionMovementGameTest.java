@@ -29,6 +29,8 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 	static final double SWIMMING_HEIGHT = 0.6F;
 	static final double SWIMMING_EYES = 0.4F;
 	static final double SNEAKING_EYES_1_8_9 = 1.62F - 0.08F;
+	/** The current game's fall damage from 11.5 blocks: the fall distance less 3 blocks, rounded down. */
+	private static final float FALL_DAMAGE_THROUGH_WATER = 8.0F;
 	/** What one soul sand block multiplies the horizontal speed by. */
 	private static final double SOUL_SAND_FACTOR = 0.4;
 	@Override
@@ -49,6 +51,7 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 			checkSprintWalls(context, server, base);
 			checkSprintSlowInput(context, server, base);
 			checkSprintBlindWater(context, server, base);
+			checkSprintStart(context, server, base);
 			checkSneakingShape(context, server);
 			checkSneakingGap(context, server, base);
 			checkPoses(context, server, base);
@@ -62,6 +65,7 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 			checkLavaMovement(context, server, base);
 			checkLavaCurrent(context, server, base);
 			checkSoulSand(context, server, base);
+			checkWaterFall(context, server, base);
 		}
 		TestSupport.resetConfig(context);
 	}
@@ -205,6 +209,24 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 				+ "sprinting, but the player only sprinted for " + oldBlind.sprintingTicks() + " ticks");
 		check(!oldBlind.started(), "with 1.8.9's rule blindness should still keep the player from starting to sprint");
 		setVersion(context, Features.SPRINT_BLIND_WATER, GameVersion.CURRENT);
+	}
+
+	private static void checkSprintStart(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		SprintScenarios.DoubleTaps current = SprintScenarios.doubleTaps(context, server, base);
+		LOGGER.info("Sprinting after double-tapping forward in the air, across a tap of backward, and across one of sneak with "
+				+ "the current rule: {}", current);
+		check(current.inAir(), "with the current rule double-tapping forward in the air should start sprinting");
+		check(!current.acrossBackward(), "with the current rule a tap of backward should cancel the first tap of forward");
+		check(!current.acrossSneak(), "with the current rule a tap of sneak should cancel the first tap of forward");
+
+		setVersion(context, Features.SPRINT_START, GameVersion.V1_8_9);
+		SprintScenarios.DoubleTaps old = SprintScenarios.doubleTaps(context, server, base);
+		LOGGER.info("Sprinting after double-tapping forward in the air, across a tap of backward, and across one of sneak with "
+				+ "1.8.9's rule: {}", old);
+		check(!old.inAir(), "with 1.8.9's rule double-tapping forward in the air should not start sprinting");
+		check(old.acrossBackward(), "with 1.8.9's rule a tap of backward should not cancel the first tap of forward");
+		check(old.acrossSneak(), "with 1.8.9's rule a tap of sneak should not cancel the first tap of forward");
+		setVersion(context, Features.SPRINT_START, GameVersion.CURRENT);
 	}
 
 	private static void checkSneakingShape(final ClientGameTestContext context, final TestServerContext server) {
@@ -399,6 +421,20 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 		LOGGER.info("Distance pushed by flowing lava with 1.8.9's rule: {}", old);
 		check(Math.abs(old) < 1.0E-3, "with 1.8.9's rule flowing lava should not push the player, but it pushed " + old);
 		setVersion(context, Features.LAVA_CURRENT, GameVersion.CURRENT);
+	}
+
+	private static void checkWaterFall(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		float current = FluidScenarios.landingInShallowWater(context, server, base);
+		LOGGER.info("Health lost landing through shallow water with a fall of 11.5 blocks with the current rule: {}", current);
+		check(current == 0.0F, "with the current rule the water the landing passed through should take away the fall, "
+				+ "but the player lost " + current + " health");
+
+		setVersion(context, Features.WATER_FALL, GameVersion.V1_8_9);
+		float old = FluidScenarios.landingInShallowWater(context, server, base);
+		LOGGER.info("Health lost landing through shallow water with a fall of 11.5 blocks with 1.8.9's rule: {}", old);
+		check(old == FALL_DAMAGE_THROUGH_WATER, "with 1.8.9's rule the water only passed through should not take away the "
+				+ "fall, so the player should lose " + FALL_DAMAGE_THROUGH_WATER + " health, but lost " + old);
+		setVersion(context, Features.WATER_FALL, GameVersion.CURRENT);
 	}
 
 	private static void checkSoulSand(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {

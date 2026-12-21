@@ -3,8 +3,11 @@ package com.urntt.version.gametest;
 import static com.urntt.version.gametest.TestSupport.fill;
 import static com.urntt.version.gametest.TestSupport.teleport;
 
+import java.util.function.Function;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Options;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.phys.Vec3;
@@ -126,6 +129,55 @@ final class SprintScenarios {
 			server.runCommand("effect clear @p minecraft:blindness");
 			context.waitFor(client -> !client.player.hasEffect(MobEffects.BLINDNESS), TIMEOUT_TICKS);
 		}
+	}
+
+	/**
+	 * Open ground: the player jumps and double-taps forward in the air, and then, standing, double-taps forward with a
+	 * tap of backward between the two taps, and with a tap of sneak and a tick at rest.
+	 */
+	static DoubleTaps doubleTaps(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		openRun(context, server, base);
+		tap(context, options -> options.keyJump);
+		context.waitFor(client -> !client.player.onGround(), TIMEOUT_TICKS);
+		tap(context, options -> options.keyUp);
+		context.getInput().holdKey(options -> options.keyUp);
+		context.waitTick();
+		boolean inAir = context.computeOnClient(client -> client.player.isSprinting() && !client.player.onGround());
+		stop(context);
+
+		openRun(context, server, base);
+		tap(context, options -> options.keyUp);
+		tap(context, options -> options.keyDown);
+		context.getInput().holdKey(options -> options.keyUp);
+		context.waitTick();
+		boolean acrossBackward = context.computeOnClient(client -> client.player.isSprinting());
+		stop(context);
+
+		openRun(context, server, base);
+		tap(context, options -> options.keyUp);
+		tap(context, options -> options.keyShift);
+		// The crouching pose lasts one more tick, and no sprint starts from it, in either version.
+		context.waitTick();
+		context.getInput().holdKey(options -> options.keyUp);
+		context.waitTick();
+		boolean acrossSneak = context.computeOnClient(client -> client.player.isSprinting());
+		stop(context);
+		return new DoubleTaps(inAir, acrossBackward, acrossSneak);
+	}
+
+	/**
+	 * Whether double-tapping forward started sprinting in the air, and on the ground across a tap of backward and across
+	 * a tap of sneak.
+	 */
+	record DoubleTaps(boolean inAir, boolean acrossBackward, boolean acrossSneak) {
+	}
+
+	/** Holds a key for one tick and releases it for one. */
+	private static void tap(final ClientGameTestContext context, final Function<Options, KeyMapping> key) {
+		context.getInput().holdKey(key);
+		context.waitTick();
+		context.getInput().releaseKey(key);
+		context.waitTick();
 	}
 
 	/** How long a sprint lasted, and whether the player could start sprinting again afterwards. */

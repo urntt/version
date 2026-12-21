@@ -67,6 +67,12 @@ public final class Features {
 	 */
 	public static final Feature SPRINT_BLIND_WATER = Feature.of("sprint_blind_water", Category.MOVEMENT, Kind.CLIENT_FEEL);
 
+	/**
+	 * Starting to sprint by double-tapping forward: in 1.8.9 only on the ground, and only using an item cancelled a first
+	 * tap; now also in the air, and walking backward or sneaking cancels it too.
+	 */
+	public static final Feature SPRINT_START = Feature.of("sprint_start", Category.MOVEMENT, Kind.CLIENT_FEEL);
+
 	/** The eye height while sneaking: 1.54 in 1.8.9 (1.62 minus 0.08), 1.27 now. */
 	public static final Feature SNEAK_EYE = Feature.of("sneak_eye", Category.MOVEMENT, Kind.SERVER_RULE);
 
@@ -169,6 +175,12 @@ public final class Features {
 	/** What a fishing bobber does to the mob it hits: in 1.8.9, 0 damage with knockback before hooking it; now it only hooks it. */
 	public static final Feature ROD_HIT = Feature.of("rod_hit", Category.SERVER_RULES, Kind.SERVER_RULE);
 
+	/**
+	 * Whether water only passed through during a tick takes away a player's fall: not in 1.8.9, where only being in water
+	 * at the start of a tick did, so landing fast in shallow water still hurt; now it does.
+	 */
+	public static final Feature WATER_FALL = Feature.of("water_fall", Category.SERVER_RULES, Kind.SERVER_RULE);
+
 	/** How much bigger an entity is than its box when the player aims at it: 0.1 on every side in 1.8.9, nothing now. */
 	public static final Feature TARGET_MARGIN = Feature.of("target_margin", Category.COMBAT_FEEL, Kind.CLIENT_FEEL);
 
@@ -228,12 +240,13 @@ public final class Features {
 	/** When view bobbing follows the speed: in 1.8.9 after the tick's movement; now before it, one tick later. */
 	public static final Feature BOB_TIMING = Feature.of("bob_timing", Category.CAMERA, Kind.DISPLAY);
 
-	public static final List<Feature> ALL = List.of(VELOCITY_CUTOFF, COLLISION_ORDER, STEP_UP, SNEAK_EDGE, MOVEMENT_BLOCK,
-			LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER, SNEAK_EYE, SNEAK_BOX, POSES,
-			SNEAK_CAMERA, BOB_PITCH, HURT_TILT, TARGET_LAG, MOUSE_INPUT, RAW_INPUT, ATTACK_COOLDOWN, SWEEP, CRITS, KNOCKBACK,
-			ATTACK_EXHAUSTION, WEAPONS, SHARPNESS, STRENGTH, ARMOR, PROTECTION, REGEN, NOTCH_APPLE, SWORD_BLOCK, ROD_HIT,
-			TARGET_MARGIN, CREATIVE_REACH, HAND_DIP, WATER_SINKING, WATER_SPRINT_DRAG, WATER_CURRENT, WATER_LADDER, FLUID_BOX,
-			FLUID_JUMP, FLUID_LEDGE, LAVA_MOVEMENT, LAVA_CURRENT, SOUL_SAND, CINEMATIC_CAMERA, BOB_TIMING);
+	public static final List<Feature> ALL = List.of(VELOCITY_CUTOFF, COLLISION_ORDER, STEP_UP, SNEAK_EDGE,
+			MOVEMENT_BLOCK, LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER,
+			SPRINT_START, SNEAK_EYE, SNEAK_BOX, POSES, SNEAK_CAMERA, BOB_PITCH, HURT_TILT, TARGET_LAG, MOUSE_INPUT,
+			RAW_INPUT, ATTACK_COOLDOWN, SWEEP, CRITS, KNOCKBACK, ATTACK_EXHAUSTION, WEAPONS, SHARPNESS, STRENGTH, ARMOR,
+			PROTECTION, REGEN, NOTCH_APPLE, SWORD_BLOCK, ROD_HIT, WATER_FALL, TARGET_MARGIN, CREATIVE_REACH, HAND_DIP,
+			WATER_SINKING, WATER_SPRINT_DRAG, WATER_CURRENT, WATER_LADDER, FLUID_BOX, FLUID_JUMP, FLUID_LEDGE,
+			LAVA_MOVEMENT, LAVA_CURRENT, SOUL_SAND, CINEMATIC_CAMERA, BOB_TIMING);
 
 	private Features() {
 	}

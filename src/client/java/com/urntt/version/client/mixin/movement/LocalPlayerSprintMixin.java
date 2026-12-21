@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Slice;
 
 /**
  * When the local player stops run sprinting. Vanilla's {@code shouldStopRunSprinting} stops it when sprinting is not
@@ -26,11 +27,16 @@ import org.spongepowered.asm.mixin.injection.At;
  *       while flying, and for item use only when not riding.</li>
  *   <li>{@link Features#SPRINT_BLIND_WATER}: blindness only kept sprinting from starting, and water did not matter at
  *       all, so neither stops it and shallow water does not keep it from starting either.</li>
+ *   <li>{@link Features#SPRINT_START}: 1.8.9 only took a forward key press as a tap of the double tap while on the
+ *       ground, and only using an item cleared a first tap. Vanilla's {@code aiStep} takes it in the air too, and also
+ *       clears it while walking backward or after sneaking. In the air, the forward input counts as held from the tick
+ *       before, so no press starts a tap there.</li>
  * </ul>
  *
  * <p>urntt's sprint mod changes some of the same rules. Its setting wins: this mixin's priority is lower than the
  * default, so the sprint mod's handlers on the same expressions wrap these, and 1.8.9's sneaking rule gives way to its
- * "sprint while sneaking" ({@link SprintCompat}). Hunger stops sprinting the same way in both versions, so the sprint
+ * "sprint while sneaking" ({@link SprintCompat}); that setting also keeps sneaking from clearing a first tap, as 1.8.9's
+ * double tap does. Hunger stops sprinting the same way in both versions, so the sprint
  * mod's "sprint when hungry" is not touched. Swim sprinting has its own rules and stays vanilla.
  */
 @Mixin(value = LocalPlayer.class, priority = 900)
@@ -84,5 +90,28 @@ public abstract class LocalPlayerSprintMixin {
 		boolean sneaking = player.input.keyPresses.shift() && !SprintCompat.sprintsWhileSneaking();
 		boolean usingItem = this.isSlowDueToUsingItem() && !player.isPassenger();
 		return sneaking || usingItem;
+	}
+
+	/** The forward input of the tick before, read before the input is updated: a press starts a tap of the double tap. */
+	@ModifyExpressionValue(method = "aiStep",
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/ClientInput;hasForwardImpulse()Z", ordinal = 0))
+	private boolean version$doubleTapOnGround(final boolean wasForward) {
+		return wasForward || !((LocalPlayer) (Object) this).onGround()
+				&& VersionRules.clientIs(Features.SPRINT_START, GameVersion.V1_8_9);
+	}
+
+	/** The sneak key of the tick before, which clears a first tap. */
+	@ModifyExpressionValue(method = "aiStep",
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Input;shift()Z"),
+			slice = @Slice(to = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/ClientInput;tick()V")))
+	private boolean version$sneakingKeepsTap(final boolean wasSneaking) {
+		return wasSneaking && !VersionRules.clientIs(Features.SPRINT_START, GameVersion.V1_8_9);
+	}
+
+	/** The backward key, which clears a first tap. */
+	@ModifyExpressionValue(method = "aiStep",
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Input;backward()Z"))
+	private boolean version$backwardKeepsTap(final boolean backward) {
+		return backward && !VersionRules.clientIs(Features.SPRINT_START, GameVersion.V1_8_9);
 	}
 }

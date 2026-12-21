@@ -3,6 +3,7 @@ package com.urntt.version.gametest;
 import static com.urntt.version.gametest.TestSupport.fill;
 import static com.urntt.version.gametest.TestSupport.teleport;
 
+import com.urntt.version.gametest.mixin.LocalPlayerAccessor;
 import java.util.Locale;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -41,6 +42,13 @@ final class FluidScenarios {
 	private static final double LAVA_FALL_SPEED = 0.2;
 	/** Ticks the lava takes to flow one block in the overworld (30), with time to spare. */
 	private static final int LAVA_FLOW_TICKS = 45;
+	/** The water landing: the feet's height above the pool's floor, the fall distance, the speed, and the ticks watched. */
+	private static final double LANDING_HEIGHT = 1.5;
+	private static final double LANDING_FALL_DISTANCE = 10.0;
+	private static final double LANDING_SPEED = 2.0;
+	private static final int LANDING_TICKS = 5;
+	/** The ticks after which the client sends its position even if it did not change ({@code LocalPlayer.sendPosition}). */
+	private static final int POSITION_REMINDER = 20;
 	/** How close to the position a player the water moves counts as placed there. */
 	private static final double PLACED_DISTANCE = 0.05;
 
@@ -314,6 +322,45 @@ final class FluidScenarios {
 		double pushed = context.computeOnClient(client -> client.player.getX()) - x;
 		clear(server, start.offset(2, 0, 0), 4, 3);
 		return pushed;
+	}
+
+	/**
+	 * A pool of water one block deep on the ground: the player is placed with the feet {@value #LANDING_HEIGHT} blocks
+	 * above its floor, above the water, with a fall distance of {@value #LANDING_FALL_DISTANCE} blocks on the server,
+	 * and falls {@value #LANDING_SPEED} blocks per tick, so that one move passes through the water and lands on the
+	 * floor.
+	 *
+	 * @return the health the landing took, on the server, which deals fall damage
+	 */
+	static float landingInShallowWater(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		BlockPos pool = base.offset(-40, 0, 40);
+		clear(server, pool, 3, 4);
+		fill(server, pool.offset(-2, 0, -2), pool.offset(2, 0, 2), "minecraft:stone");
+		fill(server, pool.offset(-1, 0, -1), pool.offset(1, 0, 1), "minecraft:water");
+		Vec3 start = new Vec3(pool.getX() + 0.5, pool.getY() + LANDING_HEIGHT, pool.getZ() + 0.5);
+		place(context, server, start);
+		float before = server.computeOnServer(minecraft -> {
+			Player player = minecraft.getPlayerList().getPlayers().getFirst();
+			player.setHealth(player.getMaxHealth());
+			player.fallDistance = LANDING_FALL_DISTANCE;
+			return player.getHealth();
+		});
+		context.runOnClient(client -> {
+			client.player.setPos(start);
+			client.player.setDeltaMovement(0.0, -LANDING_SPEED, 0.0);
+			// The landing ends where the last one did, which the client already sent; it only sends a position again
+			// when it changed or when the countdown reaches 20, so let the countdown run out in the landing tick.
+			((LocalPlayerAccessor) client.player).versionTest$setPositionReminder(POSITION_REMINDER - 1);
+		});
+		context.waitTicks(LANDING_TICKS);
+		float after = server.computeOnServer(minecraft -> {
+			Player player = minecraft.getPlayerList().getPlayers().getFirst();
+			float health = player.getHealth();
+			player.setHealth(player.getMaxHealth());
+			return health;
+		});
+		clear(server, pool, 3, 4);
+		return before - after;
 	}
 
 	/**

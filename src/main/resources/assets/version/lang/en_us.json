@@ -257,5 +257,13 @@
 	"feature.version.bob_timing": "Bobbing Timing",
 	"feature.version.bob_timing.description": "When view bobbing follows your speed.",
 	"feature.version.bob_timing.1.8.9": "1.8.9: right after you move.",
-	"feature.version.bob_timing.current": "Now: a tick later."
+	"feature.version.bob_timing.current": "Now: a tick later.",
+	"feature.version.sprint_start": "Sprint: Double Tap",
+	"feature.version.sprint_start.description": "When double-tapping forward starts sprinting.",
+	"feature.version.sprint_start.1.8.9": "1.8.9: on the ground only; only item use cancels a first tap.",
+	"feature.version.sprint_start.current": "Now: also in the air; backward or sneaking also cancels a first tap.",
+	"feature.version.water_fall": "Falling Through Water",
+	"feature.version.water_fall.description": "Whether water you pass through within a tick takes away your fall.",
+	"feature.version.water_fall.1.8.9": "1.8.9: no; only being in it when a tick starts does.",
+	"feature.version.water_fall.current": "Now: yes."
 }
