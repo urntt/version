@@ -24,6 +24,9 @@ final class MovementScenarios {
 	private static final int LADDER_HEIGHT = 6;
 	/** The size of the cleared space around each course, in blocks. */
 	private static final int CLEARED = 4;
+	/** The top of soul sand, above its block's bottom, and the speed the player is given on it. */
+	private static final double SOUL_SAND_HEIGHT = 0.875;
+	static final double SOUL_SAND_SPEED = 0.3;
 
 	private MovementScenarios() {
 	}
@@ -111,6 +114,38 @@ final class MovementScenarios {
 		context.runOnClient(client -> client.player.setDeltaMovement(0.4, 0.0, 0.0));
 		context.waitTicks(40);
 		return context.computeOnClient(client -> client.player.getX()) - start.x;
+	}
+
+	/** The player's walk along a seam of soul sand and the speed after one tick on it. */
+	record SoulSand(double walked, double speedAfterTick) {
+	}
+
+	/**
+	 * Two rows of soul sand in the ground, side by side, with the player on the seam between them, the box over both
+	 * rows: the player walks east along the seam for a second, and then, without input and in the middle of one block,
+	 * is given a speed of {@value #SOUL_SAND_SPEED} blocks per tick east for one tick, which keeps the box in one block
+	 * along the rows.
+	 *
+	 * @return how far the player walked, and the horizontal speed after that tick
+	 */
+	static SoulSand alongSoulSandSeam(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		BlockPos row = base.offset(0, -1, -20);
+		fill(server, row.offset(-2, 1, -2), row.offset(SLIDE_LENGTH + 2, 4, 3), "minecraft:air");
+		fill(server, row, row.offset(SLIDE_LENGTH, 0, 1), "minecraft:soul_sand");
+		Vec3 start = new Vec3(row.getX() + 0.5, row.getY() + SOUL_SAND_HEIGHT, row.getZ() + 1.0);
+		teleport(context, server, start, -90.0F);
+		context.getInput().holdKey(options -> options.keyUp);
+		context.waitTicks(20);
+		double walked = context.computeOnClient(client -> client.player.getX()) - start.x;
+		context.getInput().releaseKey(options -> options.keyUp);
+		context.waitTicks(20);
+
+		teleport(context, server, new Vec3(row.getX() + HALF_WIDTH + 0.05, start.y, start.z), -90.0F);
+		context.runOnClient(client -> client.player.setDeltaMovement(SOUL_SAND_SPEED, 0.0, 0.0));
+		context.waitTick();
+		double speed = context.computeOnClient(client -> client.player.getDeltaMovement().x);
+		context.waitTicks(20);
+		return new SoulSand(walked, speed);
 	}
 
 	/**

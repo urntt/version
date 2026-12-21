@@ -8,6 +8,7 @@ import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.urntt.version.client.camera.CameraPitchHolder;
 import com.urntt.version.gametest.mixin.CameraInvoker;
+import com.urntt.version.gametest.mixin.DeltaTrackerTimerAccessor;
 import com.urntt.version.gametest.mixin.GameRendererInvoker;
 import com.urntt.version.gametest.mixin.MouseHandlerAccessor;
 import com.urntt.version.gametest.mixin.WindowAccessor;
@@ -15,6 +16,7 @@ import java.util.Locale;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
@@ -45,6 +47,10 @@ final class CameraScenarios {
 	/** How far the cursor moved in the mouse scenario, and the relative movement SDL reports with it, in pixels. */
 	static final double MOVED_PIXELS = 10.0;
 	static final double RELATIVE_PIXELS = 3.0;
+	/** The part of the tick that has passed in the cinematic camera's measured frame. */
+	static final float HALF_TICK = 0.5F;
+	/** Ticks until view bobbing has died down after walking. */
+	private static final int BOB_SETTLE_TICKS = 30;
 
 	private CameraScenarios() {
 	}
@@ -201,6 +207,82 @@ final class CameraScenarios {
 				focus.versionTest$setFocused(wasFocused);
 			}
 		});
+	}
+
+	/**
+	 * With the cinematic camera on, hands the mouse handler one move of {@value #RELATIVE_PIXELS} pixels and runs the
+	 * frame's turn; then, after the next tick, runs another frame's turn without a move, halfway through the tick.
+	 */
+	static Cinematic cinematicTurn(final ClientGameTestContext context) {
+		context.runOnClient(client -> client.options.smoothCamera = true);
+		// The cinematic camera starts from rest: nothing was turned since the last tick.
+		context.waitTick();
+		double atMove = context.computeOnClient(client -> turnFrame(client, RELATIVE_PIXELS));
+		context.waitTick();
+		double nextTick = context.computeOnClient(client -> {
+			((DeltaTrackerTimerAccessor) client.getDeltaTracker()).versionTest$setDeltaTickResidual(HALF_TICK);
+			return turnFrame(client, 0.0);
+		});
+		context.runOnClient(client -> client.options.smoothCamera = false);
+		context.waitTick();
+		return new Cinematic(atMove, nextTick);
+	}
+
+	/**
+	 * Runs one frame's turn while the mouse counts as grabbed, after a relative move of {@code pixels}, and puts the yaw
+	 * back.
+	 *
+	 * @return how far the frame turned the yaw
+	 */
+	private static double turnFrame(final Minecraft client, final double pixels) {
+		Window window = client.getWindow();
+		WindowAccessor focus = (WindowAccessor) (Object) window;
+		boolean wasFocused = focus.versionTest$isFocused();
+		focus.versionTest$setFocused(true);
+		MouseHandlerAccessor mouse = (MouseHandlerAccessor) client.mouseHandler;
+		LocalPlayer player = client.player;
+		float yaw = player.getYRot();
+		try {
+			mouse.versionTest$setMouseGrabbed(true);
+			mouse.versionTest$setIgnoreFirstMove(false);
+			if (pixels != 0.0) {
+				double centerX = window.getScreenWidth() / 2.0;
+				double centerY = window.getScreenHeight() / 2.0;
+				mouse.versionTest$setXpos(centerX);
+				mouse.versionTest$setYpos(centerY);
+				client.mouseHandler.onMove(window.handle(), centerX + pixels, centerY, pixels, 0.0);
+			}
+			client.mouseHandler.handleAccumulatedMovement();
+			return player.getYRot() - yaw;
+		} finally {
+			mouse.versionTest$setMouseGrabbed(false);
+			player.setYRot(yaw);
+			player.yRotO = yaw;
+			focus.versionTest$setFocused(wasFocused);
+		}
+	}
+
+	/**
+	 * Open ground: the player stands still until view bobbing has died down, then walks east.
+	 *
+	 * @return the bobbing amount right after the first tick that moved the player
+	 */
+	static float bobAfterFirstStep(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		BlockPos spot = base.offset(-16, 0, 16);
+		fill(server, spot.offset(-3, 0, -3), spot.offset(6, 3, 3), "minecraft:air");
+		teleport(context, server, Vec3.atBottomCenterOf(spot), EAST);
+		context.waitTicks(BOB_SETTLE_TICKS);
+		double x = context.computeOnClient(client -> client.player.getX());
+		context.getInput().holdKey(options -> options.keyUp);
+		context.waitFor(client -> client.player.getX() != x);
+		float bob = context.computeOnClient(client -> client.player.avatarState().getInterpolatedBob(1.0F));
+		context.getInput().releaseKey(options -> options.keyUp);
+		context.waitTicks(BOB_SETTLE_TICKS);
+		return bob;
+	}
+
+	/** The yaw a frame's turn changed by right after a move, and in a frame halfway through the next tick. */
+	record Cinematic(double atMove, double nextTick) {
 	}
 
 	/** The value of SDL's system scale hint, or {@code null} if it was never set. */

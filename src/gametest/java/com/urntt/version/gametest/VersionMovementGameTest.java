@@ -29,6 +29,8 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 	static final double SWIMMING_HEIGHT = 0.6F;
 	static final double SWIMMING_EYES = 0.4F;
 	static final double SNEAKING_EYES_1_8_9 = 1.62F - 0.08F;
+	/** What one soul sand block multiplies the horizontal speed by. */
+	private static final double SOUL_SAND_FACTOR = 0.4;
 	@Override
 	public void runTest(final ClientGameTestContext context) {
 		TestSupport.resetConfig(context);
@@ -59,6 +61,7 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 			checkFluidLedge(context, server, base);
 			checkLavaMovement(context, server, base);
 			checkLavaCurrent(context, server, base);
+			checkSoulSand(context, server, base);
 		}
 		TestSupport.resetConfig(context);
 	}
@@ -396,6 +399,22 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 		LOGGER.info("Distance pushed by flowing lava with 1.8.9's rule: {}", old);
 		check(Math.abs(old) < 1.0E-3, "with 1.8.9's rule flowing lava should not push the player, but it pushed " + old);
 		setVersion(context, Features.LAVA_CURRENT, GameVersion.CURRENT);
+	}
+
+	private static void checkSoulSand(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		MovementScenarios.SoulSand current = MovementScenarios.alongSoulSandSeam(context, server, base);
+		LOGGER.info("A second's walk along a seam of soul sand, and the speed after a tick from 0.3, with the current rule: {}",
+				current);
+
+		setVersion(context, Features.SOUL_SAND, GameVersion.V1_8_9);
+		MovementScenarios.SoulSand old = MovementScenarios.alongSoulSandSeam(context, server, base);
+		LOGGER.info("A second's walk along a seam of soul sand, and the speed after a tick from 0.3, with 1.8.9's rule: {}", old);
+		// Each of the two rows multiplies the speed by 0.4 with 1.8.9's rule; the current rule does it once.
+		check(Math.abs(old.speedAfterTick() / current.speedAfterTick() - SOUL_SAND_FACTOR) < 1.0E-3, "with 1.8.9's rule the "
+				+ "speed after a tick on the seam should be 0.4 times the current rule's, but " + old + " against " + current);
+		check(old.walked() < current.walked() * 0.9, "with 1.8.9's rule the player should walk less along the seam than the "
+				+ "current rule's " + current.walked() + ", but walked " + old.walked());
+		setVersion(context, Features.SOUL_SAND, GameVersion.CURRENT);
 	}
 
 	/**

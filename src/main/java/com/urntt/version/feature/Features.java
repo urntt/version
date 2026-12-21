@@ -213,12 +213,27 @@ public final class Features {
 	/** Whether flowing lava pushes a player: not in 1.8.9. */
 	public static final Feature LAVA_CURRENT = Feature.of("lava_current", Category.MOVEMENT, Kind.CLIENT_FEEL);
 
+	/**
+	 * How soul sand slows a player: in 1.8.9, every soul sand block the box touches multiplied the horizontal speed by
+	 * 0.4, so walking on a seam slowed twice; now only the block the player stands on counts, once.
+	 */
+	public static final Feature SOUL_SAND = Feature.of("soul_sand", Category.MOVEMENT, Kind.CLIENT_FEEL);
+
+	/**
+	 * The cinematic camera's smoothing: in 1.8.9, once per tick, with the turn spread over the tick's frames, so the
+	 * mouse only moves the view from the next tick; now every frame, by the frame's time.
+	 */
+	public static final Feature CINEMATIC_CAMERA = Feature.of("cinematic_camera", Category.CAMERA, Kind.DISPLAY);
+
+	/** When view bobbing follows the speed: in 1.8.9 after the tick's movement; now before it, one tick later. */
+	public static final Feature BOB_TIMING = Feature.of("bob_timing", Category.CAMERA, Kind.DISPLAY);
+
 	public static final List<Feature> ALL = List.of(VELOCITY_CUTOFF, COLLISION_ORDER, STEP_UP, SNEAK_EDGE, MOVEMENT_BLOCK,
 			LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER, SNEAK_EYE, SNEAK_BOX, POSES,
 			SNEAK_CAMERA, BOB_PITCH, HURT_TILT, TARGET_LAG, MOUSE_INPUT, RAW_INPUT, ATTACK_COOLDOWN, SWEEP, CRITS, KNOCKBACK,
 			ATTACK_EXHAUSTION, WEAPONS, SHARPNESS, STRENGTH, ARMOR, PROTECTION, REGEN, NOTCH_APPLE, SWORD_BLOCK, ROD_HIT,
 			TARGET_MARGIN, CREATIVE_REACH, HAND_DIP, WATER_SINKING, WATER_SPRINT_DRAG, WATER_CURRENT, WATER_LADDER, FLUID_BOX,
-			FLUID_JUMP, FLUID_LEDGE, LAVA_MOVEMENT, LAVA_CURRENT);
+			FLUID_JUMP, FLUID_LEDGE, LAVA_MOVEMENT, LAVA_CURRENT, SOUL_SAND, CINEMATIC_CAMERA, BOB_TIMING);
 
 	private Features() {
 	}

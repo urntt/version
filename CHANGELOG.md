@@ -32,6 +32,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Leaving Fluids: in 1.8.9, a wall with room above lifted players out of water or lava without jumping.
 - Shallow Lava: in 1.8.9, shallow lava slowed falling and rising as much as deep lava.
 - Lava Currents: in 1.8.9, flowing lava did not push players.
+- Soul Sand: in 1.8.9, every soul sand block a player touched slowed them, so the seam between two slowed twice.
+- Cinematic Camera Timing: 1.8.9's cinematic camera followed the mouse once per tick, so the view started turning up to a tick later.
+- Bobbing Timing: 1.8.9's view bobbing followed the speed right after the movement instead of a tick later.
 - Sneak Camera: in 1.8.9, the camera moved to the eye height at once instead of over a few ticks.
 - Bobbing Pitch: 1.8.9's view bobbing also tilted the camera with the vertical speed while in the air.
 - Hurt Tilt: in 1.8.9, the camera always tilted the same way when the player was hurt.

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.urntt.version.VersionRules;
 import com.urntt.version.client.camera.CameraPitchHolder;
+import com.urntt.version.client.camera.LegacyCinematicCamera;
 import com.urntt.version.feature.Features;
 import com.urntt.version.feature.GameVersion;
 import net.minecraft.client.Minecraft;
@@ -18,6 +19,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * {@link Features#BOB_PITCH}: 1.8.9's {@code GameRenderer.bobView} ended by turning the view about the X axis by the
  * player's camera pitch ({@link CameraPitchHolder}); vanilla's has no such step. It applies wherever vanilla bobs the
  * view, for the world and for the hand, and only while view bobbing is on, as in 1.8.9.
+ *
+ * <p>Each tick also sets the rates of {@link LegacyCinematicCamera}, as 1.8.9's {@code GameRenderer.tick} did.
  */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
@@ -27,5 +30,10 @@ public abstract class GameRendererMixin {
 				&& Minecraft.getInstance().getCameraEntity() instanceof CameraPitchHolder holder) {
 			poseStack.rotateDegrees(Axis.XP, holder.version$cameraPitch(cameraState.cameraEntityPartialTicks));
 		}
+	}
+
+	@Inject(method = "tick", at = @At("HEAD"))
+	private void version$tickCinematicCamera(final CallbackInfo info) {
+		LegacyCinematicCamera.tick(Minecraft.getInstance());
 	}
 }

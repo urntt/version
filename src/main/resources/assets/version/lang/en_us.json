@@ -245,5 +245,17 @@
 	"feature.version.lava_current": "Lava Currents",
 	"feature.version.lava_current.description": "Whether flowing lava pushes you.",
 	"feature.version.lava_current.1.8.9": "1.8.9: it does not.",
-	"feature.version.lava_current.current": "Now: it pushes you slowly along the flow."
+	"feature.version.lava_current.current": "Now: it pushes you slowly along the flow.",
+	"feature.version.soul_sand": "Soul Sand",
+	"feature.version.soul_sand.description": "How soul sand slows you.",
+	"feature.version.soul_sand.1.8.9": "1.8.9: once for every soul sand block you touch, so twice on a seam.",
+	"feature.version.soul_sand.current": "Now: once, for the block you stand on.",
+	"feature.version.cinematic_camera": "Cinematic Camera Timing",
+	"feature.version.cinematic_camera.description": "When the cinematic camera follows the mouse.",
+	"feature.version.cinematic_camera.1.8.9": "1.8.9: once per tick, so the view starts turning a tick later.",
+	"feature.version.cinematic_camera.current": "Now: every frame.",
+	"feature.version.bob_timing": "Bobbing Timing",
+	"feature.version.bob_timing.description": "When view bobbing follows your speed.",
+	"feature.version.bob_timing.1.8.9": "1.8.9: right after you move.",
+	"feature.version.bob_timing.current": "Now: a tick later."
 }

@@ -18,6 +18,10 @@ import net.minecraft.world.phys.HitResult;
 public final class VersionCameraGameTest implements FabricClientGameTest {
 	/** How far a value read back may be from the one expected, for angles in degrees and heights in blocks. */
 	private static final double TOLERANCE = 1.0E-4;
+	/** Degrees of yaw per unit of turn ({@code Entity.turn}). */
+	private static final double YAW_PER_UNIT = 0.15;
+	/** How close the cinematic camera's turn must be: the yaw is a float near 90 degrees, kept to about 8.0E-6. */
+	private static final double CINEMATIC_TOLERANCE = 1.0E-5;
 
 	@Override
 	public void runTest(final ClientGameTestContext context) {
@@ -34,8 +38,46 @@ public final class VersionCameraGameTest implements FabricClientGameTest {
 			checkTargetLag(context, server, base);
 			checkMouseInput(context);
 			checkRawInput(context);
+			checkCinematicCamera(context);
+			checkBobTiming(context, server, base);
 		}
 		TestSupport.resetConfig(context);
+	}
+
+	private static void checkCinematicCamera(final ClientGameTestContext context) {
+		CameraScenarios.Cinematic current = CameraScenarios.cinematicTurn(context);
+		LOGGER.info("Yaw turned by the cinematic camera with the current timing: {}", current);
+		check(current.atMove() > 0.0, "with the current timing the cinematic camera should turn in the frame of the move, "
+				+ "but " + current);
+
+		setVersion(context, Features.CINEMATIC_CAMERA, GameVersion.V1_8_9);
+		CameraScenarios.Cinematic old = CameraScenarios.cinematicTurn(context);
+		LOGGER.info("Yaw turned by the cinematic camera with 1.8.9's timing: {}", old);
+		check(old.atMove() == 0.0, "with 1.8.9's timing the cinematic camera should not turn before the next tick, but " + old);
+		// The tick's step: a share of 0.05 times the sensitivity of the turn, limited to half of it; half a tick of it
+		// in this frame, and 0.15 degrees per unit, as Entity.turn does.
+		double sensitivity = context.computeOnClient(client -> {
+			float base = client.options.sensitivity().get().floatValue() * 0.6F + 0.2F;
+			return (double) (base * base * base * 8.0F);
+		});
+		double expected = CameraScenarios.RELATIVE_PIXELS * sensitivity * 0.05 * sensitivity * 0.5 * CameraScenarios.HALF_TICK
+				* YAW_PER_UNIT;
+		check(Math.abs(old.nextTick() - expected) < CINEMATIC_TOLERANCE, "with 1.8.9's timing the cinematic camera should turn "
+				+ expected + " degrees halfway through the next tick, but " + old);
+		setVersion(context, Features.CINEMATIC_CAMERA, GameVersion.CURRENT);
+	}
+
+	private static void checkBobTiming(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		float current = CameraScenarios.bobAfterFirstStep(context, server, base);
+		LOGGER.info("View bobbing right after the first step with the current timing: {}", current);
+		check(current < 1.0E-4F, "with the current timing view bobbing should still follow the speed before the step, but "
+				+ "it was " + current);
+
+		setVersion(context, Features.BOB_TIMING, GameVersion.V1_8_9);
+		float old = CameraScenarios.bobAfterFirstStep(context, server, base);
+		LOGGER.info("View bobbing right after the first step with 1.8.9's timing: {}", old);
+		check(old > 0.01F, "with 1.8.9's timing view bobbing should follow the step's speed at once, but it was " + old);
+		setVersion(context, Features.BOB_TIMING, GameVersion.CURRENT);
 	}
 
 	private static void checkSneakCamera(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {

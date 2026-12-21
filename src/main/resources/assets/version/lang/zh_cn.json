@@ -245,5 +245,17 @@
 	"feature.version.lava_current": "岩浆流推力",
 	"feature.version.lava_current.description": "流动的岩浆会不会推你。",
 	"feature.version.lava_current.1.8.9": "1.8.9：不会。",
-	"feature.version.lava_current.current": "现在：会沿着流向慢慢推你。"
+	"feature.version.lava_current.current": "现在：会沿着流向慢慢推你。",
+	"feature.version.soul_sand": "灵魂沙",
+	"feature.version.soul_sand.description": "灵魂沙怎样让你减速。",
+	"feature.version.soul_sand.1.8.9": "1.8.9：碰到几块灵魂沙就减速几次，所以走在接缝上减速两次。",
+	"feature.version.soul_sand.current": "现在：只按脚下那一块减速一次。",
+	"feature.version.cinematic_camera": "电影视角的时机",
+	"feature.version.cinematic_camera.description": "电影视角什么时候跟随鼠标。",
+	"feature.version.cinematic_camera.1.8.9": "1.8.9：每刻算一次，所以视角晚一刻才开始转。",
+	"feature.version.cinematic_camera.current": "现在：每帧都算。",
+	"feature.version.bob_timing": "视角摇晃的时机",
+	"feature.version.bob_timing.description": "视角摇晃什么时候跟上你的速度。",
+	"feature.version.bob_timing.1.8.9": "1.8.9：移动之后马上跟上。",
+	"feature.version.bob_timing.current": "现在：晚一刻。"
 }
