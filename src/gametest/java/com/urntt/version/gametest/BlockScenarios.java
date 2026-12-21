@@ -259,4 +259,40 @@ final class BlockScenarios {
 		heard.remove(MARKER);
 		return Set.copyOf(heard);
 	}
+
+	/** Whether the block broke and the arm swung while the player held attack on it during an item's use. */
+	record UseAndMine(boolean broken, boolean swung) {
+	}
+
+	/**
+	 * Dirt at eye level two blocks east of {@code spot}, and the player at {@code spot} facing it with a shield: the
+	 * player raises the shield and then holds attack on the dirt for {@code ticks} ticks, which by hand breaks dirt in
+	 * 15 ticks.
+	 */
+	static UseAndMine useAndMine(final ClientGameTestContext context, final TestServerContext server, final BlockPos spot,
+			final int ticks) {
+		BlockPos dirt = spot.offset(2, 1, 0);
+		fill(server, dirt, dirt, "minecraft:dirt");
+		teleport(context, server, Vec3.atBottomCenterOf(spot), EAST);
+		CombatScenarios.holdItem(context, server, "minecraft:shield");
+		context.waitFor(client -> !client.level.getBlockState(dirt).isAir() && client.hitResult instanceof BlockHitResult hit
+				&& hit.getBlockPos().equals(dirt));
+		context.getInput().holdKey(options -> options.keyUse);
+		context.waitFor(client -> client.player.isUsingItem());
+		context.waitTicks(SETTLE_TICKS);
+		context.getInput().holdKey(options -> options.keyAttack);
+		boolean swung = false;
+		for (int tick = 0; tick < ticks; tick++) {
+			context.waitTick();
+			swung |= context.computeOnClient(client -> client.player.getCurrentSwing() != null && client.player.isUsingItem());
+		}
+		context.getInput().releaseKey(options -> options.keyAttack);
+		context.getInput().releaseKey(options -> options.keyUse);
+		context.waitFor(client -> !client.player.isUsingItem());
+		context.waitTicks(SETTLE_TICKS);
+		boolean broken = server.computeOnServer(minecraft -> minecraft.overworld().getBlockState(dirt).isAir());
+		fill(server, dirt, dirt, "minecraft:air");
+		CombatScenarios.holdItem(context, server, "minecraft:air");
+		return new UseAndMine(broken, swung);
+	}
 }

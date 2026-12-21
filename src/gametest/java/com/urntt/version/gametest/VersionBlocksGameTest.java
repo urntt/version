@@ -38,6 +38,8 @@ public final class VersionBlocksGameTest implements FabricClientGameTest {
 	/** Where the sounds of attacking and putting on armor start, as the game names them. */
 	private static final String ATTACK_SOUNDS = "entity.player.attack.";
 	private static final String ARMOR_SOUNDS = "item.armor.equip_";
+	/** Ticks of holding attack on dirt, which breaks by hand in 15. */
+	private static final int MINING_TICKS = 30;
 
 	@Override
 	public void runTest(final ClientGameTestContext context) {
@@ -62,6 +64,7 @@ public final class VersionBlocksGameTest implements FabricClientGameTest {
 			checkClickPrecision(context, server, spot);
 			checkAttackSounds(context, server, BlockScenarios.spot(server, base, 10));
 			checkArmorSounds(context, server);
+			checkMiningWhileUsing(context, server, BlockScenarios.spot(server, base, 10));
 		}
 		TestSupport.resetConfig(context);
 	}
@@ -243,6 +246,19 @@ public final class VersionBlocksGameTest implements FabricClientGameTest {
 				"with the current sounds putting on iron armor should sound, but the client played " + current);
 		check(old.stream().noneMatch(id -> id.getPath().startsWith(ARMOR_SOUNDS)),
 				"with 1.8.9's sounds putting on armor should be silent, but the client played " + old);
+	}
+
+	private static void checkMiningWhileUsing(final ClientGameTestContext context, final TestServerContext server,
+			final BlockPos spot) {
+		BlockScenarios.UseAndMine current = BlockScenarios.useAndMine(context, server, spot, MINING_TICKS);
+		setVersion(context, Features.MINING_WHILE_USING, GameVersion.V1_7_10);
+		BlockScenarios.UseAndMine old = BlockScenarios.useAndMine(context, server, spot, MINING_TICKS);
+		setVersion(context, Features.MINING_WHILE_USING, GameVersion.CURRENT);
+		LOGGER.info("Holding attack on dirt with a raised shield, current and 1.7.10: {} and {}", current, old);
+		check(!current.broken() && !current.swung(), "with the current rule holding attack during an item's use should "
+				+ "neither mine nor swing, but " + current);
+		check(old.broken() && old.swung(), "with 1.7.10's rule holding attack during an item's use should mine the dirt and "
+				+ "swing the arm, but " + old);
 	}
 
 	/** Puts an iron chestplate on the player, which the server plays the sound of, and takes it off again. */

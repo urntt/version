@@ -11,6 +11,7 @@
 		"CameraInvoker",
 		"DeltaTrackerTimerAccessor",
 		"FirstPersonHandsAndItemsAccessor",
+		"FirstPersonItemRecorderMixin",
 		"GameRendererInvoker",
 		"GuiGraphicsExtractorMixin",
 		"ItemInHandLayerRecorderMixin",

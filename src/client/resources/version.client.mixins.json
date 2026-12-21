@@ -4,11 +4,13 @@
 	"compatibilityLevel": "JAVA_${java_version}",
 	"client": [
 		"animation.AvatarRendererMixin",
+		"animation.FirstPersonHandsAndItemsRendererMixin",
 		"animation.ItemInHandLayerMixin",
 		"animation.ItemModelResolverMixin",
 		"animation.ItemStackRenderStateAccessor",
 		"animation.LayerRenderStateAccessor",
 		"animation.PlayerModelAccessor",
+		"block.MinecraftMiningMixin",
 		"block.MultiPlayerGameModeMixin",
 		"block.SoundEngineMixin",
 		"camera.AbstractClientPlayerMixin",

@@ -4,8 +4,9 @@ This document records, for every feature the mod offers or plans to offer, how e
 
 ## Method
 
-- Every entry was read in the decompiled code of both versions. Nothing here is taken from wikis, videos, other mods, or AI answers; those are only hints of where to look.
+- Every entry was read in the decompiled code of every version it offers. Nothing here is taken from wikis, videos, other mods, or AI answers; those are only hints of where to look.
 - Minecraft 1.8.9: Mojang's client jar, remapped with Legacy Fabric's Yarn v2 mappings (`1.8.9+build.568`) and decompiled with Vineflower. Names below are Yarn names; `method_…` and `field_…` names are members Yarn has not named.
+- Minecraft 1.7.10, for the two features that changed before 1.8.9: Mojang's client jar, remapped with Ornithe's Feather mappings (`1.7.10+build.31`) and decompiled with Vineflower. Names below are Feather names.
 - Minecraft 26.4.1: `./gradlew genSources`. Names below are Mojang's.
 - Decompiled code is never copied into the mod. Features are reimplemented from the behavior described here.
 - Each feature is one low-level change, so that it can be chosen on its own. Each one is proven in a client game test by a measurement that differs between its variants.
@@ -134,6 +135,15 @@ A shape is a server rule: the server applies its own version to every entity, an
 | First-person poses | — | Swinging (`HeldItemRenderer.method_3217`, `method_0_3483`), lowering and raising the item by 0.4 per tick (`updateHeldItems`), eating and drinking (`method_0_3469`), drawing a bow (`method_0_3465`), blocking with a sword (`method_0_3482`), and the empty arm (`method_3219`). | The same numbers (`FirstPersonHandsAndItemsRenderer`, `FirstPersonHandsAndItems.tick`). Its pose for items that block without being shields is 1.8.9's sword block converted into its frame, so Sword Blocking already draws 1.8.9's pose. With 1.8.9's display transforms, every pose ends where 1.8.9's did, to within 0.003 blocks. | Not a feature. The attack strength's dip is Hand Dip. |
 | Re-equipping when damaged | — | The visible item is lowered and raised again whenever it differs from the held stack in item, count, damage, or NBT (`ItemStack.isEqual`). The client changes its own copy's damage when it predicts it, so this showed when the server's damage differed. | Damage is ignored (the damage component's `ignoreSwapAnimation`). | Not reproduced: without 1.8.9's prediction of the damage, every hit would re-equip. |
 | Third-person arm poses | — | Holding an item, blocking (-0.94 and -30 degrees), aiming a bow, swinging, and sneaking (body 0.5, arms +0.4, legs 4/16 forward), with the whole model drawn 0.2 lower (`BipedEntityModel`). | The same, with the parts moved down instead (`HumanoidModel.setupAnim`); only the legs end 0.2/16 higher. | Not a feature. |
+
+## 1.7.10
+
+These two behaviors changed in 1.8, so 1.8.9 behaves like the current release, and the features offer 1.7.10 instead, as the user asked. Together they are the look of "block-hitting": mining while blocking with a sword, with the sword swinging in its blocking pose.
+
+| Feature | Kind | 1.7.10 | 1.8.9 and 26.4.1 | Measured by |
+| --- | --- | --- | --- | --- |
+| Mining while using items | Client feel | While the attack key is held, the block in the crosshair keeps being broken and the arm swings, whether or not an item is in use (`Minecraft.handleMouseDown`). Clicks do not attack while an item is in use. | Only while no item is in use (1.8.9's `MinecraftClient.handleBlockBreaking`, 26.4.1's `Minecraft.continueAttack`). Clicks do not attack while an item is in use either. The server accepts mining during an item's use in both. | Holding attack on dirt for 30 ticks with a raised shield: with 26.4.1 the dirt stays and the arm does not swing; with 1.7.10 the dirt breaks and the arm swings. |
+| Swing while using items | Display | The first-person item is turned by the swing's rotations (-20 degrees around Y times sin(swing² π), -20 around Z and -80 around X times sin(√swing π)) even while an item is in use; only the swing's shift is left out (`ItemInHandRenderer.renderHand`). | While an item is in use the swing is 0 (1.8.9's `HeldItemRenderer.renderFirstPersonItem`; 26.4.1's `FirstPersonHandsAndItemsRenderer.submitArmWithItem` leaves it out of the use poses). The mod adds the rotations right after the arm's position for eating, drinking, blocking, and drawing a bow, the uses 1.7.10 had. | The turn of a raised shield's first-person pose from its pose at rest while swinging during its use: none with 26.4.1; up to 1.42 radians with 1.7.10, equal to the swing's own rotations to within 1.0E-6, with the pose staying in place. |
 
 ## Still to verify
 

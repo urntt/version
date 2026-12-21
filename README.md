@@ -97,6 +97,13 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Sneaking Held Item | Display | A sneaking player's item slides along the arm, about half a pixel out of the hand. | It stays in the hand. |
 | Own Sneaking Body | Display | Your sneaking body is not drawn lower in third person and in the inventory; only other players are. | You are drawn 2/16 lower too. |
 
+Two behaviors changed in 1.8, so they offer 1.7.10 instead of 1.8.9; together they are the look of block-hitting. In 1.8.9 they behave like the current release, so the All 1.8.9 preset leaves them there:
+
+| Feature | Kind | 1.7.10 | Current release and 1.8.9 |
+| --- | --- | --- | --- |
+| Mining While Using Items | Client feel | Holding attack keeps breaking blocks while you block, eat, or draw a bow, swinging your arm. | Mining stops while you use an item. |
+| Swing While Using Items | Display | The first-person swing turns the item in its blocking, eating, or bow pose. | The pose stays still. |
+
 Each feature has a kind, which decides where it applies:
 
 - **Display** features only change what you see, hear, or how your mouse feels. They apply everywhere.
@@ -273,6 +280,13 @@ The multiplayer tests start a local dedicated server, so the test setup in `buil
 | 第三人称手持物品 | 显示 | 别的玩家和生物手里的平面物品朝向相反，弓更大，钓竿、栅栏、栅栏门、按钮、铁砧和地毯的拿法不同。 | 1.9 以来的拿法。 |
 | 潜行时的手持物品 | 显示 | 潜行玩家手里的物品沿手臂滑开，偏离手约半个像素。 | 物品留在手里。 |
 | 自己潜行时的身体 | 显示 | 第三人称和物品栏里，自己潜行时的身体不会画得更低，只有别的玩家会。 | 你自己也往下画 2/16 格。 |
+
+有两项行为是 1.8 改的，所以它们提供的是 1.7.10 而不是 1.8.9，合起来就是格挡挥击（block-hitting）的样子。它们在 1.8.9 里和当前版本一样，所以“全部 1.8.9”预设不会改它们：
+
+| 功能 | 类别 | 1.7.10 | 当前版本和 1.8.9 |
+| --- | --- | --- | --- |
+| 使用物品时挖掘 | 客户端手感 | 格挡、吃喝或拉弓时按住攻击键会继续挖掘，同时挥手。 | 使用物品时不挖掘。 |
+| 使用物品时挥手 | 显示 | 第一人称的挥手会让物品在格挡、吃喝或拉弓的姿势里转动。 | 姿势保持不动。 |
 
 每项功能都有一个类别，决定它在哪里生效：
 

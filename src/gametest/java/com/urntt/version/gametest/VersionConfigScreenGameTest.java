@@ -87,12 +87,20 @@ public final class VersionConfigScreenGameTest implements FabricClientGameTest {
 		context.waitForScreen(VersionConfigScreen.class);
 		// The option list positions its widgets while rendering, so let the new screen render before the next click.
 		context.waitTicks(2);
-		check(Features.ALL.stream().allMatch(feature -> config.choices().get(feature) == GameVersion.V1_8_9),
-				"the 1.8.9 preset should set every feature to 1.8.9, was " + config.choices());
+		check(Features.ALL.stream().allMatch(feature -> config.choices().get(feature)
+						== (feature.supports(GameVersion.V1_8_9) ? GameVersion.V1_8_9 : GameVersion.CURRENT)),
+				"the 1.8.9 preset should set every feature that offers 1.8.9 to it, was " + config.choices());
 		context.runOnClient(client -> check(widgets(client).stream()
 						.filter(widget -> widget instanceof CycleButton<?> cycle && cycle.getValue() instanceof GameVersion)
-						.allMatch(widget -> ((CycleButton<?>) widget).getValue() == GameVersion.V1_8_9),
-				"after the preset every version button should show 1.8.9"));
+						.allMatch(widget -> ((CycleButton<?>) widget).getValue() == GameVersion.V1_8_9
+								|| ((CycleButton<?>) widget).getValue() == GameVersion.CURRENT),
+				"after the preset every version button should show 1.8.9, or the current release where 1.8.9 is not "
+						+ "offered"));
+		context.runOnClient(client -> check(widgets(client).stream()
+						.filter(widget -> widget instanceof CycleButton<?> cycle && cycle.getValue() instanceof GameVersion)
+						.filter(widget -> ((CycleButton<?>) widget).getValue() == GameVersion.V1_8_9).count()
+						== Features.ALL.stream().filter(feature -> feature.supports(GameVersion.V1_8_9)).count(),
+				"after the preset as many version buttons should show 1.8.9 as features offer it"));
 		parkCursor(context);
 		context.takeScreenshot("version-config-preset-1.8.9");
 		clickWidget(context, widget -> isPreset(widget, GameVersion.CURRENT));

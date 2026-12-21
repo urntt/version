@@ -24,6 +24,14 @@ public record Feature(String id, Category category, Kind kind, List<GameVersion>
 		return new Feature(id, category, kind, List.of(GameVersion.V1_8_9, GameVersion.CURRENT));
 	}
 
+	/**
+	 * A feature with an older version and the current release, for a behavior that changed before 1.8.9: 1.8.9 behaves
+	 * like the current release, so the 1.8.9 preset leaves the feature at the current release.
+	 */
+	static Feature of(final String id, final Category category, final Kind kind, final GameVersion older) {
+		return new Feature(id, category, kind, List.of(older, GameVersion.CURRENT));
+	}
+
 	public boolean supports(final GameVersion version) {
 		return this.versions.contains(version);
 	}

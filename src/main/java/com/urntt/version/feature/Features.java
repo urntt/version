@@ -333,6 +333,20 @@ public final class Features {
 	 */
 	public static final Feature OWN_SNEAK_OFFSET = Feature.of("own_sneak_offset", Category.ANIMATIONS, Kind.DISPLAY);
 
+	/**
+	 * Whether holding attack keeps breaking a block while the player uses an item: in 1.7.10 it did, swinging the arm,
+	 * so blocking with a sword and mining went together; 1.8 stopped it, as now.
+	 */
+	public static final Feature MINING_WHILE_USING = Feature.of("mining_while_using", Category.BLOCKS, Kind.CLIENT_FEEL,
+			GameVersion.V1_7_10);
+
+	/**
+	 * Whether the first-person swing shows while the player blocks, eats, drinks, or draws a bow: in 1.7.10 the item
+	 * turned with the swing in its pose, the look of block-hitting; 1.8 kept the pose still, as now.
+	 */
+	public static final Feature SWING_WHILE_USING = Feature.of("swing_while_using", Category.ANIMATIONS, Kind.DISPLAY,
+			GameVersion.V1_7_10);
+
 	public static final List<Feature> ALL = List.of(VELOCITY_CUTOFF, COLLISION_ORDER, STEP_UP, SNEAK_EDGE,
 			MOVEMENT_BLOCK, LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER,
 			SPRINT_START, SNEAK_EYE, SNEAK_BOX, POSES, SNEAK_CAMERA, BOB_PITCH, HURT_TILT, TARGET_LAG, MOUSE_INPUT,
@@ -342,7 +356,8 @@ public final class Features {
 			FLUID_JUMP, FLUID_LEDGE, LAVA_MOVEMENT, LAVA_CURRENT, SOUL_SAND, BLOCK_PATH, LADDER_SHAPE, LILY_PAD_SHAPE,
 			FARMLAND_SHAPE, PANE_SHAPE, END_PORTAL_FRAME_SHAPE, BREWING_STAND_SHAPE, CAULDRON_SHAPE, HOPPER_SHAPE,
 			ANVIL_SHAPE, MINING_FATIGUE, CLICK_PRECISION, ATTACK_SOUNDS, ARMOR_SOUNDS, CINEMATIC_CAMERA, BOB_TIMING,
-			FIRST_PERSON_ITEMS, THIRD_PERSON_ITEMS, SNEAK_HELD_ITEM, OWN_SNEAK_OFFSET);
+			FIRST_PERSON_ITEMS, THIRD_PERSON_ITEMS, SNEAK_HELD_ITEM, OWN_SNEAK_OFFSET, MINING_WHILE_USING,
+			SWING_WHILE_USING);
 
 	private Features() {
 	}

@@ -13,6 +13,7 @@ import net.minecraft.network.chat.Component;
  * suggestions keep their meaning when the mod moves to a new release.
  */
 public enum GameVersion {
+	V1_7_10("1.7.10"),
 	V1_8_9("1.8.9"),
 	CURRENT("current");
 

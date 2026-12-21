@@ -14,7 +14,9 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.resources.model.cuboid.ItemTransform;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
@@ -36,6 +38,10 @@ public final class VersionAnimationGameTest implements FabricClientGameTest {
 	private static final float SNEAK_ITEM_SLIDE = 0.203125F;
 	/** How much further out 1.8.9 held an item in a slim right arm. */
 	private static final float SLIM_ARM_OFFSET = 0.5F / 16.0F;
+	/** How far a turn of the first-person item may be from the expected one, in radians. */
+	private static final double TURN_TOLERANCE = 2.0E-3;
+	/** Ticks of holding attack on dirt during the shield's use, a little less than it takes to break it. */
+	private static final int SWING_TICKS = 10;
 	/** The drop vanilla draws a crouching player with. */
 	private static final double CROUCH_DROP = 2.0 / 16.0;
 
@@ -104,6 +110,7 @@ public final class VersionAnimationGameTest implements FabricClientGameTest {
 			BlockPos base = TestSupport.feet(context);
 
 			checkHeldItems(context);
+			checkSwingWhileUsing(context, server, base.offset(0, 0, 4));
 			AnimationScenarios.Mannequins mannequins = AnimationScenarios.summonMannequins(context, server, base);
 			try {
 				checkHandOffsets(context, mannequins);
@@ -142,6 +149,85 @@ public final class VersionAnimationGameTest implements FabricClientGameTest {
 			check(oldError < POINT_TOLERANCE, "1.8.9's transform of " + situation + " should place the model as 1.8.9 did, "
 					+ "but it is off by " + oldError);
 		}
+	}
+
+	private static void checkSwingWhileUsing(final ClientGameTestContext context, final TestServerContext server,
+			final BlockPos spot) {
+		// Swings during an item's use only happen with 1.7.10's mining. Each swing would also lower the current hand,
+		// which 1.7.10 did not, so the hand stays up as in 1.8.9 and only the swing moves the item.
+		setVersion(context, Features.MINING_WHILE_USING, GameVersion.V1_7_10);
+		setVersion(context, Features.HAND_DIP, GameVersion.V1_8_9);
+		List<FirstPersonPoses.Pose> current = swingPoses(context, server, spot);
+		setVersion(context, Features.SWING_WHILE_USING, GameVersion.V1_7_10);
+		List<FirstPersonPoses.Pose> old = swingPoses(context, server, spot);
+		setVersion(context, Features.SWING_WHILE_USING, GameVersion.CURRENT);
+		setVersion(context, Features.MINING_WHILE_USING, GameVersion.CURRENT);
+		setVersion(context, Features.HAND_DIP, GameVersion.CURRENT);
+		double currentLargest = largestTurn(current);
+		double oldLargest = largestTurn(old);
+		double oldError = 0.0;
+		double oldMoved = 0.0;
+		FirstPersonPoses.Pose oldRest = rest(old);
+		for (FirstPersonPoses.Pose pose : swinging(old)) {
+			oldError = Math.max(oldError, Math.abs(pose.angleFrom(oldRest) - swingTurn(pose.swing())));
+			oldMoved = Math.max(oldMoved, pose.origin().distance(oldRest.origin()));
+		}
+		LOGGER.info("Largest turn of the shield's first-person pose from its pose at rest while swinging during its use, "
+				+ "current and 1.7.10, over {} and {} frames: {} and {} radians; 1.7.10's largest difference from the swing's "
+				+ "own turn: {}", swinging(current).size(), swinging(old).size(), currentLargest, oldLargest, oldError);
+		check(!swinging(current).isEmpty() && !swinging(old).isEmpty(), "the arm should swing during the shield's use");
+		check(currentLargest < TURN_TOLERANCE, "with the current pose the swing should not turn the shield during its use, "
+				+ "but it turned it by " + currentLargest);
+		check(oldLargest > 0.3, "with 1.7.10's pose the swing should turn the shield during its use, but only by " + oldLargest);
+		check(oldError < TURN_TOLERANCE, "with 1.7.10's pose the shield should turn by the swing's own rotations, but is off by "
+				+ oldError + " radians");
+		// 1.7.10 turned the item where the arm puts it and left out the swing's shift, so the pose stays where it starts.
+		check(oldMoved < 1.0E-4, "with 1.7.10's pose the shield should turn in place, but it moved by " + oldMoved);
+	}
+
+	/** Records the first-person poses of a shield raised while the player holds attack on dirt. */
+	private static List<FirstPersonPoses.Pose> swingPoses(final ClientGameTestContext context, final TestServerContext server,
+			final BlockPos spot) {
+		FirstPersonPoses.clear();
+		BlockScenarios.useAndMine(context, server, spot, SWING_TICKS);
+		return FirstPersonPoses.poses();
+	}
+
+	/** The last pose of the shield in use before the arm first swings, when it has been raised fully. */
+	private static FirstPersonPoses.Pose rest(final List<FirstPersonPoses.Pose> poses) {
+		FirstPersonPoses.Pose rest = null;
+		for (FirstPersonPoses.Pose pose : poses) {
+			if (pose.swing() > 0.0F) {
+				break;
+			}
+			if (pose.using()) {
+				rest = pose;
+			}
+		}
+		check(rest != null, "the shield should have been drawn in use before the arm swung");
+		return rest;
+	}
+
+	/** The poses of the shield in use in the middle of a swing. */
+	private static List<FirstPersonPoses.Pose> swinging(final List<FirstPersonPoses.Pose> poses) {
+		return poses.stream().filter(pose -> pose.using() && pose.swing() > 0.05F && pose.swing() < 0.95F).toList();
+	}
+
+	private static double largestTurn(final List<FirstPersonPoses.Pose> poses) {
+		FirstPersonPoses.Pose rest = rest(poses);
+		return swinging(poses).stream().mapToDouble(pose -> pose.angleFrom(rest)).max().orElse(0.0);
+	}
+
+	/**
+	 * The angle of the rotations 1.7.10's swing turns a right-hand item by: around Y by -20 times sin(swing² π), then
+	 * around Z by -20 and around X by -80 times sin(√swing π), in the frame turned by 45 degrees around Y.
+	 */
+	private static double swingTurn(final float swing) {
+		float late = Mth.sin(swing * swing * Mth.PI);
+		float early = Mth.sin(Mth.sqrt(swing) * Mth.PI);
+		Quaternionf turn = new Quaternionf().rotationY((45.0F + late * -20.0F) * Mth.DEG_TO_RAD)
+				.rotateZ(early * -20.0F * Mth.DEG_TO_RAD).rotateX(early * -80.0F * Mth.DEG_TO_RAD).rotateY(-45.0F * Mth.DEG_TO_RAD);
+		return turn.angle();
 	}
 
 	private static void checkHandOffsets(final ClientGameTestContext context, final AnimationScenarios.Mannequins mannequins) {

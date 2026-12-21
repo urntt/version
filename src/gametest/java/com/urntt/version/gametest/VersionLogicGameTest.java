@@ -65,10 +65,19 @@ public final class VersionLogicGameTest implements FabricClientGameTest {
 
 	private static void checkChoices() {
 		Choices preset = Choices.preset(GameVersion.V1_8_9);
+		Choices older = Choices.preset(GameVersion.V1_7_10);
 		for (Feature feature : Features.ALL) {
-			check(preset.get(feature) == GameVersion.V1_8_9, "the 1.8.9 preset should set " + feature.id());
+			// A feature without a 1.8.9 version behaves in 1.8.9 like the current release, so the preset leaves it there.
+			GameVersion expected = feature.supports(GameVersion.V1_8_9) ? GameVersion.V1_8_9 : GameVersion.CURRENT;
+			check(preset.get(feature) == expected, "the 1.8.9 preset should set " + feature.id() + " to " + expected.id());
+			check(older.get(feature) == (feature.supports(GameVersion.V1_7_10) ? GameVersion.V1_7_10 : GameVersion.CURRENT),
+					"the 1.7.10 preset should only set the features that offer 1.7.10, but set " + feature.id());
 			check(Choices.CURRENT.get(feature) == GameVersion.CURRENT, "no choice means the current release");
 		}
+		check(Features.ALL.stream().anyMatch(feature -> !feature.supports(GameVersion.V1_8_9)),
+				"some features should offer 1.7.10 and not 1.8.9");
+		check(Choices.of(Map.of(Features.MINING_WHILE_USING, GameVersion.V1_8_9)).equals(Choices.CURRENT),
+				"a version a feature does not offer is left out");
 		check(Choices.preset(GameVersion.CURRENT).equals(Choices.CURRENT), "the current preset is vanilla");
 
 		Choices read = Choices.fromIds(Map.of(

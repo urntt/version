@@ -79,6 +79,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Held Items in Third Person: in 1.8.9, flat items faced the other way in third person, bows were larger, and fishing rods, fences, fence gates, buttons, anvils, carpets, and blaze rods sat differently; slim arms held items half a pixel further out.
 - Sneaking Held Item: 1.8.9 slid a sneaking player's held item along the arm instead of keeping it in the hand.
 - Own Sneaking Body: 1.8.9 did not draw the player's own sneaking body lower in third person and in the inventory.
+- Mining While Using Items, with a 1.7.10 version: 1.7.10 kept mining while the player blocked, ate, or drew a bow; 1.8 stopped it.
+- Swing While Using Items, with a 1.7.10 version: 1.7.10 turned the first-person item by the swing during its use, the look of block-hitting.
 - Configuration screen with the configuration modes (Disabled, Custom), the main toggle, a version and a "follow server" setting per feature, and the defaults, reset rules, multiplayer mode, and server list of the author's other mods. Settings are saved to `config/version.json`.
 - Key bindings to toggle the mod and to open its settings, both unbound by default.
 - Mod Menu integration.
