@@ -84,6 +84,10 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Farmland Shape | Server rule | Farmland collides as a whole block, so you stand 1/16 above it. | You stand on its top, 15/16 high. |
 | Pane and Bars Shape | Server rule | A glass pane or iron bars that connect to nothing are a cross the whole block wide. | They are a thin post. |
 | End Portal Frame Shape | Server rule | The eye on an end portal frame is 6/16 wide, and the outline leaves it out. | It is 8/16 wide. |
+| Brewing Stand Shape | Server rule | A brewing stand's base is the whole block wide, and its outline is only the base. | The base is 14/16 wide. |
+| Cauldron Shape | Server rule | A cauldron's floor is 5/16 high, with no gaps under it. | The floor is 4/16 high, on legs. |
+| Hopper Shape | Server rule | A hopper has a solid base 10/16 high, with the bowl's floor on it. | It has a narrow funnel below a bowl whose floor is 11/16 up. |
+| Anvil Shape | Server rule | An anvil is one box, 12/16 wide. | It has a base, a waist, and a top 10/16 wide. |
 
 Each feature has a kind, which decides where it applies:
 
@@ -249,6 +253,10 @@ The multiplayer tests start a local dedicated server, so the test setup in `buil
 | 耕地的形状 | 服务端规则 | 耕地的碰撞箱是一整格，所以你站得比它高 1/16。 | 站在它 15/16 高的表面上。 |
 | 玻璃板和铁栏杆的形状 | 服务端规则 | 不连接任何方块的玻璃板或铁栏杆是满格宽的十字。 | 是一根细柱。 |
 | 末地传送门框架的形状 | 服务端规则 | 末地传送门框架上的眼睛宽 6/16，选中框不包括它。 | 宽 8/16。 |
+| 酿造台的形状 | 服务端规则 | 酿造台的底座占满整格宽，选中框只有底座。 | 底座宽 14/16。 |
+| 炼药锅的形状 | 服务端规则 | 炼药锅锅底高 5/16，下面没有空隙。 | 锅底高 4/16，下面是支脚。 |
+| 漏斗的形状 | 服务端规则 | 漏斗下半是 10/16 高的整块，碗底就在它上面。 | 下面是窄漏斗口，碗底在 11/16。 |
+| 铁砧的形状 | 服务端规则 | 铁砧是一个宽 12/16 的长方体。 | 分成底座、腰和宽 10/16 的顶面。 |
 
 每项功能都有一个类别，决定它在哪里生效：
 

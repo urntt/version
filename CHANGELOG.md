@@ -67,6 +67,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Farmland Shape: 1.8.9's farmland collided as a whole block, although it looked 15/16 high.
 - Pane and Bars Shape: in 1.8.9, a glass pane or iron bars that connected to nothing were a cross the whole block wide.
 - End Portal Frame Shape: the eye on 1.8.9's end portal frames was 6/16 wide instead of 8/16, and the outline left it out.
+- Brewing Stand Shape: 1.8.9's brewing stands had a base the whole block wide, and their outline was only the base.
+- Cauldron Shape: 1.8.9's cauldrons had a floor 5/16 high instead of 4/16, with no gaps under it.
+- Hopper Shape: 1.8.9's hoppers had a solid base 10/16 high, with the bowl's floor on it.
+- Anvil Shape: 1.8.9's anvils were one box 12/16 wide.
 - Configuration screen with the configuration modes (Disabled, Custom), the main toggle, a version and a "follow server" setting per feature, and the defaults, reset rules, multiplayer mode, and server list of the author's other mods. Settings are saved to `config/version.json`.
 - Key bindings to toggle the mod and to open its settings, both unbound by default.
 - Mod Menu integration.

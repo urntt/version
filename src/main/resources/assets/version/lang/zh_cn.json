@@ -293,5 +293,21 @@
 	"feature.version.end_portal_frame_shape": "末地传送门框架的形状",
 	"feature.version.end_portal_frame_shape.description": "末地传送门框架上的眼睛有多宽。",
 	"feature.version.end_portal_frame_shape.1.8.9": "1.8.9：6/16，选中框不包括它。",
-	"feature.version.end_portal_frame_shape.current": "现在：8/16。"
+	"feature.version.end_portal_frame_shape.current": "现在：8/16。",
+	"feature.version.brewing_stand_shape": "酿造台的形状",
+	"feature.version.brewing_stand_shape.description": "酿造台的形状。",
+	"feature.version.brewing_stand_shape.1.8.9": "1.8.9：底座占满整格宽，选中框只有底座。",
+	"feature.version.brewing_stand_shape.current": "现在：底座宽 14/16。",
+	"feature.version.cauldron_shape": "炼药锅的形状",
+	"feature.version.cauldron_shape.description": "炼药锅的形状。",
+	"feature.version.cauldron_shape.1.8.9": "1.8.9：锅底高 5/16，下面没有空隙。",
+	"feature.version.cauldron_shape.current": "现在：锅底高 4/16，下面是支脚。",
+	"feature.version.hopper_shape": "漏斗的形状",
+	"feature.version.hopper_shape.description": "漏斗的形状。",
+	"feature.version.hopper_shape.1.8.9": "1.8.9：下半是 10/16 高的整块，碗底就在它上面。",
+	"feature.version.hopper_shape.current": "现在：下面是窄漏斗口，碗底在 11/16。",
+	"feature.version.anvil_shape": "铁砧的形状",
+	"feature.version.anvil_shape.description": "铁砧的形状。",
+	"feature.version.anvil_shape.1.8.9": "1.8.9：一个长方体，宽 12/16。",
+	"feature.version.anvil_shape.current": "现在：分成底座、腰和宽 10/16 的顶面。"
 }

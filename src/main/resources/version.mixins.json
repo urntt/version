@@ -3,8 +3,12 @@
 	"package": "com.urntt.version.mixin",
 	"compatibilityLevel": "JAVA_${java_version}",
 	"mixins": [
+		"block.AbstractCauldronBlockMixin",
+		"block.AnvilBlockMixin",
+		"block.BrewingStandBlockMixin",
 		"block.EndPortalFrameBlockMixin",
 		"block.FarmlandBlockMixin",
+		"block.HopperBlockMixin",
 		"block.IronBarsBlockMixin",
 		"block.LadderBlockMixin",
 		"block.LilyPadBlockMixin",

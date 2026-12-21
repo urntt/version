@@ -3,14 +3,18 @@ package com.urntt.version.gametest;
 import static com.urntt.version.gametest.TestSupport.fill;
 import static com.urntt.version.gametest.TestSupport.teleport;
 
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -103,19 +107,33 @@ final class BlockScenarios {
 	}
 
 	/**
-	 * Farmland: the player is placed a little above it and lands on it.
+	 * A block the player can stand on or in, such as farmland or a cauldron: the player is placed a little above its
+	 * center and lands.
 	 *
-	 * @return the height of the player's feet above the farmland's block
+	 * @return the height of the player's feet above the block's bottom
 	 */
-	static double onFarmland(final ClientGameTestContext context, final TestServerContext server, final BlockPos farmland) {
-		server.runCommand(String.format(Locale.ROOT, "tp @a %.1f %.1f %.1f %.1f 0", farmland.getX() + 0.5, farmland.getY() + 1.2,
-				farmland.getZ() + 0.5, EAST));
+	static double standingHeight(final ClientGameTestContext context, final TestServerContext server, final BlockPos block) {
+		server.runCommand(String.format(Locale.ROOT, "tp @a %.1f %.1f %.1f %.1f 0", block.getX() + 0.5, block.getY() + 1.2,
+				block.getZ() + 0.5, EAST));
 		context.waitFor(client -> client.player.onGround()
-				&& Math.abs(client.player.getX() - (farmland.getX() + 0.5)) < 1.0E-3);
+				&& Math.abs(client.player.getX() - (block.getX() + 0.5)) < 1.0E-3);
 		context.waitTicks(WALK_TICKS);
-		double height = context.computeOnClient(client -> client.player.getY()) - farmland.getY();
-		teleport(context, server, Vec3.atBottomCenterOf(farmland.west(2)), EAST);
+		double height = context.computeOnClient(client -> client.player.getY()) - block.getY();
+		teleport(context, server, Vec3.atBottomCenterOf(block.west(2)), EAST);
 		return height;
+	}
+
+	/** The shape {@code block} has with the current rules, as the game builds it without a level. */
+	static VoxelShape currentShape(final ClientGameTestContext context, final String block) {
+		return context.computeOnClient(client -> parse(block).getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO));
+	}
+
+	private static BlockState parse(final String block) {
+		try {
+			return BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK, block, false).blockState();
+		} catch (CommandSyntaxException error) {
+			throw new IllegalArgumentException(block, error);
+		}
 	}
 
 	/**

@@ -41,6 +41,10 @@ public final class VersionBlocksGameTest implements FabricClientGameTest {
 			checkFarmland(context, server, base);
 			checkPane(context, server, base);
 			checkEndPortalFrame(context, server, base);
+			checkBrewingStand(context, server, base);
+			checkCauldron(context, server, base);
+			checkHopper(context, server, base);
+			checkAnvil(context, server, base);
 		}
 		TestSupport.resetConfig(context);
 	}
@@ -86,9 +90,9 @@ public final class VersionBlocksGameTest implements FabricClientGameTest {
 		measure(context, server, Features.FARMLAND_SHAPE, "farmland", () -> BlockScenarios.place(context, server, farmland,
 				"minecraft:farmland"), top, top, Shapes.block(), top);
 
-		double current = BlockScenarios.onFarmland(context, server, farmland);
+		double current = BlockScenarios.standingHeight(context, server, farmland);
 		setVersion(context, Features.FARMLAND_SHAPE, GameVersion.V1_8_9);
-		double old = BlockScenarios.onFarmland(context, server, farmland);
+		double old = BlockScenarios.standingHeight(context, server, farmland);
 		setVersion(context, Features.FARMLAND_SHAPE, GameVersion.CURRENT);
 		LOGGER.info("Height of the feet on farmland, current and 1.8.9: {} and {}", current, old);
 		checkClose(current, 15.0 / 16.0, "the height of the feet on the current farmland");
@@ -119,6 +123,62 @@ public final class VersionBlocksGameTest implements FabricClientGameTest {
 		measure(context, server, Features.END_PORTAL_FRAME_SHAPE, "an end portal frame with an eye",
 				() -> BlockScenarios.place(context, server, frame, "minecraft:end_portal_frame[eye=true,facing=north]"),
 				current, current, Shapes.or(body, Block.column(6.0, 13.0, 16.0)), body);
+	}
+
+	private static void checkBrewingStand(final ClientGameTestContext context, final TestServerContext server,
+			final BlockPos base) {
+		String block = "minecraft:brewing_stand";
+		BlockPos stand = BlockScenarios.spot(server, base, 5);
+		VoxelShape current = BlockScenarios.currentShape(context, block);
+		VoxelShape plate = Block.column(16.0, 0.0, 2.0);
+		measure(context, server, Features.BREWING_STAND_SHAPE, "a brewing stand", () -> BlockScenarios.place(context, server,
+				stand, block), current, current, Shapes.or(plate, Block.column(2.0, 0.0, 14.0)), plate);
+	}
+
+	private static void checkCauldron(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		String block = "minecraft:cauldron";
+		BlockPos cauldron = BlockScenarios.spot(server, base, 6);
+		VoxelShape current = BlockScenarios.currentShape(context, block);
+		measure(context, server, Features.CAULDRON_SHAPE, "a cauldron", () -> BlockScenarios.place(context, server, cauldron,
+				block), current, current, walledBox(5.0), Shapes.block());
+		checkStanding(context, server, cauldron, Features.CAULDRON_SHAPE, "inside a cauldron", 4.0 / 16.0, 5.0 / 16.0);
+	}
+
+	private static void checkHopper(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		String block = "minecraft:hopper[facing=down]";
+		BlockPos hopper = BlockScenarios.spot(server, base, 7);
+		VoxelShape current = BlockScenarios.currentShape(context, block);
+		measure(context, server, Features.HOPPER_SHAPE, "a hopper", () -> BlockScenarios.place(context, server, hopper, block),
+				current, current, walledBox(10.0), Shapes.block());
+		checkStanding(context, server, hopper, Features.HOPPER_SHAPE, "inside a hopper", 11.0 / 16.0, 10.0 / 16.0);
+	}
+
+	private static void checkAnvil(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		String block = "minecraft:anvil[facing=north]";
+		BlockPos anvil = BlockScenarios.spot(server, base, 8);
+		VoxelShape current = BlockScenarios.currentShape(context, block);
+		VoxelShape old = Block.box(2.0, 0.0, 0.0, 14.0, 16.0, 16.0);
+		measure(context, server, Features.ANVIL_SHAPE, "an anvil facing north", () -> BlockScenarios.place(context, server,
+				anvil, block), current, current, old, old);
+	}
+
+	/** Checks where the player's feet end up standing on or in a block with the current version and with 1.8.9's. */
+	private static void checkStanding(final ClientGameTestContext context, final TestServerContext server, final BlockPos block,
+			final Feature feature, final String where, final double current, final double old) {
+		double currentHeight = BlockScenarios.standingHeight(context, server, block);
+		setVersion(context, feature, GameVersion.V1_8_9);
+		double oldHeight = BlockScenarios.standingHeight(context, server, block);
+		setVersion(context, feature, GameVersion.CURRENT);
+		LOGGER.info("Height of the feet {}, current and 1.8.9: {} and {}", where, currentHeight, oldHeight);
+		checkClose(currentHeight, current, "the height of the feet " + where + " with the current shape");
+		checkClose(oldHeight, old, "the height of the feet " + where + " with 1.8.9's shape");
+	}
+
+	/** A box the whole block wide up to {@code floor} sixteenths, with walls 2/16 thick up to the top on every side. */
+	private static VoxelShape walledBox(final double floor) {
+		return Shapes.or(Block.column(16.0, 0.0, floor), Block.box(0.0, 0.0, 0.0, 2.0, 16.0, 16.0),
+				Block.box(14.0, 0.0, 0.0, 16.0, 16.0, 16.0), Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 2.0),
+				Block.box(0.0, 0.0, 14.0, 16.0, 16.0, 16.0));
 	}
 
 	/**

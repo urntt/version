@@ -293,5 +293,21 @@
 	"feature.version.end_portal_frame_shape": "End Portal Frame Shape",
 	"feature.version.end_portal_frame_shape.description": "How wide the eye on an end portal frame is.",
 	"feature.version.end_portal_frame_shape.1.8.9": "1.8.9: 6/16, and the outline leaves it out.",
-	"feature.version.end_portal_frame_shape.current": "Now: 8/16."
+	"feature.version.end_portal_frame_shape.current": "Now: 8/16.",
+	"feature.version.brewing_stand_shape": "Brewing Stand Shape",
+	"feature.version.brewing_stand_shape.description": "The shape of brewing stands.",
+	"feature.version.brewing_stand_shape.1.8.9": "1.8.9: the base is the whole block wide, and the outline is only the base.",
+	"feature.version.brewing_stand_shape.current": "Now: the base is 14/16 wide.",
+	"feature.version.cauldron_shape": "Cauldron Shape",
+	"feature.version.cauldron_shape.description": "The shape of cauldrons.",
+	"feature.version.cauldron_shape.1.8.9": "1.8.9: the floor inside is 5/16 high, with no gaps under it.",
+	"feature.version.cauldron_shape.current": "Now: the floor is 4/16 high, on legs.",
+	"feature.version.hopper_shape": "Hopper Shape",
+	"feature.version.hopper_shape.description": "The shape of hoppers.",
+	"feature.version.hopper_shape.1.8.9": "1.8.9: a solid base 10/16 high, the bowl's floor on it.",
+	"feature.version.hopper_shape.current": "Now: a narrow funnel below a bowl 11/16 up.",
+	"feature.version.anvil_shape": "Anvil Shape",
+	"feature.version.anvil_shape.description": "The shape of anvils.",
+	"feature.version.anvil_shape.1.8.9": "1.8.9: one box, 12/16 wide.",
+	"feature.version.anvil_shape.current": "Now: a base, a waist, and a top 10/16 wide."
 }

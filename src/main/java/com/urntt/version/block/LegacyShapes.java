@@ -31,6 +31,17 @@ public final class LegacyShapes {
 	public static final VoxelShape END_PORTAL_FRAME = Block.column(16.0, 0.0, 13.0);
 	public static final VoxelShape END_PORTAL_FRAME_WITH_EYE = Shapes.or(END_PORTAL_FRAME, Block.column(6.0, 13.0, 16.0));
 
+	/** A brewing stand's base, the whole block wide and 2/16 high, which was its outline, and its rod, 2/16 wide. */
+	public static final VoxelShape BREWING_STAND_BASE = Block.column(16.0, 0.0, 2.0);
+	public static final VoxelShape BREWING_STAND = Shapes.or(BREWING_STAND_BASE, Block.column(2.0, 0.0, 14.0));
+	/** A cauldron's floor, 5/16 high, and a hopper's base, 10/16 high, inside walls 2/16 thick up to the top. */
+	public static final VoxelShape CAULDRON = withWalls(5.0);
+	public static final VoxelShape HOPPER = withWalls(10.0);
+	/** An anvil, one box 12/16 wide across the axis it faces along. */
+	public static final Map<Direction.Axis, VoxelShape> ANVIL = Map.of(
+			Direction.Axis.X, Block.box(0.0, 0.0, 2.0, 16.0, 16.0, 14.0),
+			Direction.Axis.Z, Block.box(2.0, 0.0, 0.0, 14.0, 16.0, 16.0));
+
 	/** The panes' and bars' thickness, from 7/16 to 9/16, and their half arms. */
 	private static final VoxelShape PANE_WEST = Block.box(0.0, 0.0, 7.0, 8.0, 16.0, 9.0);
 	private static final VoxelShape PANE_EAST = Block.box(8.0, 0.0, 7.0, 16.0, 16.0, 9.0);
@@ -42,6 +53,13 @@ public final class LegacyShapes {
 	private static final double PANE_TO = 9.0;
 
 	private LegacyShapes() {
+	}
+
+	/** A box the whole block wide up to {@code floor} sixteenths, with walls 2/16 thick up to the top on every side. */
+	private static VoxelShape withWalls(final double floor) {
+		return Shapes.or(Block.column(16.0, 0.0, floor), Block.box(0.0, 0.0, 0.0, 2.0, 16.0, 16.0),
+				Block.box(14.0, 0.0, 0.0, 16.0, 16.0, 16.0), Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 2.0),
+				Block.box(0.0, 0.0, 14.0, 16.0, 16.0, 16.0));
 	}
 
 	/**

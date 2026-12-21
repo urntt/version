@@ -266,6 +266,21 @@ public final class Features {
 	public static final Feature END_PORTAL_FRAME_SHAPE = Feature.of("end_portal_frame_shape", Category.BLOCKS,
 			Kind.SERVER_RULE);
 
+	/** A brewing stand's shape: in 1.8.9 its base was the whole block wide, and its outline only the base; now 14/16 wide. */
+	public static final Feature BREWING_STAND_SHAPE = Feature.of("brewing_stand_shape", Category.BLOCKS, Kind.SERVER_RULE);
+
+	/** A cauldron's shape: in 1.8.9 its floor was 5/16 high, without legs, and its outline the whole block; now 4/16. */
+	public static final Feature CAULDRON_SHAPE = Feature.of("cauldron_shape", Category.BLOCKS, Kind.SERVER_RULE);
+
+	/**
+	 * A hopper's shape: in 1.8.9 a base 10/16 high and the whole block wide, and its outline the whole block; now a bowl
+	 * with its floor at 11/16 on a narrow funnel.
+	 */
+	public static final Feature HOPPER_SHAPE = Feature.of("hopper_shape", Category.BLOCKS, Kind.SERVER_RULE);
+
+	/** An anvil's shape: one box 12/16 wide in 1.8.9; now a base, a waist, and a top 10/16 wide. */
+	public static final Feature ANVIL_SHAPE = Feature.of("anvil_shape", Category.BLOCKS, Kind.SERVER_RULE);
+
 	/**
 	 * The cinematic camera's smoothing: in 1.8.9, once per tick, with the turn spread over the tick's frames, so the
 	 * mouse only moves the view from the next tick; now every frame, by the frame's time.
@@ -282,7 +297,8 @@ public final class Features {
 			PROTECTION, REGEN, NOTCH_APPLE, SWORD_BLOCK, ROD_HIT, WATER_FALL, FALL_DAMAGE, TARGET_MARGIN,
 			CREATIVE_REACH, HAND_DIP, WATER_SINKING, WATER_SPRINT_DRAG, WATER_CURRENT, WATER_LADDER, FLUID_BOX,
 			FLUID_JUMP, FLUID_LEDGE, LAVA_MOVEMENT, LAVA_CURRENT, SOUL_SAND, BLOCK_PATH, LADDER_SHAPE, LILY_PAD_SHAPE,
-			FARMLAND_SHAPE, PANE_SHAPE, END_PORTAL_FRAME_SHAPE, CINEMATIC_CAMERA, BOB_TIMING);
+			FARMLAND_SHAPE, PANE_SHAPE, END_PORTAL_FRAME_SHAPE, BREWING_STAND_SHAPE, CAULDRON_SHAPE, HOPPER_SHAPE,
+			ANVIL_SHAPE, CINEMATIC_CAMERA, BOB_TIMING);
 
 	private Features() {
 	}
