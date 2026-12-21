@@ -94,6 +94,7 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Armor Sounds | Display | Putting on armor is silent. | Each armor material has a sound. |
 | Spawner Mob | Display | A spawner draws every mob at the same size, lower in the cage. | Large mobs are shrunk to fit. |
 | Beacon Beam | Display | A beacon's glow is wider, the beam turns a little slower, keeps its width from afar, and ends at the top of the world. | It widens from afar and reaches far into the sky. |
+| End Portal Surface | Display | Sixteen layers on the portal's top only, whose texture shifts as you move, as if they lay deep below. | A pattern fixed on the screen, on the top and the bottom. |
 | Held Items in First Person | Display | Fishing rods are held like other items, a little higher; trapdoors and daylight detectors a little lower. | Fishing rods are held lower and further in. |
 | Held Items in Third Person | Display | Flat items in other players' and mobs' hands face the other way, bows are larger, and fishing rods, fences, fence gates, buttons, anvils, and carpets sit differently. | The positions since 1.9. |
 | Sneaking Held Item | Display | A sneaking player's item slides along the arm, about half a pixel out of the hand. | It stays in the hand. |
@@ -287,6 +288,7 @@ The multiplayer tests start a local dedicated server, so the test setup in `buil
 | 盔甲穿戴音效 | 显示 | 穿上盔甲没有声音。 | 每种盔甲材料各有音效。 |
 | 刷怪笼里的生物 | 显示 | 刷怪笼里所有生物一样大，位置更低。 | 大生物会缩小到放得下。 |
 | 信标光柱 | 显示 | 信标的外层光晕更宽，光柱转得稍慢，远看不变宽，到世界顶部为止。 | 远处会变宽，一直延伸到很高的天上。 |
+| 末地传送门表面 | 显示 | 只在顶面画 16 层，图案随视角移动，像在很深的下面。 | 图案固定在屏幕上，顶面和底面都画。 |
 | 第一人称手持物品 | 显示 | 钓竿和其他物品拿法一样，稍高一些；活板门和阳光探测器稍低。 | 钓竿拿得更低、更靠里。 |
 | 第三人称手持物品 | 显示 | 别的玩家和生物手里的平面物品朝向相反，弓更大，钓竿、栅栏、栅栏门、按钮、铁砧和地毯的拿法不同。 | 1.9 以来的拿法。 |
 | 潜行时的手持物品 | 显示 | 潜行玩家手里的物品沿手臂滑开，偏离手约半个像素。 | 物品留在手里。 |

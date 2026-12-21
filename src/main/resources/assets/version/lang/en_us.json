@@ -385,5 +385,9 @@
 	"feature.version.beacon_beam": "Beacon Beam",
 	"feature.version.beacon_beam.description": "How a beacon draws its beam.",
 	"feature.version.beacon_beam.1.8.9": "1.8.9: a wider glow, turning a little slower, up to the top of the world.",
-	"feature.version.beacon_beam.current": "Now: it widens from afar and reaches far into the sky."
+	"feature.version.beacon_beam.current": "Now: it widens from afar and reaches far into the sky.",
+	"feature.version.end_portal": "End Portal Surface",
+	"feature.version.end_portal.description": "How an end portal draws its surface.",
+	"feature.version.end_portal.1.8.9": "1.8.9: layers that shift as you move, as if deep below, on the top only.",
+	"feature.version.end_portal.current": "Now: a pattern fixed on the screen, on the top and the bottom."
 }

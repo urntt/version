@@ -90,6 +90,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Tooltip Attributes: 1.8.9 listed an item's attributes as blue "+N" lines without a heading, counting Sharpness.
 - Spawner Mob: 1.8.9's spawners drew every mob at the same size, lower in the cage.
 - Beacon Beam: 1.8.9's beacon beams had a wider glow, turned a little slower, kept their width from afar, and ended at the top of the world.
+- End Portal Surface: 1.8.9's end portals drew sixteen layers on their top only, whose texture shifted with the camera as if they lay deep below.
 - Configuration screen with the configuration modes (Disabled, Custom), the main toggle, a version and a "follow server" setting per feature, and the defaults, reset rules, multiplayer mode, and server list of the author's other mods. Settings are saved to `config/version.json`.
 - Key bindings to toggle the mod and to open its settings, both unbound by default.
 - Mod Menu integration.

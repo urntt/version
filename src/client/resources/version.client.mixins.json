@@ -15,6 +15,7 @@
 		"block.SoundEngineMixin",
 		"blockentity.BeaconRendererMixin",
 		"blockentity.SpawnerRendererMixin",
+		"blockentity.TheEndPortalRendererMixin",
 		"camera.AbstractClientPlayerMixin",
 		"camera.CameraMixin",
 		"camera.EntityPickMixin",

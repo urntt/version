@@ -9,9 +9,13 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BeaconBeamOwner;
+import net.minecraft.world.level.block.entity.TheEndPortalBlockEntity;
 import net.minecraft.world.phys.Vec3;
 
-/** Courses for the block entity features: a spawner and a beacon in front of the player, and what is drawn of them. */
+/**
+ * Courses for the block entity features: a spawner, a beacon, and an end portal in front of the player, and what is drawn
+ * of them.
+ */
 @SuppressWarnings("UnstableApiUsage")
 final class BlockEntityScenarios {
 	private static final float EAST = -90.0F;
@@ -69,6 +73,34 @@ final class BlockEntityScenarios {
 		BlockEntityPoses.clear();
 		context.waitTicks(DRAW_TICKS);
 		return BlockEntityPoses.beams();
+	}
+
+	/**
+	 * An end portal block two blocks east of {@code base} and {@code height} blocks up, with the player at {@code base}
+	 * facing east at {@code pitch}, once the client has the portal.
+	 */
+	static BlockPos endPortal(final ClientGameTestContext context, final TestServerContext server, final BlockPos base,
+			final int height, final float pitch) {
+		BlockPos portal = base.offset(2, height, 0);
+		fill(server, portal, portal, "minecraft:end_portal");
+		Vec3 feet = Vec3.atBottomCenterOf(base);
+		server.runCommand(String.format(Locale.ROOT, "tp @a %.5f %.5f %.5f %.1f %.1f", feet.x, feet.y, feet.z, EAST, pitch));
+		context.waitFor(client -> client.player.position().distanceTo(feet) < 1.0E-4
+				&& Math.abs(client.player.getXRot() - pitch) < 1.0E-3
+				&& client.level.getBlockEntity(portal) instanceof TheEndPortalBlockEntity);
+		context.waitTicks(DRAW_TICKS);
+		return portal;
+	}
+
+	/** The end portal surfaces drawn in the next few frames. */
+	static List<PortalSurfaces.Surface> portalSurfaces(final ClientGameTestContext context) {
+		PortalSurfaces.clear();
+		context.waitTicks(DRAW_TICKS);
+		return PortalSurfaces.surfaces();
+	}
+
+	static void removeBlock(final TestServerContext server, final BlockPos pos) {
+		fill(server, pos, pos, "minecraft:air");
 	}
 
 	static void remove(final TestServerContext server, final BlockPos pos) {

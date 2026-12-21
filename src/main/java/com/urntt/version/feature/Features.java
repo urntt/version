@@ -395,6 +395,12 @@ public final class Features {
 	 */
 	public static final Feature BEACON_BEAM = Feature.of("beacon_beam", Category.BLOCKS, Kind.DISPLAY);
 
+	/**
+	 * How an end portal draws its surface: in 1.8.9 sixteen layers on its top, whose texture moves with the camera's
+	 * height and position as if they lay deeper below; now a pattern fixed on the screen, on its top and its bottom.
+	 */
+	public static final Feature END_PORTAL = Feature.of("end_portal", Category.BLOCKS, Kind.DISPLAY);
+
 	public static final List<Feature> ALL = List.of(VELOCITY_CUTOFF, COLLISION_ORDER, STEP_UP, SNEAK_EDGE,
 			MOVEMENT_BLOCK, LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER,
 			SPRINT_START, SNEAK_EYE, SNEAK_BOX, POSES, SNEAK_CAMERA, BOB_PITCH, HURT_TILT, TARGET_LAG, MOUSE_INPUT,
@@ -406,7 +412,7 @@ public final class Features {
 			ANVIL_SHAPE, MINING_FATIGUE, CLICK_PRECISION, ATTACK_SOUNDS, ARMOR_SOUNDS, CINEMATIC_CAMERA, BOB_TIMING,
 			FIRST_PERSON_ITEMS, THIRD_PERSON_ITEMS, SNEAK_HELD_ITEM, OWN_SNEAK_OFFSET, MINING_WHILE_USING,
 			SWING_WHILE_USING, HUD_EFFECTS, INVENTORY_EFFECTS, RECIPE_BOOK, OFFHAND_SLOT, AIR_BUBBLES, DURABILITY_BAR,
-			TOOLTIP_ATTRIBUTES, SPAWNER_MOB, BEACON_BEAM);
+			TOOLTIP_ATTRIBUTES, SPAWNER_MOB, BEACON_BEAM, END_PORTAL);
 
 	private Features() {
 	}

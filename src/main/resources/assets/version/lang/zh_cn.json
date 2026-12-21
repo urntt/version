@@ -385,5 +385,9 @@
 	"feature.version.beacon_beam": "信标光柱",
 	"feature.version.beacon_beam.description": "信标的光柱怎么画。",
 	"feature.version.beacon_beam.1.8.9": "1.8.9：外层光晕更宽，转得稍慢，到世界顶部为止。",
-	"feature.version.beacon_beam.current": "现在：远处会变宽，一直延伸到很高的天上。"
+	"feature.version.beacon_beam.current": "现在：远处会变宽，一直延伸到很高的天上。",
+	"feature.version.end_portal": "末地传送门表面",
+	"feature.version.end_portal.description": "末地传送门的表面怎么画。",
+	"feature.version.end_portal.1.8.9": "1.8.9：多层图案随视角移动，像在很深的下面，只画顶面。",
+	"feature.version.end_portal.current": "现在：图案固定在屏幕上，顶面和底面都画。"
 }
