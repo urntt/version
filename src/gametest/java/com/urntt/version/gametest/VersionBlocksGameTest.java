@@ -20,6 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -50,6 +51,8 @@ public final class VersionBlocksGameTest implements FabricClientGameTest {
 			server.runCommand("gamemode survival @a");
 			// Dry farmland turns to dirt on a random tick, so a course could change while it is measured.
 			server.runCommand("gamerule random_tick_speed 0");
+			check(server.computeOnServer(minecraft -> minecraft.getGameRules().get(GameRules.RANDOM_TICK_SPEED)) == 0,
+					"random ticks should be off");
 			BlockPos base = TestSupport.feet(context);
 
 			checkLadder(context, server, base);
