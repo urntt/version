@@ -1,0 +1,151 @@
+package com.urntt.version.gametest;
+
+import static com.urntt.version.gametest.TestSupport.check;
+import static com.urntt.version.gametest.TestSupport.teleport;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.urntt.version.client.mixin.animation.ItemStackRenderStateAccessor;
+import com.urntt.version.client.mixin.animation.LayerRenderStateAccessor;
+import java.util.Locale;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.resources.model.cuboid.ItemTransform;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
+
+/**
+ * Scenarios for the animation features: the display transforms the game resolves for held items, mannequins that hold
+ * a stick, and the offsets avatars are drawn at.
+ */
+@SuppressWarnings("UnstableApiUsage")
+final class AnimationScenarios {
+	private static final float EAST = -90.0F;
+	/** Points of an item's model, in its own space from 0 to 1: two corners, the middle of both faces, and the center. */
+	private static final Vector3f[] PROBES = {new Vector3f(0.0F, 0.0F, 0.5F), new Vector3f(1.0F, 1.0F, 0.5F),
+		new Vector3f(0.5F, 0.5F, 0.0F), new Vector3f(0.5F, 0.5F, 1.0F), new Vector3f(0.5F, 0.5F, 0.5F)};
+	static final String WIDE_CROUCHING = "version_wide_crouching";
+	static final String SLIM_CROUCHING = "version_slim_crouching";
+	static final String WIDE_STANDING = "version_wide_standing";
+	/** Frames to wait for poses drawn with the current settings. */
+	private static final int DRAW_TICKS = 3;
+
+	private AnimationScenarios() {
+	}
+
+	/** A display transform as a model file writes it: rotation in degrees, translation in sixteenths, and scale. */
+	static ItemTransform transform(final float rotationX, final float rotationY, final float rotationZ,
+			final float translationX, final float translationY, final float translationZ, final float scale) {
+		return new ItemTransform(new Vector3f(rotationX, rotationY, rotationZ),
+				new Vector3f(translationX, translationY, translationZ).mul(1.0F / 16.0F), new Vector3f(scale));
+	}
+
+	/** Where {@code transform}, applied as the game applies it in a hand, puts the probe points. */
+	static Vector3f[] points(final ItemTransform transform, final boolean leftHand) {
+		PoseStack pose = new PoseStack();
+		transform.apply(leftHand, pose.last());
+		Vector3f[] points = new Vector3f[PROBES.length];
+		for (int index = 0; index < PROBES.length; index++) {
+			points[index] = pose.last().pose().transformPosition(new Vector3f(PROBES[index]));
+		}
+		return points;
+	}
+
+	/** Where the display transform the game resolves for {@code item} in {@code display} puts the probe points. */
+	static Vector3f[] heldPoints(final ClientGameTestContext context, final String item, final ItemDisplayContext display) {
+		return context.computeOnClient(client -> {
+			ItemStackRenderState state = new ItemStackRenderState();
+			ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(item)));
+			client.getItemModelResolver().updateForTopItem(state, stack, display, client.level, client.player, 0);
+			ItemStackRenderState.LayerRenderState layer = ((ItemStackRenderStateAccessor) state).version$getLayers()[0];
+			return points(((LayerRenderStateAccessor) layer).version$getItemTransform(), display.leftHand());
+		});
+	}
+
+	/** The largest distance between matching points, in blocks. */
+	static double distance(final Vector3f[] first, final Vector3f[] second) {
+		double largest = 0.0;
+		for (int index = 0; index < first.length; index++) {
+			largest = Math.max(largest, first[index].distance(second[index]));
+		}
+		return largest;
+	}
+
+	/** The model's center among the probe points. */
+	static Vector3f center(final Vector3f[] points) {
+		return points[PROBES.length - 1];
+	}
+
+	/** Network ids of the three mannequins that {@link #summonMannequins} puts in front of the player. */
+	record Mannequins(int wideCrouching, int slimCrouching, int wideStanding) {
+	}
+
+	/**
+	 * Puts the player at {@code base} facing east, and three mannequins three blocks east of it, holding a stick in their
+	 * right hands: a crouching one with wide arms, a crouching one with slim arms, and a standing one with wide arms.
+	 */
+	static Mannequins summonMannequins(final ClientGameTestContext context, final TestServerContext server,
+			final BlockPos base) {
+		teleport(context, server, Vec3.atBottomCenterOf(base), EAST);
+		summon(server, base.offset(3, 0, -1), WIDE_CROUCHING, "wide", "crouching");
+		summon(server, base.offset(3, 0, 0), SLIM_CROUCHING, "slim", "crouching");
+		summon(server, base.offset(3, 0, 1), WIDE_STANDING, "wide", "standing");
+		Mannequins mannequins = new Mannequins(id(server, WIDE_CROUCHING), id(server, SLIM_CROUCHING), id(server, WIDE_STANDING));
+		context.waitFor(client -> client.level.getEntity(mannequins.wideCrouching()) != null
+				&& client.level.getEntity(mannequins.slimCrouching()) != null
+				&& client.level.getEntity(mannequins.wideStanding()) != null);
+		return mannequins;
+	}
+
+	private static void summon(final TestServerContext server, final BlockPos pos, final String tag, final String model,
+			final String pose) {
+		server.runCommand(String.format(Locale.ROOT, "summon minecraft:mannequin %.1f %d %.1f {Tags:[\"%s\"],"
+				+ "profile:{texture:\"minecraft:entity/player/%s/%s\",model:\"%s\"},pose:\"%s\",immovable:1b,"
+				+ "Rotation:[90.0f,0.0f],equipment:{mainhand:{id:\"minecraft:stick\"}}}", pos.getX() + 0.5, pos.getY(),
+				pos.getZ() + 0.5, tag, model, model.equals("slim") ? "alex" : "steve", model, pose));
+	}
+
+	private static int id(final TestServerContext server, final String tag) {
+		return server.computeOnServer(minecraft -> {
+			Entity player = minecraft.getPlayerList().getPlayers().getFirst();
+			return player.level().getEntitiesOfClass(Mannequin.class, new AABB(player.blockPosition()).inflate(8.0),
+					mannequin -> mannequin.entityTags().contains(tag)).getFirst().getId();
+		});
+	}
+
+	static void removeMannequins(final TestServerContext server) {
+		server.runCommand("kill @e[type=minecraft:mannequin]");
+	}
+
+	/** The poses of the mannequins' right hands and sticks in the frames drawn next. */
+	static HeldItemPoses.Pose[] handPoses(final ClientGameTestContext context, final Mannequins mannequins) {
+		HeldItemPoses.clear();
+		context.waitTicks(DRAW_TICKS);
+		HeldItemPoses.Pose[] poses = {HeldItemPoses.of(mannequins.wideCrouching()), HeldItemPoses.of(mannequins.slimCrouching()),
+			HeldItemPoses.of(mannequins.wideStanding())};
+		for (HeldItemPoses.Pose pose : poses) {
+			check(pose != null, "every mannequin's held stick should have been drawn");
+		}
+		return poses;
+	}
+
+	/** The vertical offset the game draws the entity with network id {@code id}, or the local player for -1, at. */
+	static double renderOffsetY(final ClientGameTestContext context, final int id) {
+		return context.computeOnClient(client -> {
+			Entity entity = id < 0 ? client.player : client.level.getEntity(id);
+			EntityRenderDispatcher dispatcher = client.getEntityRenderDispatcher();
+			EntityRenderState state = dispatcher.extractEntity(entity, 1.0F);
+			return dispatcher.getRenderer(state).getRenderOffset(state).y();
+		});
+	}
+}

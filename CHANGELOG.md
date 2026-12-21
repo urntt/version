@@ -75,6 +75,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Click Precision: 1.8.9 sent where a block was clicked in sixteenths, rounded down, which decided for example the half a slab went to.
 - Attack Sounds: 1.8.9 played no sound of its own for attacks.
 - Armor Sounds: 1.8.9 played no sound for putting on armor.
+- Held Items in First Person: 1.8.9 held fishing rods like other items, a little higher, and trapdoors and daylight detectors a little lower.
+- Held Items in Third Person: in 1.8.9, flat items faced the other way in third person, bows were larger, and fishing rods, fences, fence gates, buttons, anvils, carpets, and blaze rods sat differently; slim arms held items half a pixel further out.
+- Sneaking Held Item: 1.8.9 slid a sneaking player's held item along the arm instead of keeping it in the hand.
+- Own Sneaking Body: 1.8.9 did not draw the player's own sneaking body lower in third person and in the inventory.
 - Configuration screen with the configuration modes (Disabled, Custom), the main toggle, a version and a "follow server" setting per feature, and the defaults, reset rules, multiplayer mode, and server list of the author's other mods. Settings are saved to `config/version.json`.
 - Key bindings to toggle the mod and to open its settings, both unbound by default.
 - Mod Menu integration.

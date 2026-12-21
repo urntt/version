@@ -92,6 +92,10 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Click Precision | Client feel | The server learns where you clicked a block in sixteenths, rounded down, so a slab placed a little above the middle of a side can go to the bottom half. | The server learns the exact point. |
 | Attack Sounds | Display | Hitting plays no sound of its own. | Strong, weak, sweeping, critical, and knockback hits each have a sound. |
 | Armor Sounds | Display | Putting on armor is silent. | Each armor material has a sound. |
+| Held Items in First Person | Display | Fishing rods are held like other items, a little higher; trapdoors and daylight detectors a little lower. | Fishing rods are held lower and further in. |
+| Held Items in Third Person | Display | Flat items in other players' and mobs' hands face the other way, bows are larger, and fishing rods, fences, fence gates, buttons, anvils, and carpets sit differently. | The positions since 1.9. |
+| Sneaking Held Item | Display | A sneaking player's item slides along the arm, about half a pixel out of the hand. | It stays in the hand. |
+| Own Sneaking Body | Display | Your sneaking body is not drawn lower in third person and in the inventory; only other players are. | You are drawn 2/16 lower too. |
 
 Each feature has a kind, which decides where it applies:
 
@@ -265,6 +269,10 @@ The multiplayer tests start a local dedicated server, so the test setup in `buil
 | 点击位置的精度 | 客户端手感 | 服务器收到的方块点击位置按 1/16 格向下取整，所以点在侧面中间稍上的位置放半砖，可能放到下半。 | 服务器收到精确的位置。 |
 | 攻击音效 | 显示 | 攻击本身没有音效。 | 重击、轻击、横扫、暴击和击退各有音效。 |
 | 盔甲穿戴音效 | 显示 | 穿上盔甲没有声音。 | 每种盔甲材料各有音效。 |
+| 第一人称手持物品 | 显示 | 钓竿和其他物品拿法一样，稍高一些；活板门和阳光探测器稍低。 | 钓竿拿得更低、更靠里。 |
+| 第三人称手持物品 | 显示 | 别的玩家和生物手里的平面物品朝向相反，弓更大，钓竿、栅栏、栅栏门、按钮、铁砧和地毯的拿法不同。 | 1.9 以来的拿法。 |
+| 潜行时的手持物品 | 显示 | 潜行玩家手里的物品沿手臂滑开，偏离手约半个像素。 | 物品留在手里。 |
+| 自己潜行时的身体 | 显示 | 第三人称和物品栏里，自己潜行时的身体不会画得更低，只有别的玩家会。 | 你自己也往下画 2/16 格。 |
 
 每项功能都有一个类别，决定它在哪里生效：
 

@@ -308,6 +308,31 @@ public final class Features {
 	/** When view bobbing follows the speed: in 1.8.9 after the tick's movement; now before it, one tick later. */
 	public static final Feature BOB_TIMING = Feature.of("bob_timing", Category.CAMERA, Kind.DISPLAY);
 
+	/**
+	 * How items sit in the hand in first person: as now in 1.8.9, except fishing rods and the like, which 1.8.9 held
+	 * like other items, 0.1 blocks higher, and trapdoors and daylight detectors, 0.0125 blocks lower.
+	 */
+	public static final Feature FIRST_PERSON_ITEMS = Feature.of("first_person_items", Category.ANIMATIONS, Kind.DISPLAY);
+
+	/**
+	 * How items sit in the hand in third person: in 1.8.9 flat items faced the other way, bows were larger, and fishing
+	 * rods, fences, fence gates, buttons, anvils, carpets, and blaze rods sat differently; slim arms held items half a
+	 * pixel further out.
+	 */
+	public static final Feature THIRD_PERSON_ITEMS = Feature.of("third_person_items", Category.ANIMATIONS, Kind.DISPLAY);
+
+	/**
+	 * Where a sneaking player's item sits in third person: in 1.8.9 it did not move down with the arm but 0.2 blocks
+	 * along it, about half a pixel from the hand; now it stays in the hand.
+	 */
+	public static final Feature SNEAK_HELD_ITEM = Feature.of("sneak_held_item", Category.ANIMATIONS, Kind.DISPLAY);
+
+	/**
+	 * Whether the player's own sneaking body is drawn 2/16 lower, in third person and in the inventory: 1.8.9 only
+	 * lowered other players; now every sneaking player.
+	 */
+	public static final Feature OWN_SNEAK_OFFSET = Feature.of("own_sneak_offset", Category.ANIMATIONS, Kind.DISPLAY);
+
 	public static final List<Feature> ALL = List.of(VELOCITY_CUTOFF, COLLISION_ORDER, STEP_UP, SNEAK_EDGE,
 			MOVEMENT_BLOCK, LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER,
 			SPRINT_START, SNEAK_EYE, SNEAK_BOX, POSES, SNEAK_CAMERA, BOB_PITCH, HURT_TILT, TARGET_LAG, MOUSE_INPUT,
@@ -316,7 +341,8 @@ public final class Features {
 			CREATIVE_REACH, HAND_DIP, WATER_SINKING, WATER_SPRINT_DRAG, WATER_CURRENT, WATER_LADDER, FLUID_BOX,
 			FLUID_JUMP, FLUID_LEDGE, LAVA_MOVEMENT, LAVA_CURRENT, SOUL_SAND, BLOCK_PATH, LADDER_SHAPE, LILY_PAD_SHAPE,
 			FARMLAND_SHAPE, PANE_SHAPE, END_PORTAL_FRAME_SHAPE, BREWING_STAND_SHAPE, CAULDRON_SHAPE, HOPPER_SHAPE,
-			ANVIL_SHAPE, MINING_FATIGUE, CLICK_PRECISION, ATTACK_SOUNDS, ARMOR_SOUNDS, CINEMATIC_CAMERA, BOB_TIMING);
+			ANVIL_SHAPE, MINING_FATIGUE, CLICK_PRECISION, ATTACK_SOUNDS, ARMOR_SOUNDS, CINEMATIC_CAMERA, BOB_TIMING,
+			FIRST_PERSON_ITEMS, THIRD_PERSON_ITEMS, SNEAK_HELD_ITEM, OWN_SNEAK_OFFSET);
 
 	private Features() {
 	}

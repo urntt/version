@@ -325,5 +325,21 @@
 	"feature.version.armor_sounds": "Armor Sounds",
 	"feature.version.armor_sounds.description": "The sound of putting on armor.",
 	"feature.version.armor_sounds.1.8.9": "1.8.9: none.",
-	"feature.version.armor_sounds.current": "Now: one for each material."
+	"feature.version.armor_sounds.current": "Now: one for each material.",
+	"feature.version.first_person_items": "Held Items in First Person",
+	"feature.version.first_person_items.description": "How some items sit in your hand in first person.",
+	"feature.version.first_person_items.1.8.9": "1.8.9: fishing rods are held like other items, a little higher; trapdoors a little lower.",
+	"feature.version.first_person_items.current": "Now: fishing rods are held lower and further in.",
+	"feature.version.third_person_items": "Held Items in Third Person",
+	"feature.version.third_person_items.description": "How items sit in the hands of players and mobs, seen from outside.",
+	"feature.version.third_person_items.1.8.9": "1.8.9: flat items face the other way, bows are larger, and rods and some blocks sit differently.",
+	"feature.version.third_person_items.current": "Now: the positions since 1.9.",
+	"feature.version.sneak_held_item": "Sneaking Held Item",
+	"feature.version.sneak_held_item.description": "Where a sneaking player's item sits, seen from outside.",
+	"feature.version.sneak_held_item.1.8.9": "1.8.9: it slides along the arm, about half a pixel out of the hand.",
+	"feature.version.sneak_held_item.current": "Now: it stays in the hand.",
+	"feature.version.own_sneak_offset": "Own Sneaking Body",
+	"feature.version.own_sneak_offset.description": "Whether your sneaking body is drawn lower in third person and in the inventory.",
+	"feature.version.own_sneak_offset.1.8.9": "1.8.9: only other players are drawn 2/16 lower.",
+	"feature.version.own_sneak_offset.current": "Now: you are drawn 2/16 lower too."
 }

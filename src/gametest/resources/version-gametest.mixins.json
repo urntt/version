@@ -13,6 +13,7 @@
 		"FirstPersonHandsAndItemsAccessor",
 		"GameRendererInvoker",
 		"GuiGraphicsExtractorMixin",
+		"ItemInHandLayerRecorderMixin",
 		"LocalPlayerAccessor",
 		"MouseHandlerAccessor",
 		"WindowAccessor"

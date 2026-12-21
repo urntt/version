@@ -325,5 +325,21 @@
 	"feature.version.armor_sounds": "盔甲穿戴音效",
 	"feature.version.armor_sounds.description": "穿上盔甲时的音效。",
 	"feature.version.armor_sounds.1.8.9": "1.8.9：没有。",
-	"feature.version.armor_sounds.current": "现在：每种材料各有音效。"
+	"feature.version.armor_sounds.current": "现在：每种材料各有音效。",
+	"feature.version.first_person_items": "第一人称手持物品",
+	"feature.version.first_person_items.description": "部分物品在第一人称中的拿法。",
+	"feature.version.first_person_items.1.8.9": "1.8.9：钓竿和其他物品拿法一样，稍高一些；活板门稍低。",
+	"feature.version.first_person_items.current": "现在：钓竿拿得更低、更靠里。",
+	"feature.version.third_person_items": "第三人称手持物品",
+	"feature.version.third_person_items.description": "从外面看玩家和生物手里的物品怎么拿。",
+	"feature.version.third_person_items.1.8.9": "1.8.9：平面物品朝向相反，弓更大，钓竿和部分方块的拿法不同。",
+	"feature.version.third_person_items.current": "现在：1.9 以来的拿法。",
+	"feature.version.sneak_held_item": "潜行时的手持物品",
+	"feature.version.sneak_held_item.description": "从外面看，潜行玩家手里的物品在哪里。",
+	"feature.version.sneak_held_item.1.8.9": "1.8.9：物品沿手臂滑开，偏离手约半个像素。",
+	"feature.version.sneak_held_item.current": "现在：物品留在手里。",
+	"feature.version.own_sneak_offset": "自己潜行时的身体",
+	"feature.version.own_sneak_offset.description": "第三人称和物品栏里，自己潜行时的身体是否画得更低。",
+	"feature.version.own_sneak_offset.1.8.9": "1.8.9：只有别的玩家往下画 2/16 格。",
+	"feature.version.own_sneak_offset.current": "现在：你自己也往下画 2/16 格。"
 }
