@@ -88,6 +88,10 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Cauldron Shape | Server rule | A cauldron's floor is 5/16 high, with no gaps under it. | The floor is 4/16 high, on legs. |
 | Hopper Shape | Server rule | A hopper has a solid base 10/16 high, with the bowl's floor on it. | It has a narrow funnel below a bowl whose floor is 11/16 up. |
 | Anvil Shape | Server rule | An anvil is one box, 12/16 wide. | It has a base, a waist, and a top 10/16 wide. |
+| Mining Fatigue | Server rule | Mining Fatigue III and IV slow breaking ten times as much as now. | Each level multiplies the breaking speed by 0.3. |
+| Click Precision | Client feel | The server learns where you clicked a block in sixteenths, rounded down, so a slab placed a little above the middle of a side can go to the bottom half. | The server learns the exact point. |
+| Attack Sounds | Display | Hitting plays no sound of its own. | Strong, weak, sweeping, critical, and knockback hits each have a sound. |
+| Armor Sounds | Display | Putting on armor is silent. | Each armor material has a sound. |
 
 Each feature has a kind, which decides where it applies:
 
@@ -257,6 +261,10 @@ The multiplayer tests start a local dedicated server, so the test setup in `buil
 | 炼药锅的形状 | 服务端规则 | 炼药锅锅底高 5/16，下面没有空隙。 | 锅底高 4/16，下面是支脚。 |
 | 漏斗的形状 | 服务端规则 | 漏斗下半是 10/16 高的整块，碗底就在它上面。 | 下面是窄漏斗口，碗底在 11/16。 |
 | 铁砧的形状 | 服务端规则 | 铁砧是一个宽 12/16 的长方体。 | 分成底座、腰和宽 10/16 的顶面。 |
+| 挖掘疲劳 | 服务端规则 | 挖掘疲劳 III 级和 IV 级让挖掘比现在慢 10 倍。 | 每一级让挖掘速度乘 0.3。 |
+| 点击位置的精度 | 客户端手感 | 服务器收到的方块点击位置按 1/16 格向下取整，所以点在侧面中间稍上的位置放半砖，可能放到下半。 | 服务器收到精确的位置。 |
+| 攻击音效 | 显示 | 攻击本身没有音效。 | 重击、轻击、横扫、暴击和击退各有音效。 |
+| 盔甲穿戴音效 | 显示 | 穿上盔甲没有声音。 | 每种盔甲材料各有音效。 |
 
 每项功能都有一个类别，决定它在哪里生效：
 

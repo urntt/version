@@ -5,18 +5,32 @@ import static com.urntt.version.gametest.TestSupport.teleport;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Locale;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
+import net.minecraft.client.sounds.SoundEventListener;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -34,6 +48,17 @@ final class BlockScenarios {
 	private static final int LADDER_TICKS = 10;
 	/** Half a player's width. */
 	private static final double HALF_WIDTH = 0.3;
+	/** Ticks for a packet to reach the other side and its answer to come back. */
+	private static final int SETTLE_TICKS = 5;
+	/** The levels of Mining Fatigue measured, I to IV. */
+	static final int FATIGUE_LEVELS = 4;
+	/**
+	 * How high up a block's side the slab course clicks: above the middle, which puts a slab in the top half, but in the
+	 * sixteenth that starts at the middle.
+	 */
+	private static final double CLICK_HEIGHT = 0.53;
+	/** A sound played after what a test listens to: the client hears it after every sound the server sent before it. */
+	private static final Identifier MARKER = SoundEvents.NOTE_BLOCK_BELL.value().location();
 
 	private BlockScenarios() {
 	}
@@ -150,5 +175,88 @@ final class BlockScenarios {
 		context.getInput().releaseKey(options -> options.keyUp);
 		teleport(context, server, Vec3.atBottomCenterOf(pane.west(2)), EAST);
 		return reached;
+	}
+
+	/** The speeds at which the player breaks stone by hand with each level of Mining Fatigue, on the client and the server. */
+	record Fatigue(float[] client, float[] server) {
+	}
+
+	/** Measures the speeds of breaking stone by hand, standing at {@code spot}, with Mining Fatigue I to IV. */
+	static Fatigue fatigued(final ClientGameTestContext context, final TestServerContext server, final BlockPos spot) {
+		teleport(context, server, Vec3.atBottomCenterOf(spot), EAST);
+		CombatScenarios.holdItem(context, server, "minecraft:air");
+		float[] client = new float[FATIGUE_LEVELS];
+		float[] onServer = new float[FATIGUE_LEVELS];
+		BlockState stone = Blocks.STONE.defaultBlockState();
+		for (int amplifier = 0; amplifier < FATIGUE_LEVELS; amplifier++) {
+			// A stronger effect replaces the weaker one.
+			server.runCommand("effect give @a minecraft:mining_fatigue 60 " + amplifier + " true");
+			int level = amplifier;
+			context.waitFor(minecraft -> {
+				MobEffectInstance effect = minecraft.player.getEffect(MobEffects.MINING_FATIGUE);
+				return effect != null && effect.getAmplifier() == level;
+			});
+			client[amplifier] = context.computeOnClient(minecraft -> minecraft.player.getDestroySpeed(stone));
+			onServer[amplifier] = server.computeOnServer(minecraft -> CombatScenarios.player(minecraft).getDestroySpeed(stone));
+		}
+		server.runCommand("effect clear @a minecraft:mining_fatigue");
+		context.waitFor(minecraft -> !minecraft.player.hasEffect(MobEffects.MINING_FATIGUE));
+		return new Fatigue(client, onServer);
+	}
+
+	/** The half a slab went to on the server and, once the server's block arrived, on the client. */
+	record Slab(SlabType server, SlabType client) {
+	}
+
+	/**
+	 * A stone block at {@code spot}, and the player two blocks west of it with stone slabs: the client uses a slab on the
+	 * east side of the block, {@link #CLICK_HEIGHT} up it, as a click there does.
+	 */
+	static Slab slabOnSide(final ClientGameTestContext context, final TestServerContext server, final BlockPos spot) {
+		BlockPos slab = spot.east();
+		fill(server, spot, spot, "minecraft:stone");
+		fill(server, slab, slab, "minecraft:air");
+		teleport(context, server, Vec3.atBottomCenterOf(spot.west(2)), EAST);
+		CombatScenarios.holdItem(context, server, "minecraft:stone_slab");
+		context.waitFor(minecraft -> minecraft.player.getMainHandItem().is(Items.STONE_SLAB)
+				&& minecraft.level.getBlockState(slab).isAir());
+		context.runOnClient(minecraft -> minecraft.gameMode.useItemOn(minecraft.player, InteractionHand.MAIN_HAND,
+				new BlockHitResult(new Vec3(spot.getX() + 1.0, spot.getY() + CLICK_HEIGHT, spot.getZ() + 0.5), Direction.EAST,
+						spot, false)));
+		// Within a few ticks the server handles the click, and its block replaces the client's prediction.
+		context.waitTicks(SETTLE_TICKS);
+		SlabType onServer = server.computeOnServer(minecraft -> {
+			BlockState state = minecraft.overworld().getBlockState(slab);
+			return state.is(Blocks.STONE_SLAB) ? state.getValue(SlabBlock.TYPE) : null;
+		});
+		SlabType client = context.computeOnClient(minecraft -> {
+			BlockState state = minecraft.level.getBlockState(slab);
+			return state.is(Blocks.STONE_SLAB) ? state.getValue(SlabBlock.TYPE) : null;
+		});
+		fill(server, slab, slab, "minecraft:air");
+		CombatScenarios.holdItem(context, server, "minecraft:air");
+		return new Slab(onServer, client);
+	}
+
+	/**
+	 * Records the sounds the client plays while {@code action} runs, through the listeners the sound engine tells about
+	 * every sound it plays, until a marker sound the server sends afterwards arrives.
+	 *
+	 * @return the ids of the sounds played, without the marker
+	 */
+	static Set<Identifier> soundsDuring(final ClientGameTestContext context, final TestServerContext server,
+			final Runnable action) {
+		Set<Identifier> heard = ConcurrentHashMap.newKeySet();
+		SoundEventListener listener = (sound, events, range, loaded) -> heard.add(sound.getIdentifier());
+		context.runOnClient(minecraft -> minecraft.getSoundManager().addListener(listener));
+		try {
+			action.run();
+			server.runCommand("execute at @p run playsound " + MARKER + " master @p ~ ~ ~");
+			context.waitFor(minecraft -> heard.contains(MARKER));
+		} finally {
+			context.runOnClient(minecraft -> minecraft.getSoundManager().removeListener(listener));
+		}
+		heard.remove(MARKER);
+		return Set.copyOf(heard);
 	}
 }

@@ -71,6 +71,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Cauldron Shape: 1.8.9's cauldrons had a floor 5/16 high instead of 4/16, with no gaps under it.
 - Hopper Shape: 1.8.9's hoppers had a solid base 10/16 high, with the bowl's floor on it.
 - Anvil Shape: 1.8.9's anvils were one box 12/16 wide.
+- Mining Fatigue: in 1.8.9, Mining Fatigue III and IV slowed breaking ten times as much as now.
+- Click Precision: 1.8.9 sent where a block was clicked in sixteenths, rounded down, which decided for example the half a slab went to.
+- Attack Sounds: 1.8.9 played no sound of its own for attacks.
+- Armor Sounds: 1.8.9 played no sound for putting on armor.
 - Configuration screen with the configuration modes (Disabled, Custom), the main toggle, a version and a "follow server" setting per feature, and the defaults, reset rules, multiplayer mode, and server list of the author's other mods. Settings are saved to `config/version.json`.
 - Key bindings to toggle the mod and to open its settings, both unbound by default.
 - Mod Menu integration.

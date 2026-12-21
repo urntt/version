@@ -3,6 +3,8 @@
 	"package": "com.urntt.version.client.mixin",
 	"compatibilityLevel": "JAVA_${java_version}",
 	"client": [
+		"block.MultiPlayerGameModeMixin",
+		"block.SoundEngineMixin",
 		"camera.AbstractClientPlayerMixin",
 		"camera.CameraMixin",
 		"camera.EntityPickMixin",

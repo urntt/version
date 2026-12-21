@@ -9,24 +9,36 @@ import static com.urntt.version.gametest.TestSupport.setVersion;
 import com.urntt.version.feature.Feature;
 import com.urntt.version.feature.Features;
 import com.urntt.version.feature.GameVersion;
+import java.util.Arrays;
+import java.util.Set;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Measures the block features in a singleplayer world, each in both of its versions: the collision on the client and on
- * the integrated server, which follows the host, and the outline the client draws and aims at, and, where it shows in
- * play, how the player moves against the block.
+ * Measures the block and sound features in a singleplayer world, each in both of its versions: the collision on the
+ * client and on the integrated server, which follows the host, and the outline the client draws and aims at, and, where
+ * it shows in play, how the player moves against the block; the breaking speed on both sides; the half a slab goes to
+ * when the client uses it on a block's side; and the sounds the client plays for a hit and for putting on armor.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class VersionBlocksGameTest implements FabricClientGameTest {
+	/** 1.8.9's factors of the breaking speed for Mining Fatigue I to IV. */
+	private static final float[] FATIGUE_1_8_9 = {0.3F, 0.09F, 0.0027F, 8.1E-4F};
+	/** Where the sounds of attacking and putting on armor start, as the game names them. */
+	private static final String ATTACK_SOUNDS = "entity.player.attack.";
+	private static final String ARMOR_SOUNDS = "item.armor.equip_";
+
 	@Override
 	public void runTest(final ClientGameTestContext context) {
 		TestSupport.resetConfig(context);
@@ -45,6 +57,11 @@ public final class VersionBlocksGameTest implements FabricClientGameTest {
 			checkCauldron(context, server, base);
 			checkHopper(context, server, base);
 			checkAnvil(context, server, base);
+			BlockPos spot = BlockScenarios.spot(server, base, 9);
+			checkMiningFatigue(context, server, spot);
+			checkClickPrecision(context, server, spot);
+			checkAttackSounds(context, server, BlockScenarios.spot(server, base, 10));
+			checkArmorSounds(context, server);
 		}
 		TestSupport.resetConfig(context);
 	}
@@ -160,6 +177,79 @@ public final class VersionBlocksGameTest implements FabricClientGameTest {
 		VoxelShape old = Block.box(2.0, 0.0, 0.0, 14.0, 16.0, 16.0);
 		measure(context, server, Features.ANVIL_SHAPE, "an anvil facing north", () -> BlockScenarios.place(context, server,
 				anvil, block), current, current, old, old);
+	}
+
+	private static void checkMiningFatigue(final ClientGameTestContext context, final TestServerContext server,
+			final BlockPos spot) {
+		BlockScenarios.Fatigue current = BlockScenarios.fatigued(context, server, spot);
+		setVersion(context, Features.MINING_FATIGUE, GameVersion.V1_8_9);
+		BlockScenarios.Fatigue old = BlockScenarios.fatigued(context, server, spot);
+		setVersion(context, Features.MINING_FATIGUE, GameVersion.CURRENT);
+		LOGGER.info("Speeds of breaking stone by hand with Mining Fatigue I to IV, current on the client and the server: {} "
+				+ "and {}; 1.8.9: {} and {}", Arrays.toString(current.client()), Arrays.toString(current.server()),
+				Arrays.toString(old.client()), Arrays.toString(old.server()));
+		for (int amplifier = 0; amplifier < BlockScenarios.FATIGUE_LEVELS; amplifier++) {
+			String level = "Mining Fatigue " + (amplifier + 1);
+			double now = (float) Math.pow(0.3, amplifier + 1);
+			checkClose(current.client()[amplifier], now, "the client's breaking speed with the current " + level);
+			checkClose(current.server()[amplifier], now, "the server's breaking speed with the current " + level);
+			checkClose(old.client()[amplifier], FATIGUE_1_8_9[amplifier], "the client's breaking speed with 1.8.9's " + level);
+			checkClose(old.server()[amplifier], FATIGUE_1_8_9[amplifier], "the server's breaking speed with 1.8.9's " + level);
+		}
+	}
+
+	private static void checkClickPrecision(final ClientGameTestContext context, final TestServerContext server,
+			final BlockPos spot) {
+		BlockScenarios.Slab current = BlockScenarios.slabOnSide(context, server, spot);
+		setVersion(context, Features.CLICK_PRECISION, GameVersion.V1_8_9);
+		BlockScenarios.Slab old = BlockScenarios.slabOnSide(context, server, spot);
+		setVersion(context, Features.CLICK_PRECISION, GameVersion.CURRENT);
+		LOGGER.info("The half of a slab placed by a click 0.53 up a block's side, current and 1.8.9: {} and {}", current, old);
+		check(current.server() == SlabType.TOP && current.client() == SlabType.TOP,
+				"with the exact click the slab should go to the top half on both sides, but " + current);
+		check(old.server() == SlabType.BOTTOM && old.client() == SlabType.BOTTOM,
+				"with the click in sixteenths the slab should go to the bottom half on both sides, but " + old);
+	}
+
+	private static void checkAttackSounds(final ClientGameTestContext context, final TestServerContext server,
+			final BlockPos spot) {
+		CombatScenarios.setUp(context, server, spot);
+		Set<Identifier> current;
+		Set<Identifier> old;
+		try {
+			current = BlockScenarios.soundsDuring(context, server, () -> CombatScenarios.plainHit(context, server));
+			setVersion(context, Features.ATTACK_SOUNDS, GameVersion.V1_8_9);
+			old = BlockScenarios.soundsDuring(context, server, () -> CombatScenarios.plainHit(context, server));
+			setVersion(context, Features.ATTACK_SOUNDS, GameVersion.CURRENT);
+		} finally {
+			CombatScenarios.remove(server, CombatScenarios.TARGET);
+			CombatScenarios.holdItem(context, server, "minecraft:air");
+		}
+		LOGGER.info("Sounds of a full-strength hit with an iron sword, current and 1.8.9: {} and {}", current, old);
+		// A full-strength sword hit from the ground sweeps, which plays the sweeping sound in place of the strong one.
+		check(current.contains(SoundEvents.PLAYER_ATTACK_SWEEP.location()),
+				"with the current sounds a full-strength sword hit should sound sweeping, but the client played " + current);
+		check(old.stream().noneMatch(id -> id.getPath().startsWith(ATTACK_SOUNDS)),
+				"with 1.8.9's sounds a hit should play no attack sound, but the client played " + old);
+	}
+
+	private static void checkArmorSounds(final ClientGameTestContext context, final TestServerContext server) {
+		Set<Identifier> current = BlockScenarios.soundsDuring(context, server, () -> putOnChestplate(context, server));
+		setVersion(context, Features.ARMOR_SOUNDS, GameVersion.V1_8_9);
+		Set<Identifier> old = BlockScenarios.soundsDuring(context, server, () -> putOnChestplate(context, server));
+		setVersion(context, Features.ARMOR_SOUNDS, GameVersion.CURRENT);
+		LOGGER.info("Sounds of putting on an iron chestplate, current and 1.8.9: {} and {}", current, old);
+		check(current.contains(SoundEvents.ARMOR_EQUIP_IRON.value().location()),
+				"with the current sounds putting on iron armor should sound, but the client played " + current);
+		check(old.stream().noneMatch(id -> id.getPath().startsWith(ARMOR_SOUNDS)),
+				"with 1.8.9's sounds putting on armor should be silent, but the client played " + old);
+	}
+
+	/** Puts an iron chestplate on the player, which the server plays the sound of, and takes it off again. */
+	private static void putOnChestplate(final ClientGameTestContext context, final TestServerContext server) {
+		server.runCommand("item replace entity @p armor.chest with minecraft:iron_chestplate");
+		context.waitTicks(2);
+		CombatScenarios.takeOffArmor(context, server);
 	}
 
 	/** Checks where the player's feet end up standing on or in a block with the current version and with 1.8.9's. */

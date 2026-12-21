@@ -12,6 +12,7 @@
 		"block.IronBarsBlockMixin",
 		"block.LadderBlockMixin",
 		"block.LilyPadBlockMixin",
+		"block.PlayerMiningMixin",
 		"combat.ApplyStatusEffectsConsumeEffectMixin",
 		"combat.EnchantmentHelperMixin",
 		"combat.EntityFallMixin",

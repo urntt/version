@@ -282,6 +282,24 @@ public final class Features {
 	public static final Feature ANVIL_SHAPE = Feature.of("anvil_shape", Category.BLOCKS, Kind.SERVER_RULE);
 
 	/**
+	 * How much Mining Fatigue slows breaking: by 0.3 to the power of its level now; in 1.8.9 the levels III and IV took
+	 * 0.0027 and 0.00081, ten times as slow.
+	 */
+	public static final Feature MINING_FATIGUE = Feature.of("mining_fatigue", Category.BLOCKS, Kind.SERVER_RULE);
+
+	/**
+	 * Where the server learns a block was clicked when the player uses an item on it: in 1.8.9 in sixteenths of a block,
+	 * rounded down, which decides for example which half of a block a slab goes to; now exactly.
+	 */
+	public static final Feature CLICK_PRECISION = Feature.of("click_precision", Category.BLOCKS, Kind.CLIENT_FEEL);
+
+	/** The sounds of attacking: none in 1.8.9; now strong, weak, sweeping, critical, knockback, and no damage. */
+	public static final Feature ATTACK_SOUNDS = Feature.of("attack_sounds", Category.BLOCKS, Kind.DISPLAY);
+
+	/** The sound of putting on armor: none in 1.8.9; now one for each material. */
+	public static final Feature ARMOR_SOUNDS = Feature.of("armor_sounds", Category.BLOCKS, Kind.DISPLAY);
+
+	/**
 	 * The cinematic camera's smoothing: in 1.8.9, once per tick, with the turn spread over the tick's frames, so the
 	 * mouse only moves the view from the next tick; now every frame, by the frame's time.
 	 */
@@ -298,7 +316,7 @@ public final class Features {
 			CREATIVE_REACH, HAND_DIP, WATER_SINKING, WATER_SPRINT_DRAG, WATER_CURRENT, WATER_LADDER, FLUID_BOX,
 			FLUID_JUMP, FLUID_LEDGE, LAVA_MOVEMENT, LAVA_CURRENT, SOUL_SAND, BLOCK_PATH, LADDER_SHAPE, LILY_PAD_SHAPE,
 			FARMLAND_SHAPE, PANE_SHAPE, END_PORTAL_FRAME_SHAPE, BREWING_STAND_SHAPE, CAULDRON_SHAPE, HOPPER_SHAPE,
-			ANVIL_SHAPE, CINEMATIC_CAMERA, BOB_TIMING);
+			ANVIL_SHAPE, MINING_FATIGUE, CLICK_PRECISION, ATTACK_SOUNDS, ARMOR_SOUNDS, CINEMATIC_CAMERA, BOB_TIMING);
 
 	private Features() {
 	}
