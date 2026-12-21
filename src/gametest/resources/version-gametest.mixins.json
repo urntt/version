@@ -14,6 +14,7 @@
 		"FirstPersonItemRecorderMixin",
 		"GameRendererInvoker",
 		"GuiGraphicsExtractorMixin",
+		"GuiSpriteRecorderMixin",
 		"ItemInHandLayerRecorderMixin",
 		"LocalPlayerAccessor",
 		"MouseHandlerAccessor",

@@ -96,6 +96,10 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Held Items in Third Person | Display | Flat items in other players' and mobs' hands face the other way, bows are larger, and fishing rods, fences, fence gates, buttons, anvils, and carpets sit differently. | The positions since 1.9. |
 | Sneaking Held Item | Display | A sneaking player's item slides along the arm, about half a pixel out of the hand. | It stays in the hand. |
 | Own Sneaking Body | Display | Your sneaking body is not drawn lower in third person and in the inventory; only other players are. | You are drawn 2/16 lower too. |
+| Effect Icons on the HUD | Display | The HUD shows no effect icons; effects are only listed in the inventory. | Icons in the top right corner. |
+| Effect List in the Inventory | Display | The inventory moves right and lists your effects on its left. | The list is on the right, shortened when narrow. |
+| Recipe Book | Display | The inventory, crafting table, and furnaces have no recipe book or its button. | A button opens the recipe book. |
+| Offhand Slot | Display | The hotbar shows no offhand slot; the offhand still works. | It is shown while you hold something in it. |
 
 Two behaviors changed in 1.8, so they offer 1.7.10 instead of 1.8.9; together they are the look of block-hitting. In 1.8.9 they behave like the current release, so the All 1.8.9 preset leaves them there:
 
@@ -280,6 +284,10 @@ The multiplayer tests start a local dedicated server, so the test setup in `buil
 | 第三人称手持物品 | 显示 | 别的玩家和生物手里的平面物品朝向相反，弓更大，钓竿、栅栏、栅栏门、按钮、铁砧和地毯的拿法不同。 | 1.9 以来的拿法。 |
 | 潜行时的手持物品 | 显示 | 潜行玩家手里的物品沿手臂滑开，偏离手约半个像素。 | 物品留在手里。 |
 | 自己潜行时的身体 | 显示 | 第三人称和物品栏里，自己潜行时的身体不会画得更低，只有别的玩家会。 | 你自己也往下画 2/16 格。 |
+| HUD 上的效果图标 | 显示 | HUD 不显示效果图标，效果只在物品栏里列出。 | 在右上角显示图标。 |
+| 物品栏里的效果列表 | 显示 | 物品栏右移，效果列在它的左边。 | 效果列在右边，空间不够时缩短。 |
+| 配方书 | 显示 | 物品栏、工作台和熔炉里没有配方书和它的按钮。 | 有打开配方书的按钮。 |
+| 副手栏 | 显示 | 快捷栏旁不显示副手栏，副手照常可用。 | 副手有物品时显示。 |
 
 有两项行为是 1.8 改的，所以它们提供的是 1.7.10 而不是 1.8.9，合起来就是格挡挥击（block-hitting）的样子。它们在 1.8.9 里和当前版本一样，所以“全部 1.8.9”预设不会改它们：
 

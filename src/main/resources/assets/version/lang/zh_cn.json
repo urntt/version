@@ -349,5 +349,21 @@
 	"feature.version.swing_while_using": "使用物品时挥手",
 	"feature.version.swing_while_using.description": "格挡、吃喝或拉弓时，第一人称是否显示挥手动作。",
 	"feature.version.swing_while_using.1.7.10": "1.7.10：物品在使用的姿势里挥动，就是格挡挥击的样子。",
-	"feature.version.swing_while_using.current": "现在：姿势保持不动，和 1.8.9 一样。"
+	"feature.version.swing_while_using.current": "现在：姿势保持不动，和 1.8.9 一样。",
+	"feature.version.hud_effects": "HUD 上的效果图标",
+	"feature.version.hud_effects.description": "HUD 是否显示状态效果的图标。",
+	"feature.version.hud_effects.1.8.9": "1.8.9：不显示，效果只在物品栏里列出。",
+	"feature.version.hud_effects.current": "现在：在右上角显示图标。",
+	"feature.version.inventory_effects": "物品栏里的效果列表",
+	"feature.version.inventory_effects.description": "物品栏把状态效果列在哪里。",
+	"feature.version.inventory_effects.1.8.9": "1.8.9：物品栏右移，效果列在它的左边。",
+	"feature.version.inventory_effects.current": "现在：效果列在右边，空间不够时缩短。",
+	"feature.version.recipe_book": "配方书",
+	"feature.version.recipe_book.description": "物品栏、工作台和熔炉是否有配方书。",
+	"feature.version.recipe_book.1.8.9": "1.8.9：没有配方书和它的按钮。",
+	"feature.version.recipe_book.current": "现在：有打开配方书的按钮。",
+	"feature.version.offhand_slot": "副手栏",
+	"feature.version.offhand_slot.description": "快捷栏旁是否显示副手栏。",
+	"feature.version.offhand_slot.1.8.9": "1.8.9：不显示，副手照常可用。",
+	"feature.version.offhand_slot.current": "现在：副手有物品时显示。"
 }

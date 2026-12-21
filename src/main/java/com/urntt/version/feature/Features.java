@@ -347,6 +347,24 @@ public final class Features {
 	public static final Feature SWING_WHILE_USING = Feature.of("swing_while_using", Category.ANIMATIONS, Kind.DISPLAY,
 			GameVersion.V1_7_10);
 
+	/**
+	 * The status effect icons in the top right corner of the HUD: added in 1.9; 1.8.9 only listed effects in the
+	 * inventory.
+	 */
+	public static final Feature HUD_EFFECTS = Feature.of("hud_effects", Category.HUD, Kind.DISPLAY);
+
+	/**
+	 * Where the inventory lists status effects: in 1.8.9 the inventory moved right and the list took its left side, with
+	 * boxes 140 wide; now the inventory stays in the middle and the list takes the right side, shortened when narrow.
+	 */
+	public static final Feature INVENTORY_EFFECTS = Feature.of("inventory_effects", Category.HUD, Kind.DISPLAY);
+
+	/** The recipe book and its button in the inventory, the crafting table, and furnaces: added in 1.12. */
+	public static final Feature RECIPE_BOOK = Feature.of("recipe_book", Category.HUD, Kind.DISPLAY);
+
+	/** The offhand's slot next to the hotbar: added in 1.9, with the offhand itself. */
+	public static final Feature OFFHAND_SLOT = Feature.of("offhand_slot", Category.HUD, Kind.DISPLAY);
+
 	public static final List<Feature> ALL = List.of(VELOCITY_CUTOFF, COLLISION_ORDER, STEP_UP, SNEAK_EDGE,
 			MOVEMENT_BLOCK, LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER,
 			SPRINT_START, SNEAK_EYE, SNEAK_BOX, POSES, SNEAK_CAMERA, BOB_PITCH, HURT_TILT, TARGET_LAG, MOUSE_INPUT,
@@ -357,7 +375,7 @@ public final class Features {
 			FARMLAND_SHAPE, PANE_SHAPE, END_PORTAL_FRAME_SHAPE, BREWING_STAND_SHAPE, CAULDRON_SHAPE, HOPPER_SHAPE,
 			ANVIL_SHAPE, MINING_FATIGUE, CLICK_PRECISION, ATTACK_SOUNDS, ARMOR_SOUNDS, CINEMATIC_CAMERA, BOB_TIMING,
 			FIRST_PERSON_ITEMS, THIRD_PERSON_ITEMS, SNEAK_HELD_ITEM, OWN_SNEAK_OFFSET, MINING_WHILE_USING,
-			SWING_WHILE_USING);
+			SWING_WHILE_USING, HUD_EFFECTS, INVENTORY_EFFECTS, RECIPE_BOOK, OFFHAND_SLOT);
 
 	private Features() {
 	}

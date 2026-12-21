@@ -349,5 +349,21 @@
 	"feature.version.swing_while_using": "Swing While Using Items",
 	"feature.version.swing_while_using.description": "Whether the first-person swing shows while you block, eat, or draw a bow.",
 	"feature.version.swing_while_using.1.7.10": "1.7.10: the item swings in its pose, the look of block-hitting.",
-	"feature.version.swing_while_using.current": "Now: the pose stays still, as in 1.8.9."
+	"feature.version.swing_while_using.current": "Now: the pose stays still, as in 1.8.9.",
+	"feature.version.hud_effects": "Effect Icons on the HUD",
+	"feature.version.hud_effects.description": "Whether the HUD shows icons of your status effects.",
+	"feature.version.hud_effects.1.8.9": "1.8.9: no; effects are only listed in the inventory.",
+	"feature.version.hud_effects.current": "Now: icons in the top right corner.",
+	"feature.version.inventory_effects": "Effect List in the Inventory",
+	"feature.version.inventory_effects.description": "Where the inventory lists your status effects.",
+	"feature.version.inventory_effects.1.8.9": "1.8.9: the inventory moves right and the list fills its left side.",
+	"feature.version.inventory_effects.current": "Now: the list is on the right, shortened when narrow.",
+	"feature.version.recipe_book": "Recipe Book",
+	"feature.version.recipe_book.description": "Whether the inventory, crafting table, and furnaces have the recipe book.",
+	"feature.version.recipe_book.1.8.9": "1.8.9: no recipe book or its button.",
+	"feature.version.recipe_book.current": "Now: a button opens the recipe book.",
+	"feature.version.offhand_slot": "Offhand Slot",
+	"feature.version.offhand_slot.description": "Whether the hotbar shows the offhand's slot.",
+	"feature.version.offhand_slot.1.8.9": "1.8.9: no; the offhand still works.",
+	"feature.version.offhand_slot.current": "Now: shown while you hold something in it."
 }

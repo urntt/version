@@ -81,6 +81,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Own Sneaking Body: 1.8.9 did not draw the player's own sneaking body lower in third person and in the inventory.
 - Mining While Using Items, with a 1.7.10 version: 1.7.10 kept mining while the player blocked, ate, or drew a bow; 1.8 stopped it.
 - Swing While Using Items, with a 1.7.10 version: 1.7.10 turned the first-person item by the swing during its use, the look of block-hitting.
+- Effect Icons on the HUD: 1.8.9's HUD showed no status effect icons.
+- Effect List in the Inventory: 1.8.9's inventory moved right and listed the effects on its left.
+- Recipe Book: 1.8.9 had no recipe book.
+- Offhand Slot: 1.8.9's hotbar had no offhand slot.
 - Configuration screen with the configuration modes (Disabled, Custom), the main toggle, a version and a "follow server" setting per feature, and the defaults, reset rules, multiplayer mode, and server list of the author's other mods. Settings are saved to `config/version.json`.
 - Key bindings to toggle the mod and to open its settings, both unbound by default.
 - Mod Menu integration.

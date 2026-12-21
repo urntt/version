@@ -136,6 +136,17 @@ A shape is a server rule: the server applies its own version to every entity, an
 | Re-equipping when damaged | — | The visible item is lowered and raised again whenever it differs from the held stack in item, count, damage, or NBT (`ItemStack.isEqual`). The client changes its own copy's damage when it predicts it, so this showed when the server's damage differed. | Damage is ignored (the damage component's `ignoreSwapAnimation`). | Not reproduced: without 1.8.9's prediction of the damage, every hit would re-equip. |
 | Third-person arm poses | — | Holding an item, blocking (-0.94 and -30 degrees), aiming a bow, swinging, and sneaking (body 0.5, arms +0.4, legs 4/16 forward), with the whole model drawn 0.2 lower (`BipedEntityModel`). | The same, with the parts moved down instead (`HumanoidModel.setupAnim`); only the legs end 0.2/16 higher. | Not a feature. |
 
+## HUD and screens
+
+| Feature | Kind | 1.8.9 | 26.4.1 | Measured by |
+| --- | --- | --- | --- | --- |
+| Effect icons on the HUD | Display | The HUD draws no status effect icons (`InGameHud`); effects are only listed in the inventory. | Icons in the top right corner, beneficial ones in the first row (`Hud.extractEffects`), except while a screen lists the effects itself. | Speed's icon on the HUD: drawn once with 26.4.1, not at all with 1.8.9. |
+| Effect list in the inventory | Display | While the player has effects, the survival and creative inventories move to 160 + (width - 176 - 200) / 2 and list the effects 124 pixels left of themselves, in boxes 140 wide, 33 apart or squeezed into 132 for more than five, by the effects' ids, with levels II to IV named; they take the place again every tick (`AbstractInventoryScreen`). | The inventory stays in the middle and lists the effects on its right, in boxes as wide as their text, or 32 wide when there is no room (`EffectsInInventory`). The mod places the inventory where the container screen places itself and where the recipe book screen does, rebuilds it when the effects begin or end, and draws 1.8.9's list with the current game's box and icons. | The survival inventory's left edge with Speed on a screen 427 wide: 125 with its effect's box at 303 with 26.4.1; 185 with a box 140 wide at 61 with 1.8.9, back at 125 once the effect ends and at 185 when it begins again; the HUD draws no icon meanwhile. |
+| Recipe book | Display | No recipe book (it came in 1.12). | The inventory, the crafting table, and furnaces have a button that opens it, and the inventory moves right beside the open book (`AbstractRecipeBookScreen`). The mod leaves out the button and hides the book without changing its saved setting. | The survival inventory: a recipe book button, and a left edge of 125 that moves to 202 with the book open, with 26.4.1; no button and 125 with the book left open with 1.8.9. |
+| Offhand slot | Display | No offhand (it came in 1.9). | The hotbar draws the offhand's slot while it holds an item (`Hud.extractItemHotbar`). The mod leaves the slot out; the offhand still works. | The offhand's slot with a stick in the offhand: drawn with 26.4.1, not with 1.8.9. |
+| Attack indicator | — | None. | The attack strength's indicator below the crosshair or next to the hotbar, which the "Attack Indicator" option can turn off. | Not a feature: vanilla's option already turns it off. |
+| Debug screen | — | 1.8.9's F3 screen. | Different text and layout. | Not built, as the user decided. |
+
 ## 1.7.10
 
 These two behaviors changed in 1.8, so 1.8.9 behaves like the current release, and the features offer 1.7.10 instead, as the user asked. Together they are the look of "block-hitting": mining while blocking with a sword, with the sword swinging in its blocking pose.
@@ -149,4 +160,5 @@ These two behaviors changed in 1.8, so 1.8.9 behaves like the current release, a
 
 These are listed in the plan and are verified when their phase starts:
 
-- HUD and screens: the offhand slot, the recipe book button, and the debug screen.
+- HUD details: air bubbles, durability bars, and attribute lines in tooltips.
+- Block entities: spawner mobs, beacon beams, and the end portal's surface.
