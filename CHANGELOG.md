@@ -85,6 +85,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Effect List in the Inventory: 1.8.9's inventory moved right and listed the effects on its left.
 - Recipe Book: 1.8.9 had no recipe book.
 - Offhand Slot: 1.8.9's hotbar had no offhand slot.
+- Air Bubbles: 1.8.9 showed air bubbles only underwater, without empty bubbles or a popping sound.
+- Durability Bar: 1.8.9 colored durability bars from red to green through olive, over a dark track.
+- Tooltip Attributes: 1.8.9 listed an item's attributes as blue "+N" lines without a heading, counting Sharpness.
 - Configuration screen with the configuration modes (Disabled, Custom), the main toggle, a version and a "follow server" setting per feature, and the defaults, reset rules, multiplayer mode, and server list of the author's other mods. Settings are saved to `config/version.json`.
 - Key bindings to toggle the mod and to open its settings, both unbound by default.
 - Mod Menu integration.

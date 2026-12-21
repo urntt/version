@@ -7,10 +7,23 @@ import static com.urntt.version.gametest.TestSupport.setVersion;
 import com.urntt.version.feature.Features;
 import com.urntt.version.feature.GameVersion;
 import java.util.List;
+import java.util.Set;
+import net.minecraft.ChatFormatting;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextColor;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.ARGB;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 
 /**
  * Measures the HUD and screen features in a singleplayer world, each in both of its versions, through the sprites the
@@ -23,6 +36,16 @@ public final class VersionHudGameTest implements FabricClientGameTest {
 	private static final String EFFECT_BACKGROUND = "container/inventory/effect_background";
 	/** A screen width with less than the 32 pixels the current list needs right of the inventory. */
 	private static final int NARROW_WIDTH = 213;
+	private static final String AIR = "hud/air";
+	private static final String AIR_EMPTY = "hud/air_empty";
+	private static final Identifier BUBBLE_POP = SoundEvents.HUD_BUBBLE_POP.location();
+	private static final int MAX_AIR = 300;
+	/** Half the air: five bubbles. */
+	private static final int HALF_AIR = 150;
+	/** Ticks of losing air in which at least one bubble bursts: one bursts every 30. */
+	private static final int BURST_TICKS = 40;
+	/** Half of a diamond sword's durability of 1561 used. */
+	private static final int SWORD_DAMAGE = 781;
 	/** The survival inventory's width. */
 	private static final int INVENTORY_WIDTH = 176;
 
@@ -33,12 +56,15 @@ public final class VersionHudGameTest implements FabricClientGameTest {
 			singleplayer.getConnection().waitForChunksRender();
 			TestServerContext server = singleplayer.getServer();
 			server.runCommand("gamemode survival @a");
-			TestSupport.feet(context);
+			BlockPos base = TestSupport.feet(context);
 
 			checkHudEffects(context, server);
 			checkOffhandSlot(context, server);
 			checkRecipeBook(context);
 			checkInventoryEffects(context, server);
+			checkAirBubbles(context, server, base);
+			checkDurabilityBar(context, server);
+			checkTooltipAttributes(context);
 		}
 		TestSupport.resetConfig(context);
 	}
@@ -144,5 +170,109 @@ public final class VersionHudGameTest implements FabricClientGameTest {
 				+ "but the current one does: " + currentNarrow + ", and 1.8.9's: " + oldNarrow);
 		check(afterEffect == middle && withEffectAgain == beside, "1.8.9's inventory should move as effects end and begin, "
 				+ "but it was at " + afterEffect + " and " + withEffectAgain);
+	}
+
+	private static void checkAirBubbles(final ClientGameTestContext context, final TestServerContext server,
+			final BlockPos base) {
+		HudScenarios.underwater(context, server, base, HALF_AIR);
+		List<SpriteRecorder.Sprite> currentFull = HudScenarios.drawn(context, AIR);
+		List<SpriteRecorder.Sprite> currentEmpty = HudScenarios.drawn(context, AIR_EMPTY);
+		Set<Identifier> currentSounds = BlockScenarios.soundsDuring(context, server, () -> context.waitTicks(BURST_TICKS));
+		// The HUD plays each bubble's sound once until the player leaves the water, so leave it before the next run.
+		HudScenarios.outOfWater(context, server, base, MAX_AIR);
+		context.waitTicks(2);
+		setVersion(context, Features.AIR_BUBBLES, GameVersion.V1_8_9);
+		HudScenarios.underwater(context, server, base, HALF_AIR);
+		List<SpriteRecorder.Sprite> oldFull = HudScenarios.drawn(context, AIR);
+		List<SpriteRecorder.Sprite> oldEmpty = HudScenarios.drawn(context, AIR_EMPTY);
+		Set<Identifier> oldSounds = BlockScenarios.soundsDuring(context, server, () -> context.waitTicks(BURST_TICKS));
+		HudScenarios.outOfWater(context, server, base, HALF_AIR);
+		List<SpriteRecorder.Sprite> oldRefilling = HudScenarios.drawnStartingWith(context, "hud/air");
+		setVersion(context, Features.AIR_BUBBLES, GameVersion.CURRENT);
+		HudScenarios.underwater(context, server, base, HALF_AIR);
+		HudScenarios.outOfWater(context, server, base, HALF_AIR);
+		List<SpriteRecorder.Sprite> currentRefilling = HudScenarios.drawnStartingWith(context, "hud/air");
+		server.runOnServer(minecraft -> minecraft.getPlayerList().getPlayers().getFirst().setAirSupply(MAX_AIR));
+		LOGGER.info("Air bubbles with half the air underwater, full and empty, current: {} and {}; 1.8.9: {} and {}; "
+				+ "bubbles while the air refills, current and 1.8.9: {} and {}", currentFull.size(), currentEmpty.size(),
+				oldFull.size(), oldEmpty.size(), currentRefilling.size(), oldRefilling.size());
+		LOGGER.info("Sounds while the air ran out for {} ticks, current and 1.8.9: {} and {}", BURST_TICKS, currentSounds,
+				oldSounds);
+		check(currentFull.size() == 5 && currentEmpty.size() == 5, "with the current bubbles half the air should show 5 "
+				+ "full and 5 empty bubbles, but " + currentFull + " and " + currentEmpty);
+		check(oldFull.size() == 5 && oldEmpty.isEmpty(), "with 1.8.9's bubbles half the air should show 5 full bubbles and "
+				+ "no empty ones, but " + oldFull + " and " + oldEmpty);
+		check(currentSounds.contains(BUBBLE_POP), "with the current bubbles a bursting bubble should pop, but the client "
+				+ "played " + currentSounds);
+		check(!oldSounds.contains(BUBBLE_POP), "with 1.8.9's bubbles no bubble should pop, but the client played " + oldSounds);
+		check(!currentRefilling.isEmpty() && oldRefilling.isEmpty(), "out of the water only the current bubbles should show "
+				+ "while the air refills, but " + currentRefilling + " and " + oldRefilling);
+	}
+
+	private static void checkDurabilityBar(final ClientGameTestContext context, final TestServerContext server) {
+		server.runCommand("item replace entity @p hotbar.0 with minecraft:diamond_sword[minecraft:damage=" + SWORD_DAMAGE + "]");
+		context.runOnClient(client -> client.player.getInventory().setSelectedSlot(0));
+		context.waitFor(client -> client.player.getMainHandItem().getDamageValue() == SWORD_DAMAGE);
+		int vanillaColor = context.computeOnClient(client -> ARGB.opaque(client.player.getMainHandItem().getBarColor()));
+		List<FillRecorder.Fill> current = HudScenarios.hotbarBar(context);
+		setVersion(context, Features.DURABILITY_BAR, GameVersion.V1_8_9);
+		List<FillRecorder.Fill> old = HudScenarios.hotbarBar(context);
+		setVersion(context, Features.DURABILITY_BAR, GameVersion.CURRENT);
+		server.runCommand("item replace entity @p hotbar.0 with minecraft:air");
+		LOGGER.info("A diamond sword's durability bar with half its durability, current and 1.8.9: {} and {}", current, old);
+		// Half of 1561 durability left: the bar is 6 of 13 pixels long either way.
+		check(current.size() == 2 && current.get(1).x1() - current.get(1).x0() == 6 && current.get(1).color() == vanillaColor,
+				"the current bar should be 6 pixels in the current game's color " + Integer.toHexString(vanillaColor) + ", but "
+						+ current);
+		check(old.size() == 3 && old.get(1).x1() - old.get(1).x0() == 12 && old.get(1).color() == ARGB.color(255, 32, 64, 0)
+				&& old.get(2).x1() - old.get(2).x0() == 6 && old.get(2).color() == ARGB.color(255, 128, 127, 0),
+				"1.8.9's bar should be 6 pixels of red 128 and green 127 over a dark track 12 wide, but " + old);
+	}
+
+	private static void checkTooltipAttributes(final ClientGameTestContext context) {
+		ItemStack sword = context.computeOnClient(client -> {
+			ItemStack stack = new ItemStack(Items.DIAMOND_SWORD);
+			stack.enchant(client.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS),
+					2);
+			return stack;
+		});
+		List<Component> current = HudScenarios.tooltip(context, sword);
+		setVersion(context, Features.TOOLTIP_ATTRIBUTES, GameVersion.V1_8_9);
+		List<Component> old = HudScenarios.tooltip(context, sword);
+		setVersion(context, Features.TOOLTIP_ATTRIBUTES, GameVersion.CURRENT);
+		LOGGER.info("The tooltip of a diamond sword with Sharpness II, current and 1.8.9: {} and {}",
+				current.stream().map(Component::getString).toList(), old.stream().map(Component::getString).toList());
+		check(hasLine(current, "item.modifiers.mainhand", null, ChatFormatting.GRAY)
+				&& hasLine(current, "attribute.modifier.equals.0", "7", ChatFormatting.DARK_GREEN),
+				"the current tooltip should list the attack damage of 7 under the main hand's heading");
+		check(hasNoHeading(old) && hasLine(old, "attribute.modifier.plus.0", "8.5", ChatFormatting.BLUE)
+				&& hasLine(old, "attribute.modifier.take.0", "2.4", ChatFormatting.RED),
+				"1.8.9's tooltip should list +8.5 attack damage (6 and Sharpness II's 2.5) in blue and -2.4 attack speed in red, "
+						+ "without a heading");
+	}
+
+	/**
+	 * Whether a line, or a part of one, is the translation of {@code key}, with {@code number} as its first argument
+	 * unless that is null, drawn in {@code color}, its own or the one it inherits.
+	 */
+	private static boolean hasLine(final List<Component> lines, final String key, final String number,
+			final ChatFormatting color) {
+		return lines.stream().anyMatch(line -> matches(line, key, number, color, null));
+	}
+
+	private static boolean matches(final Component part, final String key, final String number, final ChatFormatting color,
+			final Integer inherited) {
+		Integer drawn = part.getStyle().getColor() == null ? inherited : Integer.valueOf(part.getStyle().getColor().getValue());
+		if (part.getContents() instanceof TranslatableContents contents && contents.getKey().equals(key)
+				&& (number == null || contents.getArgs().length > 0 && String.valueOf(contents.getArgs()[0]).equals(number))
+				&& Integer.valueOf(TextColor.fromLegacyFormat(color).getValue()).equals(drawn)) {
+			return true;
+		}
+		return part.getSiblings().stream().anyMatch(sibling -> matches(sibling, key, number, color, drawn));
+	}
+
+	private static boolean hasNoHeading(final List<Component> lines) {
+		return lines.stream().noneMatch(line -> line.getContents() instanceof TranslatableContents contents
+				&& contents.getKey().startsWith("item.modifiers."));
 	}
 }

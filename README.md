@@ -100,6 +100,9 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Effect List in the Inventory | Display | The inventory moves right and lists your effects on its left. | The list is on the right, shortened when narrow. |
 | Recipe Book | Display | The inventory, crafting table, and furnaces have no recipe book or its button. | A button opens the recipe book. |
 | Offhand Slot | Display | The hotbar shows no offhand slot; the offhand still works. | It is shown while you hold something in it. |
+| Air Bubbles | Display | Air bubbles show only underwater, without empty bubbles or a popping sound. | They also show while your air refills, with empty bubbles and a sound. |
+| Durability Bar | Display | A damaged item's bar goes from red to green through olive, over a dark track. | It goes from red to green through yellow. |
+| Tooltip Attributes | Display | Tooltips list attributes as blue "+N" lines, the item's own amounts with Sharpness counted; weapons show the current game's amounts. | Green lines under a heading for the slot, with the base values added. |
 
 Two behaviors changed in 1.8, so they offer 1.7.10 instead of 1.8.9; together they are the look of block-hitting. In 1.8.9 they behave like the current release, so the All 1.8.9 preset leaves them there:
 
@@ -288,6 +291,9 @@ The multiplayer tests start a local dedicated server, so the test setup in `buil
 | 物品栏里的效果列表 | 显示 | 物品栏右移，效果列在它的左边。 | 效果列在右边，空间不够时缩短。 |
 | 配方书 | 显示 | 物品栏、工作台和熔炉里没有配方书和它的按钮。 | 有打开配方书的按钮。 |
 | 副手栏 | 显示 | 快捷栏旁不显示副手栏，副手照常可用。 | 副手有物品时显示。 |
+| 氧气泡 | 显示 | 氧气泡只在水下显示，没有空泡，也没有破裂音效。 | 氧气恢复时也显示，有空泡和音效。 |
+| 耐久条 | 显示 | 受损物品的耐久条从红到绿，中间是橄榄色，下面有暗色底条。 | 从红到绿，中间是黄色。 |
+| 物品提示的属性 | 显示 | 物品提示用蓝色的“+N”行列出属性，是物品本身的数值并算上锋利；武器显示的是当前版本的数值。 | 绿色的行放在部位标题下，加上了基础值。 |
 
 有两项行为是 1.8 改的，所以它们提供的是 1.7.10 而不是 1.8.9，合起来就是格挡挥击（block-hitting）的样子。它们在 1.8.9 里和当前版本一样，所以“全部 1.8.9”预设不会改它们：
 

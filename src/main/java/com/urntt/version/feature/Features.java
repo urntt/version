@@ -365,6 +365,24 @@ public final class Features {
 	/** The offhand's slot next to the hotbar: added in 1.9, with the offhand itself. */
 	public static final Feature OFFHAND_SLOT = Feature.of("offhand_slot", Category.HUD, Kind.DISPLAY);
 
+	/**
+	 * The air bubbles above the hunger bar: in 1.8.9 only underwater, without empty bubbles or a sound when one bursts;
+	 * now also while the air refills, with empty bubbles and a popping sound.
+	 */
+	public static final Feature AIR_BUBBLES = Feature.of("air_bubbles", Category.HUD, Kind.DISPLAY);
+
+	/**
+	 * The color of a damaged item's durability bar: in 1.8.9 mixed from red to green, olive halfway, over a dark track;
+	 * now by hue, yellow halfway.
+	 */
+	public static final Feature DURABILITY_BAR = Feature.of("durability_bar", Category.HUD, Kind.DISPLAY);
+
+	/**
+	 * How tooltips list an item's attributes: in 1.8.9 "+N" lines in blue, the modifier's own amount with Sharpness;
+	 * now under a heading for the slot, in dark green with the attribute's base value.
+	 */
+	public static final Feature TOOLTIP_ATTRIBUTES = Feature.of("tooltip_attributes", Category.HUD, Kind.DISPLAY);
+
 	public static final List<Feature> ALL = List.of(VELOCITY_CUTOFF, COLLISION_ORDER, STEP_UP, SNEAK_EDGE,
 			MOVEMENT_BLOCK, LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER,
 			SPRINT_START, SNEAK_EYE, SNEAK_BOX, POSES, SNEAK_CAMERA, BOB_PITCH, HURT_TILT, TARGET_LAG, MOUSE_INPUT,
@@ -375,7 +393,8 @@ public final class Features {
 			FARMLAND_SHAPE, PANE_SHAPE, END_PORTAL_FRAME_SHAPE, BREWING_STAND_SHAPE, CAULDRON_SHAPE, HOPPER_SHAPE,
 			ANVIL_SHAPE, MINING_FATIGUE, CLICK_PRECISION, ATTACK_SOUNDS, ARMOR_SOUNDS, CINEMATIC_CAMERA, BOB_TIMING,
 			FIRST_PERSON_ITEMS, THIRD_PERSON_ITEMS, SNEAK_HELD_ITEM, OWN_SNEAK_OFFSET, MINING_WHILE_USING,
-			SWING_WHILE_USING, HUD_EFFECTS, INVENTORY_EFFECTS, RECIPE_BOOK, OFFHAND_SLOT);
+			SWING_WHILE_USING, HUD_EFFECTS, INVENTORY_EFFECTS, RECIPE_BOOK, OFFHAND_SLOT, AIR_BUBBLES, DURABILITY_BAR,
+			TOOLTIP_ATTRIBUTES);
 
 	private Features() {
 	}

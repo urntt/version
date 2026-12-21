@@ -365,5 +365,17 @@
 	"feature.version.offhand_slot": "副手栏",
 	"feature.version.offhand_slot.description": "快捷栏旁是否显示副手栏。",
 	"feature.version.offhand_slot.1.8.9": "1.8.9：不显示，副手照常可用。",
-	"feature.version.offhand_slot.current": "现在：副手有物品时显示。"
+	"feature.version.offhand_slot.current": "现在：副手有物品时显示。",
+	"feature.version.air_bubbles": "氧气泡",
+	"feature.version.air_bubbles.description": "饥饿值上方的氧气泡何时显示、怎么显示。",
+	"feature.version.air_bubbles.1.8.9": "1.8.9：只在水下显示，没有空泡，也没有破裂音效。",
+	"feature.version.air_bubbles.current": "现在：氧气恢复时也显示，有空泡和音效。",
+	"feature.version.durability_bar": "耐久条",
+	"feature.version.durability_bar.description": "受损物品的耐久条颜色。",
+	"feature.version.durability_bar.1.8.9": "1.8.9：从红到绿，中间是橄榄色，下面有暗色底条。",
+	"feature.version.durability_bar.current": "现在：从红到绿，中间是黄色。",
+	"feature.version.tooltip_attributes": "物品提示的属性",
+	"feature.version.tooltip_attributes.description": "物品提示怎么列出属性，比如攻击伤害。",
+	"feature.version.tooltip_attributes.1.8.9": "1.8.9：蓝色的“+N”行，是物品本身的数值并算上锋利。",
+	"feature.version.tooltip_attributes.current": "现在：绿色的行放在标题下，加上了基础值。"
 }

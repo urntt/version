@@ -365,5 +365,17 @@
 	"feature.version.offhand_slot": "Offhand Slot",
 	"feature.version.offhand_slot.description": "Whether the hotbar shows the offhand's slot.",
 	"feature.version.offhand_slot.1.8.9": "1.8.9: no; the offhand still works.",
-	"feature.version.offhand_slot.current": "Now: shown while you hold something in it."
+	"feature.version.offhand_slot.current": "Now: shown while you hold something in it.",
+	"feature.version.air_bubbles": "Air Bubbles",
+	"feature.version.air_bubbles.description": "When the air bubbles above the hunger bar show, and how.",
+	"feature.version.air_bubbles.1.8.9": "1.8.9: only underwater, without empty bubbles or a popping sound.",
+	"feature.version.air_bubbles.current": "Now: also while your air refills, with empty bubbles and a sound.",
+	"feature.version.durability_bar": "Durability Bar",
+	"feature.version.durability_bar.description": "The colors of a damaged item's durability bar.",
+	"feature.version.durability_bar.1.8.9": "1.8.9: red to green through olive, over a dark track.",
+	"feature.version.durability_bar.current": "Now: red to green through yellow.",
+	"feature.version.tooltip_attributes": "Tooltip Attributes",
+	"feature.version.tooltip_attributes.description": "How tooltips list an item's attributes, such as its attack damage.",
+	"feature.version.tooltip_attributes.1.8.9": "1.8.9: blue \"+N\" lines, with Sharpness counted.",
+	"feature.version.tooltip_attributes.current": "Now: green lines under a heading, with the base values added."
 }

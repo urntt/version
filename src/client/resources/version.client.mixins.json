@@ -30,6 +30,8 @@
 		"hud.ContainerScreenAccessor",
 		"hud.EffectsInInventoryMixin",
 		"hud.HudMixin",
+		"hud.ItemBarMixin",
+		"hud.ItemStackTooltipMixin",
 		"movement.CurrentAccumulatorMixin",
 		"movement.EntityFluidInteractionCurrentsMixin",
 		"movement.EntitySpeedFactorMixin",
