@@ -43,6 +43,8 @@ public final class VersionEntitiesGameTest implements FabricClientGameTest {
 	/** A new mob's position is sent again after 60 ticks, whether it changed or not. */
 	private static final int WATCHED_TICKS = 8;
 	private static final int RESEND_TICKS = 70;
+	/** 100.5 degrees in 256ths of a full turn, rounded down. */
+	private static final double COARSE_TURN = 71.0 * 360.0 / 256.0;
 
 	@Override
 	public void runTest(final ClientGameTestContext context) {
@@ -256,19 +258,27 @@ public final class VersionEntitiesGameTest implements FabricClientGameTest {
 					husk.setYRot(10.0F);
 					husk.setYHeadRot(10.0F);
 				},
-				husk -> husk.setDeltaMovement(0.015, 0.0, 0.0));
+				husk -> husk.setDeltaMovement(0.015, 0.0, 0.0),
+				// Too far for a packet with only the difference, so the whole position is sent, now with exact rotations.
+				husk -> {
+					husk.setPos(husk.getX(), husk.getY() + 10.0, husk.getZ());
+					husk.setYRot(100.5F);
+					husk.setYHeadRot(100.5F);
+				});
 		List<Known> current = watch(context, server, spot, WATCHED_TICKS, changes);
 		setVersion(context, Features.ENTITY_PRECISION, GameVersion.V1_8_9);
 		List<Known> old = watch(context, server, spot, WATCHED_TICKS, changes);
 		List<Known> resent = watch(context, server, spot, RESEND_TICKS, changes.subList(0, 1));
 		setVersion(context, Features.ENTITY_PRECISION, GameVersion.CURRENT);
-		LOGGER.info("What the client knows about a mob that moves by 0.1 and 0.03 blocks, turns to 4 and to 10 degrees, and gets a "
-				+ "speed of 0.015, current: {}; 1.8.9: {}; and 70 ticks after moving by 0.1 with 1.8.9: {}", current, old, resent);
+		LOGGER.info("What the client knows about a mob that moves by 0.1 and 0.03 blocks, turns to 4 and to 10 degrees, gets a "
+				+ "speed of 0.015, and turns to 100.5 degrees while it moves up by 10 blocks, current: {}; 1.8.9: {}; and 70 ticks after moving by 0.1 with 1.8.9: {}", current, old, resent);
 		checkNear(current.get(0).moved(), 0.1, 1.0E-3, "the move by 0.1 now");
 		checkNear(current.get(1).moved(), 0.13, 1.0E-3, "the move by 0.13 now");
 		checkNear(current.get(2).yaw(), 4.0, 1.5, "the turn by 4 degrees now");
 		checkNear(current.get(2).headYaw(), 4.0, 1.5, "the head's turn by 4 degrees now");
 		check(current.get(4).speed() > 0.005, "the client should now learn of a speed of 0.015, but knows " + current.get(4));
+		checkNear(current.get(5).yaw(), 100.5, 1.0E-3, "the turn to 100.5 degrees with the whole position now");
+		checkNear(current.get(5).headYaw(), 100.5, 1.0E-3, "the head's turn to 100.5 degrees with the whole position now");
 		checkNear(old.get(0).moved(), 0.0, 1.0E-6, "the move by 0.1 with 1.8.9");
 		checkNear(old.get(1).moved(), 0.125, 1.0E-6, "the move by 0.13 with 1.8.9");
 		checkNear(old.get(2).yaw(), 0.0, 1.0E-3, "the turn by 4 degrees with 1.8.9");
@@ -276,6 +286,8 @@ public final class VersionEntitiesGameTest implements FabricClientGameTest {
 		checkNear(old.get(3).yaw(), 10.0, 1.5, "the turn by 10 degrees with 1.8.9");
 		checkNear(old.get(3).headYaw(), 10.0, 1.5, "the head's turn by 10 degrees with 1.8.9");
 		checkNear(old.get(4).speed(), 0.0, 1.0E-6, "the speed of 0.015 with 1.8.9");
+		checkNear(old.get(5).yaw(), COARSE_TURN, 1.0E-3, "the turn to 100.5 degrees with the whole position with 1.8.9");
+		checkNear(old.get(5).headYaw(), COARSE_TURN, 1.0E-3, "the head's turn to 100.5 degrees with the whole position with 1.8.9");
 		checkNear(resent.getFirst().moved(), 3.0 / 32.0, 1.0E-6, "the move by 0.1 with 1.8.9 once every position is sent again");
 	}
 

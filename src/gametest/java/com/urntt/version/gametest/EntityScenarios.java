@@ -177,14 +177,13 @@ final class EntityScenarios {
 		AABB course = new AABB(spot).inflate(2.0);
 		try {
 			context.waitFor(client -> !client.level.getEntitiesOfClass(Husk.class, course).isEmpty(), TIMEOUT_TICKS);
+			Husk husk = context.computeOnClient(client -> client.level.getEntitiesOfClass(Husk.class, course).getFirst());
 			List<Known> known = new ArrayList<>();
 			for (Consumer<Husk> change : changes) {
 				server.runOnServer(minecraft -> change.accept(CombatScenarios.husk(minecraft, MOB)));
 				context.waitTicks(ticks);
-				known.add(context.computeOnClient(client -> {
-					Husk husk = client.level.getEntitiesOfClass(Husk.class, course).getFirst();
-					return new Known(husk.getX() - spot.getX() - 0.5, husk.getYRot(), husk.getYHeadRot(), husk.getDeltaMovement().x());
-				}));
+				known.add(context.computeOnClient(client -> new Known(husk.getX() - spot.getX() - 0.5, husk.getYRot(),
+						husk.getYHeadRot(), husk.getDeltaMovement().x())));
 			}
 			return known;
 		} finally {
