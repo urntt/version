@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.0+26.4.1] - 2026-12-22
+
 ### Added
 
 - Choose for each feature whether it behaves like Minecraft 1.8.9 or the current release, with presets that set every feature at once. Every feature starts on the current release.
