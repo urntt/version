@@ -9,6 +9,7 @@ import java.util.Locale;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -386,10 +387,14 @@ final class CombatScenarios {
 		context.waitTicks(FULL_STRENGTH_TICKS);
 		context.runOnClient(client -> client.player.resetAttackStrengthTicker());
 		context.waitTicks(2);
-		float height = context.computeOnClient(client ->
-				((FirstPersonHandsAndItemsAccessor) client.player.firstPersonHandsAndItems()).versionTest$getMainHandHeight());
+		float height = context.computeOnClient(CombatScenarios::mainHandHeight);
 		context.waitTicks(FULL_STRENGTH_TICKS);
 		return height;
+	}
+
+	/** How high the first-person main hand is, from 0 to 1. */
+	static float mainHandHeight(final Minecraft client) {
+		return ((FirstPersonHandsAndItemsAccessor) client.player.firstPersonHandsAndItems()).versionTest$getMainHandHeight();
 	}
 
 	private static Effect effect(final ServerPlayer player, final net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect) {

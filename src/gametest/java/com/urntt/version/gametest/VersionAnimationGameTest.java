@@ -22,7 +22,8 @@ import org.joml.Vector3f;
 /**
  * Measures the animation features in a singleplayer world, each in both of its versions: the display transforms the
  * game resolves for held items in both hands, in first and in third person; where mannequins' held items are drawn
- * from, relative to their hands; and the offset the player's own sneaking body is drawn at.
+ * from, relative to their hands; the offset the player's own sneaking body is drawn at; how the first-person item turns
+ * while the arm swings during its use; and whether the first-person hand dips when an item is used.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class VersionAnimationGameTest implements FabricClientGameTest {
@@ -111,6 +112,7 @@ public final class VersionAnimationGameTest implements FabricClientGameTest {
 
 			checkHeldItems(context);
 			checkSwingWhileUsing(context, server, base.offset(0, 0, 4));
+			checkUseDip(context, server, base.offset(0, 0, 4));
 			AnimationScenarios.Mannequins mannequins = AnimationScenarios.summonMannequins(context, server, base);
 			try {
 				checkHandOffsets(context, mannequins);
@@ -228,6 +230,26 @@ public final class VersionAnimationGameTest implements FabricClientGameTest {
 		Quaternionf turn = new Quaternionf().rotationY((45.0F + late * -20.0F) * Mth.DEG_TO_RAD)
 				.rotateZ(early * -20.0F * Mth.DEG_TO_RAD).rotateX(early * -80.0F * Mth.DEG_TO_RAD).rotateY(-45.0F * Mth.DEG_TO_RAD);
 		return turn.angle();
+	}
+
+	private static void checkUseDip(final ClientGameTestContext context, final TestServerContext server, final BlockPos spot) {
+		setVersion(context, Features.SWORD_BLOCK, GameVersion.V1_8_9);
+		// Throwing the snowball also swings the arm, which must not lower the hand by itself.
+		setVersion(context, Features.HAND_DIP, GameVersion.V1_8_9);
+		AnimationScenarios.UseDips current = AnimationScenarios.useDips(context, server, spot);
+		setVersion(context, Features.USE_DIP, GameVersion.V1_8_9);
+		AnimationScenarios.UseDips old = AnimationScenarios.useDips(context, server, spot);
+		setVersion(context, Features.USE_DIP, GameVersion.CURRENT);
+		setVersion(context, Features.HAND_DIP, GameVersion.CURRENT);
+		setVersion(context, Features.SWORD_BLOCK, GameVersion.CURRENT);
+		LOGGER.info("Lowest first-person hand height in the ticks after using an item, current and 1.8.9: {} and {}", current, old);
+		check(current.sword() < 0.5F && current.bow() < 0.5F && current.rod() < 0.5F && current.snowball() < 0.5F
+				&& current.stickOnBlock() == 1.0F, "the current hand should dip for a sword's block, a bow, a fishing rod, and a "
+				+ "snowball, and stay up for a click with a stick, but " + current);
+		check(old.sword() == 1.0F && old.bow() == 1.0F && old.rod() == 1.0F, "1.8.9's hand should stay up for a sword's "
+				+ "block, a bow, and a fishing rod, but " + old);
+		check(old.snowball() < 0.5F && old.stickOnBlock() < 0.5F, "1.8.9's hand should dip for a thrown snowball, and in "
+				+ "creative mode for a click on a block, but " + old);
 	}
 
 	private static void checkHandOffsets(final ClientGameTestContext context, final AnimationScenarios.Mannequins mannequins) {

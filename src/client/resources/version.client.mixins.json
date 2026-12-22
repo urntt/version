@@ -9,6 +9,7 @@
 		"animation.ItemModelResolverMixin",
 		"animation.ItemStackRenderStateAccessor",
 		"animation.LayerRenderStateAccessor",
+		"animation.MinecraftUseMixin",
 		"animation.PlayerModelAccessor",
 		"block.MinecraftMiningMixin",
 		"block.MultiPlayerGameModeMixin",

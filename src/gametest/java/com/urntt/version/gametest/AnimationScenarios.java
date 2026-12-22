@@ -21,6 +21,7 @@ import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
@@ -39,6 +40,8 @@ final class AnimationScenarios {
 	static final String WIDE_STANDING = "version_wide_standing";
 	/** Frames to wait for poses drawn with the current settings. */
 	private static final int DRAW_TICKS = 3;
+	/** Ticks in which a lowered hand is back up, less than it takes until a held use key uses an item again. */
+	private static final int DIP_TICKS = 3;
 
 	private AnimationScenarios() {
 	}
@@ -137,6 +140,49 @@ final class AnimationScenarios {
 			check(pose != null, "every mannequin's held stick should have been drawn");
 		}
 		return poses;
+	}
+
+	/**
+	 * The lowest height of the first-person main hand (1 is up) in the ticks after using a sword that blocks, a bow, a
+	 * fishing rod, and one of two snowballs in survival mode, and after clicking a block with a stick in creative mode.
+	 */
+	record UseDips(float sword, float bow, float rod, float snowball, float stickOnBlock) {
+	}
+
+	/** Uses items at {@code spot}, facing east, with nothing in reach except, for the stick, stone two blocks away. */
+	static UseDips useDips(final ClientGameTestContext context, final TestServerContext server, final BlockPos spot) {
+		teleport(context, server, Vec3.atBottomCenterOf(spot), EAST);
+		float sword = useDip(context, server, "minecraft:iron_sword");
+		server.runCommand("give @p minecraft:arrow");
+		float bow = useDip(context, server, "minecraft:bow");
+		float rod = useDip(context, server, "minecraft:fishing_rod");
+		server.runCommand("kill @e[type=minecraft:fishing_bobber]");
+		float snowball = useDip(context, server, "minecraft:snowball 2");
+		BlockPos stone = spot.offset(2, 1, 0);
+		server.runCommand("gamemode creative @a");
+		server.runCommand(String.format(Locale.ROOT, "setblock %d %d %d minecraft:stone", stone.getX(), stone.getY(), stone.getZ()));
+		context.waitFor(client -> client.player.hasInfiniteMaterials() && client.hitResult instanceof BlockHitResult hit
+				&& hit.getBlockPos().equals(stone));
+		float stick = useDip(context, server, "minecraft:stick");
+		server.runCommand(String.format(Locale.ROOT, "setblock %d %d %d minecraft:air", stone.getX(), stone.getY(), stone.getZ()));
+		server.runCommand("gamemode survival @a");
+		server.runCommand("clear @p");
+		context.waitFor(client -> !client.player.hasInfiniteMaterials() && client.player.getInventory().isEmpty());
+		return new UseDips(sword, bow, rod, snowball, stick);
+	}
+
+	private static float useDip(final ClientGameTestContext context, final TestServerContext server, final String item) {
+		CombatScenarios.holdItem(context, server, item);
+		context.waitFor(client -> !client.player.getMainHandItem().isEmpty() && CombatScenarios.mainHandHeight(client) == 1.0F);
+		context.getInput().holdKey(options -> options.keyUse);
+		float lowest = 1.0F;
+		for (int tick = 0; tick < DIP_TICKS; tick++) {
+			context.waitTick();
+			lowest = Math.min(lowest, context.computeOnClient(CombatScenarios::mainHandHeight));
+		}
+		context.getInput().releaseKey(options -> options.keyUse);
+		context.waitTicks(DIP_TICKS);
+		return lowest;
 	}
 
 	/** The vertical offset the game draws the entity with network id {@code id}, or the local player for -1, at. */

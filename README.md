@@ -99,6 +99,7 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Held Items in Third Person | Display | Flat items in other players' and mobs' hands face the other way, bows are larger, and fishing rods, fences, fence gates, buttons, anvils, and carpets sit differently. | The positions since 1.9. |
 | Sneaking Held Item | Display | A sneaking player's item slides along the arm, about half a pixel out of the hand. | It stays in the hand. |
 | Own Sneaking Body | Display | Your sneaking body is not drawn lower in third person and in the inventory; only other players are. | You are drawn 2/16 lower too. |
+| Hand Dip on Use | Display | Your hand only dips when a use changes the item or uses it up, so not when you block, eat, draw a bow, or cast a rod. | It dips at every use. |
 | Effect Icons on the HUD | Display | The HUD shows no effect icons; effects are only listed in the inventory. | Icons in the top right corner. |
 | Effect List in the Inventory | Display | The inventory moves right and lists your effects on its left. | The list is on the right, shortened when narrow. |
 | Recipe Book | Display | The inventory, crafting table, and furnaces have no recipe book or its button. | A button opens the recipe book. |
@@ -107,11 +108,11 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Durability Bar | Display | A damaged item's bar goes from red to green through olive, over a dark track. | It goes from red to green through yellow. |
 | Tooltip Attributes | Display | Tooltips list attributes as blue "+N" lines, the item's own amounts with Sharpness counted, and leave out attributes 1.8.9 did not have, such as the attack speed. | Green lines under a heading for the slot, with the base values added. |
 
-Two behaviors changed in 1.8, so they offer 1.7.10 instead of 1.8.9; together they are the look of block-hitting. In 1.8.9 they behave like the current release, so the All 1.8.9 preset leaves them there:
+Two behaviors changed in 1.8, so they offer 1.7.10 instead of 1.8.9; together they are the look of block-hitting. In 1.8.9 they behave like the current release, so the All 1.8.9 preset leaves them there. To block-hit, choose the All 1.8.9 preset, which makes swords block and keeps your hand from dipping, and then set both to 1.7.10. As in 1.7.10, your arm swings at blocks while you block; clicks at players or in the air still do nothing until you stop blocking:
 
 | Feature | Kind | 1.7.10 | Current release and 1.8.9 |
 | --- | --- | --- | --- |
-| Mining While Using Items | Client feel | Holding attack keeps breaking blocks while you block, eat, or draw a bow, swinging your arm. | Mining stops while you use an item. |
+| Mining While Using Items | Client feel | Holding attack keeps breaking blocks while you block, eat, or draw a bow, swinging your arm, and you can start to use an item while mining. | Mining stops while you use an item, and you cannot use one while mining. |
 | Swing While Using Items | Display | The first-person swing turns the item in its blocking, eating, or bow pose. | The pose stays still. |
 
 Each feature has a kind, which decides where it applies:
@@ -317,6 +318,7 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 第三人称手持物品 | 显示 | 别的玩家和生物手里的平面物品朝向相反，弓更大，钓竿、栅栏、栅栏门、按钮、铁砧和地毯的拿法不同。 | 1.9 以来的拿法。 |
 | 潜行时的手持物品 | 显示 | 潜行玩家手里的物品沿手臂滑开，偏离手约半个像素。 | 物品留在手里。 |
 | 自己潜行时的身体 | 显示 | 第三人称和物品栏里，自己潜行时的身体不会画得更低，只有别的玩家会。 | 你自己也往下画 2/16 格。 |
+| 使用物品时手下沉 | 显示 | 只有物品用掉或变了，手才会往下沉一下；格挡、吃喝、拉弓和甩钓竿时不会。 | 每次使用都会。 |
 | HUD 上的效果图标 | 显示 | HUD 不显示效果图标，效果只在物品栏里列出。 | 在右上角显示图标。 |
 | 物品栏里的效果列表 | 显示 | 物品栏右移，效果列在它的左边。 | 效果列在右边，空间不够时缩短。 |
 | 配方书 | 显示 | 物品栏、工作台和熔炉里没有配方书和它的按钮。 | 有打开配方书的按钮。 |
@@ -325,11 +327,11 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 耐久条 | 显示 | 受损物品的耐久条从红到绿，中间是橄榄色，下面有暗色底条。 | 从红到绿，中间是黄色。 |
 | 物品提示的属性 | 显示 | 物品提示用蓝色的“+N”行列出属性，是物品本身的数值并算上锋利，不列 1.8.9 没有的属性，比如攻击速度。 | 绿色的行放在部位标题下，加上了基础值。 |
 
-有两项行为是 1.8 改的，所以它们提供的是 1.7.10 而不是 1.8.9，合起来就是格挡挥击（block-hitting）的样子。它们在 1.8.9 里和当前版本一样，所以“全部 1.8.9”预设不会改它们：
+有两项行为是 1.8 改的，所以它们提供的是 1.7.10 而不是 1.8.9，合起来就是格挡挥击（block-hitting）的样子。它们在 1.8.9 里和当前版本一样，所以“全部 1.8.9”预设不会改它们。想要格挡挥击，先选“全部 1.8.9”预设（剑能格挡，手也不会下沉），再把这两项都设为 1.7.10。和 1.7.10 一样，格挡时对着方块才会挥手；对着玩家或空气点击，松开格挡之前没有反应：
 
 | 功能 | 类别 | 1.7.10 | 当前版本和 1.8.9 |
 | --- | --- | --- | --- |
-| 使用物品时挖掘 | 客户端手感 | 格挡、吃喝或拉弓时按住攻击键会继续挖掘，同时挥手。 | 使用物品时不挖掘。 |
+| 使用物品时挖掘 | 客户端手感 | 格挡、吃喝或拉弓时按住攻击键会继续挖掘，同时挥手；挖掘时也能开始使用物品。 | 使用物品时不挖掘，挖掘时也不能使用物品。 |
 | 使用物品时挥手 | 显示 | 第一人称的挥手会让物品在格挡、吃喝或拉弓的姿势里转动。 | 姿势保持不动。 |
 
 每项功能都有一个类别，决定它在哪里生效：

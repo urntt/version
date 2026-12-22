@@ -79,7 +79,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Held Items in Third Person: in 1.8.9, flat items faced the other way in third person, bows were larger, and fishing rods, fences, fence gates, buttons, anvils, carpets, and blaze rods sat differently; slim arms held items half a pixel further out.
 - Sneaking Held Item: 1.8.9 slid a sneaking player's held item along the arm instead of keeping it in the hand.
 - Own Sneaking Body: 1.8.9 did not draw the player's own sneaking body lower in third person and in the inventory.
-- Mining While Using Items, with a 1.7.10 version: 1.7.10 kept mining while the player blocked, ate, or drew a bow; 1.8 stopped it.
+- Hand Dip on Use: in 1.8.9, blocking, eating, drawing a bow, and casting a rod did not make the first-person hand dip.
+- Mining While Using Items, with a 1.7.10 version: 1.7.10 let the player mine and block, eat, or draw a bow at the same time; 1.8 stopped it.
 - Swing While Using Items, with a 1.7.10 version: 1.7.10 turned the first-person item by the swing during its use, the look of block-hitting.
 - Effect Icons on the HUD: 1.8.9's HUD showed no status effect icons.
 - Effect List in the Inventory: 1.8.9's inventory moved right and listed the effects on its left.

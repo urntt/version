@@ -301,4 +301,42 @@ final class BlockScenarios {
 		CombatScenarios.holdItem(context, server, "minecraft:air");
 		return new UseAndMine(broken, swung);
 	}
+
+	/** Whether the player used an item while mining, and whether the block was still being broken and the arm swung then. */
+	record MineAndUse(boolean using, boolean destroying, boolean swung) {
+	}
+
+	/**
+	 * Obsidian at eye level two blocks east of {@code spot}, which takes far longer to break than this, and the player at
+	 * {@code spot} facing it with a shield: the player holds attack on the obsidian and then also the use key.
+	 */
+	static MineAndUse mineAndUse(final ClientGameTestContext context, final TestServerContext server, final BlockPos spot) {
+		BlockPos obsidian = spot.offset(2, 1, 0);
+		fill(server, obsidian, obsidian, "minecraft:obsidian");
+		teleport(context, server, Vec3.atBottomCenterOf(spot), EAST);
+		CombatScenarios.holdItem(context, server, "minecraft:shield");
+		context.waitFor(client -> !client.level.getBlockState(obsidian).isAir()
+				&& client.hitResult instanceof BlockHitResult hit && hit.getBlockPos().equals(obsidian));
+		context.getInput().holdKey(options -> options.keyAttack);
+		context.waitFor(client -> client.gameMode.isDestroying());
+		context.waitTicks(SETTLE_TICKS);
+		context.getInput().holdKey(options -> options.keyUse);
+		boolean using = false;
+		boolean destroying = false;
+		boolean swung = false;
+		// Longer than a swing, so that a swing seen at the end started during the item's use.
+		for (int tick = 0; tick < 4 * SETTLE_TICKS; tick++) {
+			context.waitTick();
+			using = context.computeOnClient(client -> client.player.isUsingItem());
+			destroying = context.computeOnClient(client -> client.gameMode.isDestroying());
+			swung = context.computeOnClient(client -> client.player.getCurrentSwing() != null);
+		}
+		context.getInput().releaseKey(options -> options.keyAttack);
+		context.getInput().releaseKey(options -> options.keyUse);
+		context.waitFor(client -> !client.player.isUsingItem() && !client.gameMode.isDestroying());
+		context.waitTicks(SETTLE_TICKS);
+		fill(server, obsidian, obsidian, "minecraft:air");
+		CombatScenarios.holdItem(context, server, "minecraft:air");
+		return new MineAndUse(using, destroying, swung);
+	}
 }

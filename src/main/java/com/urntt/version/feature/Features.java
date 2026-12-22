@@ -334,8 +334,15 @@ public final class Features {
 	public static final Feature OWN_SNEAK_OFFSET = Feature.of("own_sneak_offset", Category.ANIMATIONS, Kind.DISPLAY);
 
 	/**
-	 * Whether holding attack keeps breaking a block while the player uses an item: in 1.7.10 it did, swinging the arm,
-	 * so blocking with a sword and mining went together; 1.8 stopped it, as now.
+	 * When the first-person hand dips as an item is used: in 1.8.9 only when the use changed the item or its count, so not
+	 * for blocking, eating, drawing a bow, or casting a rod; now at every use.
+	 */
+	public static final Feature USE_DIP = Feature.of("use_dip", Category.ANIMATIONS, Kind.DISPLAY);
+
+	/**
+	 * Whether a player can mine and use an item at the same time: in 1.7.10 holding attack kept breaking a block during an
+	 * item's use, swinging the arm, and an item could be used while a block was being broken, so blocking with a sword
+	 * and mining went together; 1.8 stopped both, as now.
 	 */
 	public static final Feature MINING_WHILE_USING = Feature.of("mining_while_using", Category.BLOCKS, Kind.CLIENT_FEEL,
 			GameVersion.V1_7_10);
@@ -411,9 +418,9 @@ public final class Features {
 			FLUID_JUMP, FLUID_LEDGE, LAVA_MOVEMENT, LAVA_CURRENT, SOUL_SAND, BLOCK_PATH, LADDER_SHAPE, LILY_PAD_SHAPE,
 			FARMLAND_SHAPE, PANE_SHAPE, END_PORTAL_FRAME_SHAPE, BREWING_STAND_SHAPE, CAULDRON_SHAPE, HOPPER_SHAPE,
 			ANVIL_SHAPE, MINING_FATIGUE, CLICK_PRECISION, ATTACK_SOUNDS, ARMOR_SOUNDS, CINEMATIC_CAMERA, BOB_TIMING,
-			FIRST_PERSON_ITEMS, THIRD_PERSON_ITEMS, SNEAK_HELD_ITEM, OWN_SNEAK_OFFSET, MINING_WHILE_USING,
-			SWING_WHILE_USING, HUD_EFFECTS, INVENTORY_EFFECTS, RECIPE_BOOK, OFFHAND_SLOT, AIR_BUBBLES, DURABILITY_BAR,
-			TOOLTIP_ATTRIBUTES, SPAWNER_MOB, BEACON_BEAM, END_PORTAL);
+			FIRST_PERSON_ITEMS, THIRD_PERSON_ITEMS, SNEAK_HELD_ITEM, OWN_SNEAK_OFFSET, USE_DIP,
+			MINING_WHILE_USING, SWING_WHILE_USING, HUD_EFFECTS, INVENTORY_EFFECTS, RECIPE_BOOK, OFFHAND_SLOT, AIR_BUBBLES,
+			DURABILITY_BAR, TOOLTIP_ATTRIBUTES, SPAWNER_MOB, BEACON_BEAM, END_PORTAL);
 
 	private Features() {
 	}

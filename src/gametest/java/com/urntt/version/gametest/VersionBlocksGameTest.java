@@ -263,12 +263,19 @@ public final class VersionBlocksGameTest implements FabricClientGameTest {
 		BlockScenarios.UseAndMine current = BlockScenarios.useAndMine(context, server, spot, MINING_TICKS);
 		setVersion(context, Features.MINING_WHILE_USING, GameVersion.V1_7_10);
 		BlockScenarios.UseAndMine old = BlockScenarios.useAndMine(context, server, spot, MINING_TICKS);
+		BlockScenarios.MineAndUse oldUse = BlockScenarios.mineAndUse(context, server, spot);
 		setVersion(context, Features.MINING_WHILE_USING, GameVersion.CURRENT);
+		BlockScenarios.MineAndUse currentUse = BlockScenarios.mineAndUse(context, server, spot);
 		LOGGER.info("Holding attack on dirt with a raised shield, current and 1.7.10: {} and {}", current, old);
 		check(!current.broken() && !current.swung(), "with the current rule holding attack during an item's use should "
 				+ "neither mine nor swing, but " + current);
 		check(old.broken() && old.swung(), "with 1.7.10's rule holding attack during an item's use should mine the dirt and "
 				+ "swing the arm, but " + old);
+		LOGGER.info("Holding use with a shield while mining obsidian, current and 1.7.10: {} and {}", currentUse, oldUse);
+		check(!currentUse.using() && currentUse.destroying(), "with the current rule the shield should not be raised while "
+				+ "mining, but " + currentUse);
+		check(oldUse.using() && oldUse.destroying() && oldUse.swung(), "with 1.7.10's rule the shield should be raised while "
+				+ "the obsidian is still being mined with a swinging arm, but " + oldUse);
 	}
 
 	/** Puts an iron chestplate on the player, which the server plays the sound of, and takes it off again. */
