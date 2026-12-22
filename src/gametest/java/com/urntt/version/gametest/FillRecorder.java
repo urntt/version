@@ -26,4 +26,9 @@ public final class FillRecorder {
 	static List<Fill> at(final int x0, final int y0) {
 		return FILLS.stream().filter(fill -> fill.x0() == x0 && fill.y0() == y0).distinct().toList();
 	}
+
+	/** The different rectangles filled since {@link #clear()} that start at {@code x0}, in order. */
+	static List<Fill> from(final int x0) {
+		return FILLS.stream().filter(fill -> fill.x0() == x0).distinct().toList();
+	}
 }

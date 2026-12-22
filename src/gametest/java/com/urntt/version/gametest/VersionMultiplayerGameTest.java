@@ -8,6 +8,7 @@ import static com.urntt.version.gametest.TestSupport.checkApex;
 import static com.urntt.version.gametest.TestSupport.checkClose;
 import static com.urntt.version.gametest.TestSupport.configure;
 import static com.urntt.version.gametest.TestSupport.fill;
+import static com.urntt.version.gametest.TestSupport.setVersion;
 
 import com.urntt.version.client.Scene;
 import com.urntt.version.client.VersionClient;
@@ -20,6 +21,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.util.List;
+import java.util.Properties;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerConnection;
@@ -36,12 +38,17 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class VersionMultiplayerGameTest implements FabricClientGameTest {
+	/** Room for three columns of 15 in 1.7.10's player list. */
+	private static final int MAX_PLAYERS = 45;
+
 	@Override
 	public void runTest(final ClientGameTestContext context) {
 		TestSupport.resetConfig(context);
 		CapturedCommands.listen();
 
-		try (TestDedicatedServerContext server = context.worldBuilder().createServer()) {
+		Properties properties = new Properties();
+		properties.setProperty("max-players", String.valueOf(MAX_PLAYERS));
+		try (TestDedicatedServerContext server = context.worldBuilder().createServer(properties)) {
 			try (TestDedicatedServerConnection connection = server.connect()) {
 				connection.waitForChunksRender();
 				server.runCommand("gamemode survival @a");
@@ -49,6 +56,7 @@ public final class VersionMultiplayerGameTest implements FabricClientGameTest {
 				checkServerRule(context, server);
 				checkServerShape(context, server);
 				checkServerCombat(context, server);
+				checkPlayerList(context);
 			}
 
 			SilentServer.enabled = true;
@@ -175,6 +183,24 @@ public final class VersionMultiplayerGameTest implements FabricClientGameTest {
 		} finally {
 			CombatScenarios.remove(server, CombatScenarios.TARGET);
 		}
+	}
+
+	/** 1.7.10's player list has a slot for each player the server has room for, in columns of at most 20. */
+	private static void checkPlayerList(final ClientGameTestContext context) {
+		setVersion(context, Features.TAB_LIST, GameVersion.V1_7_10);
+		OverlayScenarios.showPlayerList(context);
+		setVersion(context, Features.TAB_LIST, GameVersion.CURRENT);
+		int left = (OverlayScenarios.guiWidth(context) - 300) / 2;
+		List<FillRecorder.Fill> background = FillRecorder.at(left - 1, 9);
+		List<List<FillRecorder.Fill>> columns = List.of(FillRecorder.from(left), FillRecorder.from(left + 100),
+				FillRecorder.from(left + 200));
+		LOGGER.info("1.7.10's player list on a server for {}: background {}, slots per column {}", MAX_PLAYERS, background,
+				columns.stream().map(List::size).toList());
+		check(background.equals(List.of(new FillRecorder.Fill(left - 1, 9, left + 300, 10 + 15 * 9, 0x80000000))),
+				"the list should be 300 wide with 15 rows, but its background is " + background);
+		check(columns.stream().allMatch(column -> column.size() == 15
+				&& column.getFirst().x1() == column.getFirst().x0() + 99), "the list should have 3 columns of 15 slots, 99 wide, "
+				+ "but " + columns);
 	}
 
 	private static void checkServerWithoutMod(final ClientGameTestContext context) {

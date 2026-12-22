@@ -72,9 +72,10 @@ public final class VersionLogicGameTest implements FabricClientGameTest {
 			// A feature without a 1.8.9 version behaves in 1.8.9 like the current release, so the preset leaves it there.
 			GameVersion expected = feature.supports(GameVersion.V1_8_9) ? GameVersion.V1_8_9 : GameVersion.CURRENT;
 			check(preset.get(feature) == expected, "the 1.8.9 preset should set " + feature.id() + " to " + expected.id());
-			// Without a 1.7.10 version, 1.7.10 behaves like 1.8.9, except where 1.8.9 changed something for a while.
-			GameVersion expectedOlder = feature.supports(GameVersion.V1_7_10) ? GameVersion.V1_7_10
-					: feature.likeCurrent().contains(GameVersion.V1_7_10) ? GameVersion.CURRENT : expected;
+			// Without a 1.7.10 version, 1.7.10 behaves like 1.8.9, except where 1.8.9 changed something for a while. It
+			// leaves a behavior alone that was an option in 1.7.10.
+			GameVersion expectedOlder = feature.likeCurrent().contains(GameVersion.V1_7_10) ? GameVersion.CURRENT
+					: feature.supports(GameVersion.V1_7_10) ? GameVersion.V1_7_10 : expected;
 			check(older.get(feature) == expectedOlder, "the 1.7.10 preset should set " + feature.id() + " to " + expectedOlder.id()
 					+ ", but set it to " + older.get(feature).id());
 			check(Choices.CURRENT.get(feature) == GameVersion.CURRENT, "no choice means the current release");
@@ -84,6 +85,8 @@ public final class VersionLogicGameTest implements FabricClientGameTest {
 		check(older.get(Features.KNOCKBACK) == GameVersion.V1_7_10 && older.get(Features.SWEEP) == GameVersion.V1_8_9
 				&& older.get(Features.TARGET_LAG) == GameVersion.CURRENT,
 				"the 1.7.10 preset should combine all three versions, was " + older);
+		check(older.get(Features.FLAT_DROPPED_ITEMS) == GameVersion.CURRENT, "the 1.7.10 preset should leave dropped flat items alone, "
+				+ "because 1.7.10 only drew them as sprites with an option");
 		check(Choices.of(Map.of(Features.MINING_WHILE_USING, GameVersion.V1_8_9)).equals(Choices.CURRENT),
 				"a version a feature does not offer is left out");
 		check(Choices.preset(GameVersion.CURRENT).equals(Choices.CURRENT), "the current preset is vanilla");

@@ -76,8 +76,10 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Fishing Rod Hits | Server rule | A bobber hurts the mob it hits by 0, which knocks it back, and then hooks it. Players ignore damage of 0, so they are neither pushed nor hooked, as in vanilla 1.8.9. | The bobber only hooks what it hits. |
 | Falling Through Water | Server rule | Only being in water when a tick starts takes away your fall, so landing fast in shallow water can still hurt. | Water you pass through within a tick takes it away too. |
 | Fall Damage | Server rule | Fall damage is rounded up, so any fall past 3 blocks hurts. | It is rounded down, so a fall has to pass 3 blocks by a whole block to hurt. |
+| Position Precision | Server rule | The server tells you where others are to 1/32 of a block, once they moved by 1/8 along an axis or every 3 seconds, so you see them up to 1/8 of a block off. | To 1/4096 of a block, at almost every move. |
 | Targeting Margin | Client feel | Every entity counts as 0.1 blocks bigger on each side when you aim at it. | Only the entity's own box counts. |
 | Creative Reach | Client feel | In creative mode you reach entities up to 6 blocks away. | Up to 5 blocks. |
+| Movement of Others | Client feel | Players and mobs move straight to the newest position from the server, in 3 ticks, so stops, turns, and jumps look different. | They follow every step they took, one after the other. |
 | Hand Dip | Display | Your first-person hand stays up after a swing. | It dips and rises again with the attack cooldown. |
 | Ladder Shape | Server rule | Ladders are 2/16 of a block thick. | 3/16 thick. |
 | Lily Pad Shape | Server rule | Lily pads are the whole block wide and 0.25/16 high, and boats pass through them. | 14/16 wide and 1.5/16 high. |
@@ -101,6 +103,9 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Sneaking Bodies | Display | Your sneaking body is not drawn lower in third person and in the inventory; only other players are. | You are drawn 2/16 lower too. |
 | Fishing Line | Display | In first person, the line starts at a fixed point near your eyes, whatever your field of view. | It starts at the tip of the rod on your screen. |
 | Enchantment Glint | Display | Two layers of upright stripes move quickly against each other over enchanted items and armor. | One slow pattern of crossed stripes. |
+| Item Pickup | Display | An item that is picked up flies to half a block above the feet. | It flies to the middle of the body, 0.81 blocks above your feet. |
+| Thrown Items | Display | Snowballs, ender pearls, potions, and other thrown items are 1/8 of a block lower and mirrored. | They look as in your inventory. |
+| Dropped Items | Display | Dropped flat items touch the ground, blocks stay 1/8 of a block above it, and flat copies in a stack are lined up. | All stay 1/16 above the ground, and copies in a stack are shifted at random. |
 | Hand Dip on Use | Display | Your hand only dips when a use changes the item or uses it up, so not when you block, eat, draw a bow, or cast a rod. | It dips at every use. |
 | Swing on Use | Display | Your arm only swings for clicks on blocks, fishing rods, and lighting creepers, so not when you throw an item, fill a bucket, or feed an animal. Other players still see it swing. | It swings for most uses. |
 | Swing on Drop | Display | Your arm does not swing when you drop an item. Other players still see it swing. | It swings. |
@@ -108,7 +113,10 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Effect List in the Inventory | Display | The inventory moves right and lists your effects on its left. | The list is on the right, shortened when narrow. |
 | Recipe Book | Display | The inventory, crafting table, and furnaces have no recipe book or its button. | A button opens the recipe book. |
 | Offhand Slot | Display | The hotbar shows no offhand slot; the offhand still works. | It is shown while you hold something in it. |
+| Hunger Bar in Vehicles | Display | The hunger bar is hidden in every vehicle, also in boats and minecarts. | Only the health of a mount takes its place. |
 | Air Bubbles | Display | Air bubbles show only underwater, without empty bubbles or a popping sound. | They also show while your air refills, with empty bubbles and a sound. |
+| Crosshair in Third Person | Display | The crosshair is drawn in third person too. | Only in first person. |
+| Chat Position | Display | The chat ends 28 pixels above the bottom of the screen, next to the hearts. | 40 pixels, above the hearts and the armor. |
 | Durability Bar | Display | A damaged item's bar goes from red to green through olive, over a dark track. | It goes from red to green through yellow. |
 | Tooltip Attributes | Display | Tooltips list attributes as blue "+N" lines, the item's own amounts with Sharpness counted, and leave out attributes 1.8.9 did not have, such as the attack speed. | Green lines under a heading for the slot, with the base values added. |
 
@@ -137,6 +145,11 @@ Most features behaved the same in 1.7.10 as in 1.8.9. The **All 1.7.10** preset 
 | Fishing Line | Display | In first person, the line starts further ahead of your eyes than in 1.8.9; in third person, slightly further from the body. | See above. |
 | Hurt Tint | Display | Hurt and dying mobs and players turn 40% red. | As now: 30%. |
 | Enchantment Glint | Display | The stripes are wide and dim on held items, and bright in screens. | See above. |
+| Item Pickup | Display | An item you pick up flies to 1.12 blocks above your feet, but one that others pick up to half a block below their feet. | See above. |
+| Dropped Items | Display | Dropped items sink up to 1/8 of a block into the ground, and stacks show other numbers of copies. | See above. |
+| Flat Dropped Items | Display | With fast graphics, dropped flat items are sprites that always face you. Fast graphics were an option, so presets leave this alone. | As now: they spin and have depth. |
+| Heart Flash | Display | Your hearts flash twice within half a second of damage, without the hearts you lost, and not when you heal. | As now: for a second after damage and half a second after healing, with the lost hearts shown. |
+| Player List | Display | The list you see while you hold its key (Tab) is a grid with a slot for every player the server has room for, without heads, a header, or a footer. | As now: only the players who are there, with all of these. |
 | Mining While Using Items | Client feel | Holding attack keeps breaking blocks while you block, eat, or draw a bow, swinging your arm, and you can start to use an item while mining. | As now: mining stops while you use an item, and you cannot use one while mining. |
 | Swing While Using Items | Display | The first-person swing turns the item in its blocking, eating, or bow pose. | As now: the pose stays still. |
 | Held Items in First Person | Display | Items sit further left, most of all fishing rods and swords in a block-hit; blocks are turned by 90 degrees, so furnaces, pumpkins, and chests show their backs. | See above. |
@@ -194,7 +207,7 @@ The mod adds subcommands to vanilla's `/version`, which keeps its own output whe
 | --- | --- |
 | `/version rules` | Lists the server's version of each feature it suggests. |
 | `/version set <feature> <version>` | Sets one feature, for example `/version set velocity_cutoff 1.8.9`. |
-| `/version preset <version>` | Sets every feature to `1.8.9` or `current`. |
+| `/version preset <version>` | Sets every feature to how `1.7.10` or `1.8.9` behaved, or to `current`. |
 | `/version reload` | Reads `config/version-server.json` again. |
 
 In singleplayer and LAN worlds, the world follows the host's settings screen instead, and the commands that change settings say so.
@@ -323,8 +336,10 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 钓竿击中 | 服务端规则 | 浮漂打中生物时造成 0 伤害，会把它击退，然后钩住。玩家会忽略 0 伤害，所以不会被击退也不会被钩住，和原版 1.8.9 一样。 | 浮漂只钩住打中的东西。 |
 | 穿过水的摔落 | 服务端规则 | 只有一刻开始时在水里才会抵消摔落，所以高速落进浅水仍可能受伤。 | 一刻之内穿过的水也会抵消。 |
 | 摔落伤害 | 服务端规则 | 摔落伤害向上取整，摔落超过 3 格就会受伤。 | 向下取整，要超过 3 格一整格才受伤。 |
+| 位置的精度 | 服务端规则 | 服务器告诉你的位置精确到 1/32 格，某个方向移动满 1/8 格或每 3 秒才发送一次，所以你看到的人最多和真实位置差 1/8 格。 | 精确到 1/4096 格，几乎一动就发送。 |
 | 判定框外扩 | 客户端手感 | 瞄准时，每个实体各方向都算大 0.1 格。 | 只算实体本身的碰撞箱。 |
 | 创造模式攻击距离 | 客户端手感 | 创造模式下能打到 6 格内的实体。 | 5 格内。 |
+| 其他人的移动 | 客户端手感 | 玩家和生物直线走向服务器发来的最新位置，3 刻走完，所以急停、变向和跳跃看起来不同。 | 沿着他们走过的每一步，一步步跟上。 |
 | 挥手后手臂下沉 | 显示 | 第一人称下挥手后手一直举着。 | 随攻击冷却下沉再抬起。 |
 | 梯子的形状 | 服务端规则 | 梯子厚 2/16 格。 | 厚 3/16 格。 |
 | 睡莲的形状 | 服务端规则 | 睡莲占满整格宽，高 0.25/16，船可以穿过。 | 宽 14/16，高 1.5/16。 |
@@ -348,6 +363,9 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 潜行时的身体 | 显示 | 第三人称和物品栏里，自己潜行时的身体不会画得更低，只有别的玩家会。 | 你自己也往下画 2/16 格。 |
 | 鱼线 | 显示 | 第一人称时，鱼线从眼睛附近的固定位置开始，不管视野多大。 | 从屏幕上钓竿的尖端开始。 |
 | 附魔光效 | 显示 | 附魔物品和盔甲上有两层竖条纹，朝不同方向快速移动。 | 一层缓慢移动的交叉条纹。 |
+| 捡起物品 | 显示 | 捡起的物品飞向脚上方 0.5 格处。 | 飞向身体中间，你自己是脚上方 0.81 格。 |
+| 扔出的物品 | 显示 | 雪球、末影珍珠、药水等扔出的物品低 1/8 格，并且左右相反。 | 和物品栏里的样子一样。 |
+| 掉落物 | 显示 | 平面的掉落物贴着地面，方块离地 1/8 格，一叠平面物品前后对齐。 | 都离地 1/16 格，一叠物品随机错开。 |
 | 使用物品时手下沉 | 显示 | 只有物品用掉或变了，手才会往下沉一下；格挡、吃喝、拉弓和甩钓竿时不会。 | 每次使用都会。 |
 | 点右键时挥手 | 显示 | 只有点击方块、使用钓竿和点燃苦力怕时才会挥手，所以扔东西、用桶装水或喂动物时不会。其他玩家仍会看到你挥手。 | 大多数使用都会挥手。 |
 | 丢物品时挥手 | 显示 | 丢出物品时不挥手。其他玩家仍会看到你挥手。 | 会挥手。 |
@@ -355,7 +373,10 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 物品栏里的效果列表 | 显示 | 物品栏右移，效果列在它的左边。 | 效果列在右边，空间不够时缩短。 |
 | 配方书 | 显示 | 物品栏、工作台和熔炉里没有配方书和它的按钮。 | 有打开配方书的按钮。 |
 | 副手栏 | 显示 | 快捷栏旁不显示副手栏，副手照常可用。 | 副手有物品时显示。 |
+| 乘坐时的饱食度 | 显示 | 坐在任何东西上都不显示饱食度，船和矿车也一样。 | 只有坐骑的血量会取代它。 |
 | 氧气泡 | 显示 | 氧气泡只在水下显示，没有空泡，也没有破裂音效。 | 氧气恢复时也显示，有空泡和音效。 |
+| 第三人称的准星 | 显示 | 第三人称下也显示准星。 | 只在第一人称显示。 |
+| 聊天栏位置 | 显示 | 聊天栏在屏幕底部往上 28 像素处，和血条一样高。 | 40 像素处，在血条和护甲上方。 |
 | 耐久条 | 显示 | 受损物品的耐久条从红到绿，中间是橄榄色，下面有暗色底条。 | 从红到绿，中间是黄色。 |
 | 物品提示的属性 | 显示 | 物品提示用蓝色的“+N”行列出属性，是物品本身的数值并算上锋利，不列 1.8.9 没有的属性，比如攻击速度。 | 绿色的行放在部位标题下，加上了基础值。 |
 
@@ -384,6 +405,11 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 鱼线 | 显示 | 第一人称时，鱼线的起点比 1.8.9 更靠前；第三人称时离身体稍远一点。 | 见上文。 |
 | 受伤变红 | 显示 | 受伤和死亡的生物和玩家变得 40% 红。 | 和现在一样：30%。 |
 | 附魔光效 | 显示 | 条纹在手里又宽又暗，在界面里很亮。 | 见上文。 |
+| 捡起物品 | 显示 | 自己捡起的物品飞向脚上方 1.12 格处，别人捡起的飞向对方脚下 0.5 格处。 | 见上文。 |
+| 掉落物 | 显示 | 掉落物会陷进地里最多 1/8 格，一叠显示的个数也不同。 | 见上文。 |
+| 平面掉落物 | 显示 | 用“快速”画质时，平面的掉落物是始终朝向你的平面图。这在当时是一个选项，所以预设不会改这一项。 | 和现在一样：有厚度，会旋转。 |
+| 血条闪烁 | 显示 | 受伤后半秒内血条闪两下，不显示刚失去的心，回血时不闪。 | 和现在一样：受伤后闪一秒，回血后闪半秒，并显示刚失去的心。 |
+| 玩家列表 | 显示 | 按住 Tab 时，列表按服务器的最大人数画满格子，没有头像、页眉和页脚。 | 和现在一样：只列出在线的玩家，并带有这些。 |
 | 使用物品时挖掘 | 客户端手感 | 格挡、吃喝或拉弓时按住攻击键会继续挖掘，同时挥手；挖掘时也能开始使用物品。 | 和现在一样：使用物品时不挖掘，挖掘时也不能使用物品。 |
 | 使用物品时挥手 | 显示 | 第一人称的挥手会让物品在格挡、吃喝或拉弓的姿势里转动。 | 和现在一样：姿势保持不动。 |
 | 第一人称手持物品 | 显示 | 物品更靠左，钓竿和格挡挥击时的剑最明显；方块转了 90 度，所以熔炉、南瓜和箱子露出的是背面。 | 见上文。 |
@@ -441,7 +467,7 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | --- | --- |
 | `/version rules` | 列出服务器为每项建议的功能使用的版本。 |
 | `/version set <功能> <版本>` | 设置一项功能，例如 `/version set velocity_cutoff 1.8.9`。 |
-| `/version preset <版本>` | 把所有功能设为 `1.8.9` 或 `current`。 |
+| `/version preset <版本>` | 让所有功能都和 `1.7.10` 或 `1.8.9` 一样，或者设为 `current`。 |
 | `/version reload` | 重新读取 `config/version-server.json`。 |
 
 在单人游戏和局域网世界里，世界跟随房主的设置界面，修改设置的命令会提示这一点。

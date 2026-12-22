@@ -11,8 +11,9 @@ import java.util.Set;
  * @param kind     where the feature applies and who decides which version it follows
  * @param versions the versions whose behavior the feature can reproduce, in release order, ending with
  *                 {@link GameVersion#CURRENT}
- * @param likeCurrent the versions that are not offered because they behaved like the current release, although a newer
- *                 one that is offered did not
+ * @param likeCurrent the versions whose presets leave the feature at the current release, either because they behaved like
+ *                 it although a newer version that is offered did not, or because they only had the behavior they offer as
+ *                 an option that was off by default
  */
 public record Feature(String id, Category category, Kind kind, List<GameVersion> versions, Set<GameVersion> likeCurrent) {
 	public Feature {
@@ -20,9 +21,6 @@ public record Feature(String id, Category category, Kind kind, List<GameVersion>
 		likeCurrent = Set.copyOf(likeCurrent);
 		if (versions.isEmpty() || versions.getLast() != GameVersion.CURRENT) {
 			throw new IllegalArgumentException("Feature " + id + " must end with the current version: " + versions);
-		}
-		if (versions.stream().anyMatch(likeCurrent::contains)) {
-			throw new IllegalArgumentException("Feature " + id + " offers a version that behaves like the current one: " + likeCurrent);
 		}
 	}
 
@@ -50,8 +48,8 @@ public record Feature(String id, Category category, Kind kind, List<GameVersion>
 	}
 
 	/**
-	 * This feature, for a behavior that came after {@code version} and is gone again: {@code version} behaved like the
-	 * current release.
+	 * This feature, for a behavior that came after {@code version} and is gone again, or that {@code version} only had as
+	 * an option that was off by default: presets leave the feature at the current release for {@code version}.
 	 */
 	Feature likeCurrentIn(final GameVersion version) {
 		return new Feature(this.id, this.category, this.kind, this.versions, Set.of(version));

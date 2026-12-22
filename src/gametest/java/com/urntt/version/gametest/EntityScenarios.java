@@ -1,0 +1,195 @@
+package com.urntt.version.gametest;
+
+import static com.urntt.version.gametest.TestSupport.teleport;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.urntt.version.gametest.mixin.ItemPickupParticleAccessor;
+import java.lang.reflect.Proxy;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.ItemPickupParticle;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.PositionPath;
+import net.minecraft.world.entity.PositionStep;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.zombie.Husk;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
+
+/** How the client draws items in the world, and how it follows the positions of others. */
+@SuppressWarnings("UnstableApiUsage")
+final class EntityScenarios {
+	private static final String MOB = "version_entity_mob";
+	private static final float EAST = -90.0F;
+	private static final int TIMEOUT_TICKS = 100;
+	/** An id no entity of the server has. */
+	private static final int CLIENT_ONLY_ID = -4711;
+	/** The time at which a dropped item bobs lowest. */
+	private static final float LOWEST = 3.0F * Mth.HALF_PI;
+
+	private EntityScenarios() {
+	}
+
+	/**
+	 * A model that was drawn: where its middle ended up, the way its front faces, how many blocks a block of its depth
+	 * takes up, and the way the light sees its front face.
+	 */
+	record Drawn(Vec3 middle, Vec3 front, double depth, Vec3 lit) {
+	}
+
+	/** Draws {@code count} of {@code item} dropped at the origin, at the lowest point of its bobbing. */
+	static List<Drawn> dropped(final ClientGameTestContext context, final ItemStack item, final int count, final float age,
+			final CameraRenderState camera) {
+		return context.computeOnClient(client -> {
+			ItemEntity entity = new ItemEntity(client.level, 0.0, 0.0, 0.0, item.copyWithCount(count));
+			ItemEntityRenderState state = (ItemEntityRenderState) extract(client, entity);
+			state.ageInTicks = age;
+			state.bobOffset = LOWEST - age / 10.0F;
+			return draw(client, state, camera);
+		});
+	}
+
+	/** How far a dropped item has spun at {@code age} when it is drawn by {@link #dropped}, in radians. */
+	static float spin(final float age) {
+		return ItemEntity.getSpin(age, LOWEST - age / 10.0F);
+	}
+
+	/** Draws an entity that {@code factory} creates at the origin of the client's world. */
+	static List<Drawn> thrown(final ClientGameTestContext context, final Function<ClientLevel, Entity> factory) {
+		return context.computeOnClient(client -> draw(client, extract(client, factory.apply(client.level)), new CameraRenderState()));
+	}
+
+	/** What the game draws of an entity that is not in the world: it only needs an id. */
+	private static EntityRenderState extract(final Minecraft client, final Entity entity) {
+		entity.setId(CLIENT_ONLY_ID);
+		return client.getEntityRenderDispatcher().extractEntity(entity, 1.0F);
+	}
+
+	private static List<Drawn> draw(final Minecraft client, final EntityRenderState state, final CameraRenderState camera) {
+		List<Drawn> drawn = new ArrayList<>();
+		EntityRenderDispatcher dispatcher = client.getEntityRenderDispatcher();
+		dispatcher.getRenderer(state).submit(state, new PoseStack(), recorder(drawn), camera);
+		return drawn;
+	}
+
+	/** A collector that only remembers where items are drawn. */
+	private static SubmitNodeCollector recorder(final List<Drawn> drawn) {
+		return (SubmitNodeCollector) Proxy.newProxyInstance(EntityScenarios.class.getClassLoader(),
+				new Class<?>[] {SubmitNodeCollector.class}, (proxy, method, arguments) -> {
+					if (method.getName().equals("submitItem")) {
+						drawn.add(drawn(((PoseStack) arguments[0]).last()));
+					}
+					return method.getReturnType().isInstance(proxy) ? proxy : null;
+				});
+	}
+
+	private static Drawn drawn(final PoseStack.Pose pose) {
+		// Models take up the cube from 0 to 1, and flat ones show their picture to the south.
+		Vector3f front = pose.pose().transformDirection(new Vector3f(0.0F, 0.0F, 1.0F));
+		return new Drawn(new Vec3(pose.pose().transformPosition(new Vector3f(0.5F))), new Vec3(front).normalize(), front.length(),
+				new Vec3(pose.normal().transform(new Vector3f(0.0F, 0.0F, 1.0F))).normalize());
+	}
+
+	/** How high above the feet of {@code target} an item flies when the target picks it up. */
+	static double pickupHeight(final ClientGameTestContext context, final Function<Minecraft, Entity> target) {
+		return context.computeOnClient(client -> {
+			Entity entity = target.apply(client);
+			ItemEntity item = new ItemEntity(client.level, 0.0, 0.0, 0.0, new ItemStack(Items.APPLE));
+			ItemPickupParticle particle = new ItemPickupParticle(client.level, extract(client, item), entity, Vec3.ZERO);
+			return ((ItemPickupParticleAccessor) particle).version$getTargetY() - entity.getY();
+		});
+	}
+
+	/** A mob that only exists on the client, at {@code position}. */
+	static Husk clientOnlyHusk(final Minecraft client, final Vec3 position) {
+		Husk husk = new Husk(EntityTypes.HUSK, client.level);
+		husk.setPos(position);
+		return husk;
+	}
+
+	/**
+	 * What the client makes of the positions of another entity. A mob that only the client has is told to go one block
+	 * along x and then one along z in a tick each, and, {@code between} ticks later, one block up from there.
+	 *
+	 * @return how far it was from its start at the end of each tick since the first message
+	 */
+	static List<Vec3> follow(final ClientGameTestContext context, final BlockPos spot, final int between, final int ticks) {
+		Vec3 start = Vec3.atBottomCenterOf(spot);
+		context.runOnClient(client -> {
+			Husk husk = clientOnlyHusk(client, start);
+			husk.setId(CLIENT_ONLY_ID);
+			client.level.addEntity(husk);
+		});
+		context.waitTicks(2);
+		try {
+			tell(context, PositionPath.stepped(List.of(new PositionStep(start.add(1.0, 0.0, 0.0), 1),
+					new PositionStep(start.add(1.0, 0.0, 1.0), 1)), false));
+			List<Vec3> path = new ArrayList<>();
+			for (int tick = 0; tick < ticks; tick++) {
+				if (tick == between) {
+					tell(context, PositionPath.of(start.add(1.0, 1.0, 1.0)));
+				}
+				context.waitTick();
+				path.add(context.computeOnClient(client -> client.level.getEntity(CLIENT_ONLY_ID).position()).subtract(start));
+			}
+			return path;
+		} finally {
+			context.runOnClient(client -> client.level.removeEntity(CLIENT_ONLY_ID, Entity.RemovalReason.DISCARDED));
+		}
+	}
+
+	private static void tell(final ClientGameTestContext context, final PositionPath path) {
+		context.runOnClient(client -> client.level.getEntity(CLIENT_ONLY_ID).moveOrInterpolateTo(path, 0.0F, 0.0F));
+	}
+
+	/** What the client knows about a mob: how far it is from where it appeared, its yaw, its head's yaw, and its speed. */
+	record Known(double moved, float yaw, float headYaw, double speed) {
+	}
+
+	/**
+	 * Summons a mob without AI, which stands still, changes it on the server step by step, and reads what the client
+	 * knows about it some ticks after each change.
+	 */
+	@SafeVarargs
+	static List<Known> watch(final ClientGameTestContext context, final TestServerContext server, final BlockPos spot,
+			final int ticks, final Consumer<Husk>... changes) {
+		teleport(context, server, Vec3.atBottomCenterOf(spot.north(3)), EAST);
+		server.runCommand(String.format(Locale.ROOT, "summon minecraft:husk %d.5 %d %d.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,"
+				+ "Tags:[\"%s\"]}", spot.getX(), spot.getY(), spot.getZ(), MOB));
+		AABB course = new AABB(spot).inflate(2.0);
+		try {
+			context.waitFor(client -> !client.level.getEntitiesOfClass(Husk.class, course).isEmpty(), TIMEOUT_TICKS);
+			List<Known> known = new ArrayList<>();
+			for (Consumer<Husk> change : changes) {
+				server.runOnServer(minecraft -> change.accept(CombatScenarios.husk(minecraft, MOB)));
+				context.waitTicks(ticks);
+				known.add(context.computeOnClient(client -> {
+					Husk husk = client.level.getEntitiesOfClass(Husk.class, course).getFirst();
+					return new Known(husk.getX() - spot.getX() - 0.5, husk.getYRot(), husk.getYHeadRot(), husk.getDeltaMovement().x());
+				}));
+			}
+			return known;
+		} finally {
+			server.runOnServer(minecraft -> CombatScenarios.husk(minecraft, MOB).discard());
+			context.waitTicks(2);
+		}
+	}
+}

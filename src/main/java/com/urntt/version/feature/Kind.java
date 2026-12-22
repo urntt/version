@@ -10,8 +10,8 @@ public enum Kind {
 	 */
 	DISPLAY("display"),
 	/**
-	 * Changes the local player's movement, input timing, or hit detection. On servers without the mod the multiplayer
-	 * mode limits it; servers with the mod suggest a version.
+	 * Changes the local player's movement, input timing, or hit detection, or where the client moves other entities. On
+	 * servers without the mod the multiplayer mode limits it; servers with the mod suggest a version.
 	 */
 	CLIENT_FEEL("client_feel"),
 	/**

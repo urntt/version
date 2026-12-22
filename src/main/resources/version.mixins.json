@@ -32,6 +32,7 @@
 		"combat.LivingEntityKnockbackMixin",
 		"combat.PlayerAttackMixin",
 		"combat.ServerEntityMotionMixin",
+		"combat.ServerEntityPrecisionMixin",
 		"combat.ServerPlayerMotionMixin",
 		"combat.ServerPlayerRegenerationMixin",
 		"movement.AvatarMixin",

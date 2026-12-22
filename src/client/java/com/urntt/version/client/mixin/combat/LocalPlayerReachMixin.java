@@ -19,9 +19,13 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * {@link Features#CREATIVE_REACH}: in creative mode, the client picks entities up to its entity interaction range, 3
+ * How far the client picks entities.
+ *
+ * <p>{@link Features#CREATIVE_REACH}: in creative mode, the client picks entities up to its entity interaction range, 3
  * plus 2. 1.8.9 picked them up to 6 ({@code GameRenderer.updateTargetedEntity} with {@code hasExtendedReach}); blocks
  * were 5 in both. Vanilla servers accept the hits, which they check with 3 blocks to spare.
+ *
+ * <p>{@link Features#TARGET_BEHIND}: now an entity out of reach also hides a block behind it that is within reach.
  */
 @Mixin(LocalPlayer.class)
 public abstract class LocalPlayerReachMixin {

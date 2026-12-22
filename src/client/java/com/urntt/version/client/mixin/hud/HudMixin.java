@@ -17,24 +17,39 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * {@link Features#HUD_EFFECTS}: 1.8.9's HUD drew no status effect icons ({@code InGameHud}); they came in 1.9.
  * {@link Features#OFFHAND_SLOT}: 1.8.9 had no offhand, so its hotbar had no slot for one; the offhand itself still
  * works, it is only not drawn. {@link Features#AIR_BUBBLES}: 1.8.9 drew the air bubbles only while the player's eyes
  * were in water, full ones and the one bursting, without empty ones and without a sound ({@code InGameHud}).
+ * {@link Features#CROSSHAIR_F5}: 1.8.9 drew the crosshair in every view ({@code InGameHud}). {@link Features#BOAT_FOOD}:
+ * 1.8.9 drew the hunger bar only without a vehicle ({@code InGameHud}). {@link Features#HEART_FLASH}: 1.7.10's hearts
+ * flashed by the player's damage cooldown, and without the hearts just lost, because it never knew them on the client
+ * ({@code GameGui}).
  */
 @Mixin(Hud.class)
 public abstract class HudMixin {
 	private static final Identifier AIR_EMPTY_SPRITE = Identifier.withDefaultNamespace("hud/air_empty");
+	/** 1.7.10's hearts flashed only during the first half of the damage cooldown, for 3 ticks out of 6. */
+	private static final int LAST_FLASH_COOLDOWN = 10;
+	private static final int FLASH_TICKS = 3;
 
 	@Shadow
 	@Final
 	private Minecraft minecraft;
+
+	@Unique
+	private boolean version$legacyFlash;
 
 	@ModifyExpressionValue(method = {"extractCrosshair", "extractItemHotbar"}, at = @At(value = "INVOKE",
 			target = "Lnet/minecraft/client/OptionInstance;get()Ljava/lang/Object;"))
@@ -79,5 +94,39 @@ public abstract class HudMixin {
 		if (!VersionRules.clientIs(Features.AIR_BUBBLES, GameVersion.V1_8_9)) {
 			original.call(hud, bubble, player, emptyBubbles);
 		}
+	}
+
+	@ModifyExpressionValue(method = "extractCrosshair", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/client/CameraType;isFirstPerson()Z"))
+	private boolean version$crosshairInEveryView(final boolean firstPerson) {
+		return firstPerson || VersionRules.clientIs(Features.CROSSHAIR_F5, GameVersion.V1_8_9);
+	}
+
+	@WrapOperation(method = "extractPlayerHealth", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/client/gui/Hud;extractFood(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/entity/player/Player;II)V"))
+	private void version$withoutFoodInVehicle(final Hud hud, final GuiGraphicsExtractor graphics, final Player player, final int y,
+			final int right, final Operation<Void> original) {
+		if (!player.isPassenger() || !VersionRules.clientIs(Features.BOAT_FOOD, GameVersion.V1_8_9)) {
+			original.call(hud, graphics, player, y, right);
+		}
+	}
+
+	@ModifyExpressionValue(method = "extractPlayerHealth", at = @At(value = "FIELD", opcode = Opcodes.GETFIELD,
+			target = "Lnet/minecraft/client/gui/Hud;displayHealth:I"))
+	private int version$withoutLostHearts(final int displayHealth) {
+		return VersionRules.clientIs(Features.HEART_FLASH, GameVersion.V1_7_10) ? 0 : displayHealth;
+	}
+
+	/** Runs before the player's own tick counts the cooldown down, but 1.7.10's hearts were drawn after that. */
+	@Inject(method = "tickPlayerHealth", at = @At("TAIL"))
+	private void version$tickLegacyFlash(final CallbackInfo ci) {
+		int cooldown = this.minecraft.getCameraEntity() instanceof Player player ? player.damageCooldownTime - 1 : 0;
+		this.version$legacyFlash = cooldown >= LAST_FLASH_COOLDOWN && cooldown / FLASH_TICKS % 2 == 1;
+	}
+
+	@ModifyArg(method = "extractPlayerHealth", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/client/gui/Hud;extractHearts(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/entity/player/Player;IIIIFIIIZ)V"))
+	private boolean version$flashByCooldown(final boolean blink) {
+		return VersionRules.clientIs(Features.HEART_FLASH, GameVersion.V1_7_10) ? this.version$legacyFlash : blink;
 	}
 }

@@ -435,6 +435,27 @@ public final class Features {
 	public static final Feature TOOLTIP_ATTRIBUTES = Feature.of("tooltip_attributes", Category.HUD, Kind.DISPLAY);
 
 	/**
+	 * How the hearts flash: in 1.7.10 twice within 10 ticks after damage, never after healing, and without the hearts
+	 * just lost; now for 20 ticks after damage and 10 after healing, with the lost hearts shown.
+	 */
+	public static final Feature HEART_FLASH = Feature.of("heart_flash", Category.HUD, Kind.DISPLAY, GameVersion.V1_7_10);
+
+	/** The hunger bar in a vehicle: in 1.8.9 hidden in every one; now only where it gives way to a mount's health. */
+	public static final Feature BOAT_FOOD = Feature.of("boat_food", Category.HUD, Kind.DISPLAY);
+
+	/** The crosshair in third person: 1.8.9 drew it; now it is only drawn in first person. */
+	public static final Feature CROSSHAIR_F5 = Feature.of("crosshair_f5", Category.HUD, Kind.DISPLAY);
+
+	/** How far the chat ends above the bottom of the screen: 28 pixels in 1.8.9; now 40, above the armor bar. */
+	public static final Feature CHAT_POSITION = Feature.of("chat_position", Category.HUD, Kind.DISPLAY);
+
+	/**
+	 * The player list: in 1.7.10 a grid with a slot for every player the server has room for, without heads, a header, or
+	 * a footer; since 1.8 only the players who are there, sorted, with all of these.
+	 */
+	public static final Feature TAB_LIST = Feature.of("tab_list", Category.HUD, Kind.DISPLAY, GameVersion.V1_7_10);
+
+	/**
 	 * How a spawner draws its spinning mob: in 1.8.9 every mob at a scale of 0.4375, tilted around a point 0.4 above the
 	 * spawner's bottom, so lower in the cage; now at 0.53125 divided by the mob's largest size.
 	 */
@@ -493,6 +514,45 @@ public final class Features {
 	public static final Feature PEACEFUL_FOOD = Feature.of("peaceful_food", Category.SERVER_RULES, Kind.SERVER_RULE,
 			GameVersion.V1_7_10);
 
+	/**
+	 * How players and mobs follow the positions the server sends: in 1.7.10 and 1.8.9 straight to the newest one within 3
+	 * ticks; now along every step they took, one after the other.
+	 */
+	public static final Feature ENTITY_LERP = Feature.of("entity_lerp", Category.COMBAT_FEEL, Kind.CLIENT_FEEL);
+
+	/**
+	 * How exactly the server tells the players where others are: in 1.7.10 and 1.8.9 to a 32nd of a block, once they moved
+	 * by an eighth along an axis or every 60 ticks; now to a 4096th, at almost any move.
+	 */
+	public static final Feature ENTITY_PRECISION = Feature.of("entity_precision", Category.SERVER_RULES, Kind.SERVER_RULE);
+
+	/**
+	 * Where an item flies when it is picked up: in 1.7.10 1.12 blocks above the player's own feet, and half a block below
+	 * others'; in 1.8.9 half a block above the feet; now halfway up to the eyes.
+	 */
+	public static final Feature PICKUP_ANIM = Feature.ofAll("pickup_anim", Category.ANIMATIONS, Kind.DISPLAY);
+
+	/**
+	 * How thrown items look: in 1.8.9 with their middle where they are, seen from the back; now, as in 1.7.10, an eighth of
+	 * a block higher and seen from the front.
+	 */
+	public static final Feature THROWN_ITEMS = Feature.of("thrown_items", Category.ANIMATIONS, Kind.DISPLAY)
+			.likeCurrentIn(GameVersion.V1_7_10);
+
+	/**
+	 * How dropped items look: in 1.7.10 they sank up to an eighth of a block into the ground, and stacks showed more or
+	 * fewer copies; in 1.8.9 flat items touched the ground, blocks hovered an eighth above it, and a stack's flat copies
+	 * were lined up; now everything hovers a 16th above the ground, and all copies are shifted at random.
+	 */
+	public static final Feature DROPPED_ITEMS = Feature.ofAll("dropped_items", Category.ANIMATIONS, Kind.DISPLAY);
+
+	/**
+	 * Whether dropped flat items are sprites that face the player, as 1.7.10 drew them with fast graphics; otherwise they
+	 * spin and have depth. 1.7.10 only did so with that option, which was off by default, so its preset leaves this alone.
+	 */
+	public static final Feature FLAT_DROPPED_ITEMS = Feature.of("flat_dropped_items", Category.ANIMATIONS, Kind.DISPLAY,
+			GameVersion.V1_7_10).likeCurrentIn(GameVersion.V1_7_10);
+
 	public static final List<Feature> ALL = List.of(VELOCITY_CUTOFF, COLLISION_ORDER, STEP_UP, SNEAK_EDGE,
 			MOVEMENT_BLOCK, LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER,
 			SPRINT_START, SNEAK_EYE, SNEAK_BOX, POSES, SNEAK_CAMERA, BOB_PITCH, HURT_TILT, TARGET_LAG, MOUSE_INPUT,
@@ -503,10 +563,11 @@ public final class Features {
 			FARMLAND_SHAPE, PANE_SHAPE, END_PORTAL_FRAME_SHAPE, BREWING_STAND_SHAPE, CAULDRON_SHAPE, HOPPER_SHAPE,
 			ANVIL_SHAPE, MINING_FATIGUE, CLICK_PRECISION, ATTACK_SOUNDS, ARMOR_SOUNDS, CINEMATIC_CAMERA, BOB_TIMING,
 			FIRST_PERSON_ITEMS, THIRD_PERSON_ITEMS, SNEAK_HELD_ITEM, OWN_SNEAK_OFFSET, USE_DIP, USE_SWING, DROP_SWING,
-			HELD_COUNT, ROD_LINE, HURT_TINT, GLINT, MINING_WHILE_USING, SWING_WHILE_USING, HUD_EFFECTS,
-			INVENTORY_EFFECTS, RECIPE_BOOK, OFFHAND_SLOT, AIR_BUBBLES, DURABILITY_BAR, TOOLTIP_ATTRIBUTES,
-			SPAWNER_MOB, BEACON_BEAM, END_PORTAL, FLY_SPRINT, MISS_DELAY, TARGET_BEHIND, MOB_MOTION, CARPET_SHAPE,
-			ARROW_WATER, PEACEFUL_FOOD);
+			HELD_COUNT, ROD_LINE, HURT_TINT, GLINT, PICKUP_ANIM, THROWN_ITEMS, DROPPED_ITEMS, FLAT_DROPPED_ITEMS,
+			MINING_WHILE_USING, SWING_WHILE_USING, HUD_EFFECTS, INVENTORY_EFFECTS, RECIPE_BOOK, OFFHAND_SLOT,
+			HEART_FLASH, BOAT_FOOD, AIR_BUBBLES, CROSSHAIR_F5, CHAT_POSITION, TAB_LIST, DURABILITY_BAR,
+			TOOLTIP_ATTRIBUTES, SPAWNER_MOB, BEACON_BEAM, END_PORTAL, FLY_SPRINT, MISS_DELAY, TARGET_BEHIND,
+			MOB_MOTION, ENTITY_LERP, ENTITY_PRECISION, CARPET_SHAPE, ARROW_WATER, PEACEFUL_FOOD);
 
 	private Features() {
 	}

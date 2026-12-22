@@ -28,6 +28,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Fishing Line: 1.7.10 and 1.8.9 started the line at a fixed point near the eyes in first person, whatever the field of view.
 - Hurt Tint: in 1.7.10, hurt mobs and players turned 40% red instead of 30%.
 - Enchantment Glint: 1.7.10 and 1.8.9 drew two layers of upright stripes that moved against each other, wider and dimmer on held items and brighter in screens in 1.7.10.
+- Movement of Others: 1.7.10 and 1.8.9 moved players and mobs straight to the newest position from the server instead of along every step they took.
+- Position Precision: 1.7.10 and 1.8.9 servers told players where others are to 1/32 of a block, once they moved by 1/8 of a block or every 3 seconds.
+- Item Pickup: 1.8.9 let picked up items fly to half a block above the feet, and 1.7.10 to 1.12 blocks above the player's own feet and half a block below those of others.
+- Thrown Items: 1.8.9 drew them 1/8 of a block lower and mirrored.
+- Dropped Items: 1.7.10 let them sink into the ground, and 1.8.9 lined up the flat copies in a stack.
+- Flat Dropped Items: with fast graphics, 1.7.10 drew dropped flat items as sprites that face the player. Presets leave this alone.
+- Heart Flash: 1.7.10's hearts flashed twice after damage, without the hearts just lost, and not after healing.
+- Hunger Bar in Vehicles: 1.7.10 and 1.8.9 hid it in every vehicle.
+- Crosshair in Third Person: 1.7.10 and 1.8.9 drew the crosshair in third person too.
+- Chat Position: 1.7.10 and 1.8.9 drew the chat 12 pixels lower.
+- Player List: 1.7.10 drew a grid with a slot for every player the server has room for, without heads, a header, or a footer.
 
 ### Changed
 
