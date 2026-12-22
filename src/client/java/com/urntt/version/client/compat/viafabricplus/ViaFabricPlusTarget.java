@@ -61,6 +61,8 @@ final class ViaFabricPlusTarget implements ViaFabricPlusBridge.Target {
 			entry(Features.HOPPER_SHAPE, ProtocolVersion.v1_12_2),
 			entry(Features.ANVIL_SHAPE, ProtocolVersion.v1_12_2),
 			entry(Features.OWN_SNEAK_OFFSET, ProtocolVersion.v1_11_1),
+			entry(Features.USE_SWING, ProtocolVersion.v1_14_4),
+			entry(Features.DROP_SWING, ProtocolVersion.v1_14_4),
 			entry(Features.RECIPE_BOOK, ProtocolVersion.v1_11_1),
 			// For servers older than 1.8, ViaFabricPlus emulates those versions' own rules here.
 			entry(Features.MINING_FATIGUE, ProtocolVersion.v1_7_6),

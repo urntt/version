@@ -80,6 +80,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Sneaking Held Item: 1.8.9 slid a sneaking player's held item along the arm instead of keeping it in the hand.
 - Own Sneaking Body: 1.8.9 did not draw the player's own sneaking body lower in third person and in the inventory.
 - Hand Dip on Use: in 1.8.9, blocking, eating, drawing a bow, and casting a rod did not make the first-person hand dip.
+- Swing on Use: in 1.8.9, the arm only swung for clicks on blocks, fishing rods, and lighting creepers, not for throwing or using items or interacting with entities.
+- Swing on Drop: in 1.8.9, dropping an item did not swing the arm.
 - Mining While Using Items, with a 1.7.10 version: 1.7.10 let the player mine and block, eat, or draw a bow at the same time; 1.8 stopped it.
 - Swing While Using Items, with a 1.7.10 version: 1.7.10 turned the first-person item by the swing during its use, the look of block-hitting.
 - Effect Icons on the HUD: 1.8.9's HUD showed no status effect icons.

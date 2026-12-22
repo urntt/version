@@ -74,6 +74,7 @@ public final class VersionViaFabricPlusGameTest implements FabricClientGameTest 
 			checkSuggestions(context);
 			checkMovement(context);
 			checkOwnSneakOffset(context);
+			checkSwings(context, server);
 			checkShapes(context, server, base);
 			checkCombat(context, server);
 			checkCreativeReach(context, server, base);
@@ -139,6 +140,41 @@ public final class VersionViaFabricPlusGameTest implements FabricClientGameTest 
 		setVersion(context, Features.OWN_SNEAK_OFFSET, GameVersion.CURRENT);
 		LOGGER.info("Vertical render offset of the player's own sneaking body on a 1.8.9 server: {}", offset);
 		checkClose(offset, 0.0, "the offset of the player's own sneaking body, applied by ViaFabricPlus alone");
+	}
+
+	/**
+	 * Swings ViaFabricPlus leaves out like 1.8.9, with the player's own choice at 1.8.9: none for a thrown snowball and for
+	 * the drop key, but one for casting a fishing rod.
+	 */
+	private static void checkSwings(final ClientGameTestContext context, final LegacyServer server) {
+		setVersion(context, Features.USE_SWING, GameVersion.V1_8_9);
+		setVersion(context, Features.DROP_SWING, GameVersion.V1_8_9);
+		checkLeftToViaFabricPlus(context, Features.USE_SWING);
+		checkLeftToViaFabricPlus(context, Features.DROP_SWING);
+		boolean snowball = swingsAfterKey(context, server, "snowball 2", true);
+		boolean rod = swingsAfterKey(context, server, "fishing_rod", true);
+		boolean drop = swingsAfterKey(context, server, "dirt 2", false);
+		setVersion(context, Features.USE_SWING, GameVersion.CURRENT);
+		setVersion(context, Features.DROP_SWING, GameVersion.CURRENT);
+		LOGGER.info("Swings on a 1.8.9 server after throwing a snowball, casting a fishing rod, and dropping dirt: {}, {}, and {}",
+				snowball, rod, drop);
+		check(!snowball && rod && !drop, "on a 1.8.9 server the arm should only swing for the fishing rod, but swung for the "
+				+ "snowball: " + snowball + ", the rod: " + rod + ", and the drop: " + drop);
+	}
+
+	/** Whether the arm swings after pressing the use or the drop key with {@code item} as the only item. */
+	private static boolean swingsAfterKey(final ClientGameTestContext context, final LegacyServer server, final String item,
+			final boolean use) {
+		server.runCommand("give @a minecraft:" + item);
+		context.waitFor(client -> !client.player.getInventory().isEmpty(), COMMAND_TICKS * 10);
+		context.runOnClient(client -> client.player.getInventory().setSelectedSlot(0));
+		context.waitTicks(SETTLE_TICKS);
+		boolean swung = SwingScenarios.drawnAfter(context,
+				() -> context.getInput().pressKey(options -> use ? options.keyUse : options.keyDrop));
+		server.runCommand("clear @a");
+		server.runCommand("kill @e[type=Item]");
+		context.waitFor(client -> client.player.getInventory().isEmpty(), COMMAND_TICKS * 10);
+		return swung;
 	}
 
 	/** The shapes ViaFabricPlus emulates: with the mod's own left out, the client collides with 1.8.9's. */

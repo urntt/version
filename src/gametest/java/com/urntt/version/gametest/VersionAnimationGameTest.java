@@ -29,7 +29,7 @@ import org.joml.Vector3f;
  * game resolves for held items in both hands, in first and in third person; how a drawn bow is stretched; where
  * mannequins' held items are drawn from, relative to their hands; the offset the player's own sneaking body is drawn at;
  * how the first-person item turns while the arm swings during its use; and whether the first-person hand dips when an
- * item is used.
+ * item is used. {@link VersionSwingGameTest} measures when the arm swings.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class VersionAnimationGameTest implements FabricClientGameTest {
