@@ -2,17 +2,21 @@ package com.urntt.version.gametest;
 
 import static com.urntt.version.gametest.TestSupport.LOGGER;
 import static com.urntt.version.gametest.TestSupport.check;
+import static com.urntt.version.gametest.TestSupport.checkClose;
 import static com.urntt.version.gametest.TestSupport.setVersion;
 
 import com.urntt.version.feature.Features;
 import com.urntt.version.feature.GameVersion;
+import java.util.Arrays;
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -61,12 +65,15 @@ public final class VersionCombatGameTest implements FabricClientGameTest {
 			checkArmor(context, server);
 			checkProtection(context, server);
 			checkRegeneration(context, server);
+			checkArrowInWater(context, server, base.north(6));
 			checkEnchantedApple(context, server);
 			checkSwordBlock(context, server, base);
 			checkRodHit(context, server);
 			checkTargetMargin(context, server, base);
 			checkCreativeReach(context, server, base);
 			checkHandDip(context);
+			// Peaceful difficulty removes the target, so this comes last.
+			checkPeacefulFood(context, server);
 		}
 		TestSupport.resetConfig(context);
 	}
@@ -354,6 +361,45 @@ public final class VersionCombatGameTest implements FabricClientGameTest {
 				"1.8.9's healing should heal 1 for 3 exhaustion, but " + oldSlow);
 		check(oldQuick.healed() == 0.0F, "1.8.9 should not heal quickly with full food, but " + oldQuick);
 		setVersion(context, Features.REGEN, GameVersion.CURRENT);
+	}
+
+	private static void checkPeacefulFood(final ClientGameTestContext context, final TestServerContext server) {
+		CombatScenarios.PeacefulFood current = CombatScenarios.peaceful(context, server);
+		setVersion(context, Features.PEACEFUL_FOOD, GameVersion.V1_7_10);
+		CombatScenarios.PeacefulFood old = CombatScenarios.peaceful(context, server);
+		setVersion(context, Features.PEACEFUL_FOOD, GameVersion.CURRENT);
+		LOGGER.info("What 45 ticks of peaceful difficulty give a hurt and hungry player, current: {}; 1.7.10: {}", current, old);
+		check(current.healed() >= 2.0F && current.food() >= 4 && current.saturation() >= 2.0F, "peaceful difficulty should heal "
+				+ "and feed now, but " + current);
+		check(old.healed() >= 2.0F && old.food() == 0 && old.saturation() == 0.0F, "peaceful difficulty should only heal in "
+				+ "1.7.10, but " + old);
+	}
+
+	private static void checkArrowInWater(final ClientGameTestContext context, final TestServerContext server, final BlockPos water) {
+		// Glass around it, so that the water stays where it is.
+		TestSupport.fill(server, water.offset(-2, 0, -2), water.offset(2, 2, 2), "minecraft:glass");
+		TestSupport.fill(server, water.offset(-1, 1, 0), water.offset(1, 1, 0), "minecraft:water");
+		context.waitFor(client -> client.level.getBlockState(water.offset(1, 1, 0)).is(Blocks.WATER));
+		double[] current = keptInWater(context, server, water.above());
+		setVersion(context, Features.ARROW_WATER, GameVersion.V1_7_10);
+		double[] old = keptInWater(context, server, water.above());
+		setVersion(context, Features.ARROW_WATER, GameVersion.CURRENT);
+		TestSupport.fill(server, water.offset(-2, 0, -2), water.offset(2, 2, 2), "minecraft:air");
+		LOGGER.info("The share of its speed an arrow keeps each tick in water, on the server and the client, and a trident, "
+				+ "current: {}; 1.7.10: {}", Arrays.toString(current), Arrays.toString(old));
+		checkClose(current[0], 0.6, "the speed the server's arrow keeps in water now");
+		checkClose(current[1], 0.6, "the speed the client's arrow keeps in water now");
+		checkClose(old[0], 0.8, "the speed the server's arrow keeps in 1.7.10's water");
+		checkClose(old[1], 0.8, "the speed the client's arrow keeps in 1.7.10's water");
+		checkClose(old[2], current[2], "the speed a trident keeps in water in both versions");
+	}
+
+	private static double[] keptInWater(final ClientGameTestContext context, final TestServerContext server, final BlockPos water) {
+		return new double[] {
+				server.computeOnServer(minecraft -> CombatScenarios.keptInWater(minecraft.overworld(), water, EntityTypes.ARROW)),
+				context.computeOnClient(client -> CombatScenarios.keptInWater(client.level, water, EntityTypes.ARROW)),
+				server.computeOnServer(minecraft -> CombatScenarios.keptInWater(minecraft.overworld(), water, EntityTypes.TRIDENT)),
+		};
 	}
 
 	private static void checkEnchantedApple(final ClientGameTestContext context, final TestServerContext server) {

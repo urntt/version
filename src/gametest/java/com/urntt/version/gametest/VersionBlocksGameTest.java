@@ -40,8 +40,10 @@ public final class VersionBlocksGameTest implements FabricClientGameTest {
 	static final VoxelShape BREWING_STAND_1_8_9 = Shapes.or(Block.column(16.0, 0.0, 2.0), Block.column(2.0, 0.0, 14.0));
 	static final VoxelShape CAULDRON_1_8_9 = walledBox(5.0);
 	static final VoxelShape HOPPER_1_8_9 = walledBox(10.0);
-	/** 1.8.9's factors of the breaking speed for Mining Fatigue I to IV. */
-	private static final float[] FATIGUE_1_8_9 = {0.3F, 0.09F, 0.0027F, 8.1E-4F};
+	/** 1.8.9's factors of the breaking speed for Mining Fatigue I to VI. */
+	private static final float[] FATIGUE_1_8_9 = {0.3F, 0.09F, 0.0027F, 8.1E-4F, 8.1E-4F, 8.1E-4F};
+	/** 1.7.10's factors for the same levels. */
+	private static final float[] FATIGUE_1_7_10 = {0.8F, 0.6F, 0.4F, 0.2F, 0.0F, 0.0F};
 	/** Where the sounds of attacking and putting on armor start, as the game names them. */
 	private static final String ATTACK_SOUNDS = "entity.player.attack.";
 	private static final String ARMOR_SOUNDS = "item.armor.equip_";
@@ -71,6 +73,8 @@ public final class VersionBlocksGameTest implements FabricClientGameTest {
 			checkHopper(context, server, base);
 			checkAnvil(context, server, base);
 			BlockPos spot = BlockScenarios.spot(server, base, 9);
+			checkCarpetAndCake(context, server, spot);
+			spot = BlockScenarios.spot(server, base, 9);
 			checkMiningFatigue(context, server, spot);
 			checkClickPrecision(context, server, spot);
 			checkAttackSounds(context, server, BlockScenarios.spot(server, base, 10));
@@ -128,6 +132,25 @@ public final class VersionBlocksGameTest implements FabricClientGameTest {
 		LOGGER.info("Height of the feet on farmland, current and 1.8.9: {} and {}", current, old);
 		checkClose(current, 15.0 / 16.0, "the height of the feet on the current farmland");
 		checkClose(old, 1.0, "the height of the feet on 1.8.9's farmland");
+	}
+
+	private static void checkCarpetAndCake(final ClientGameTestContext context, final TestServerContext server,
+			final BlockPos spot) {
+		VoxelShape carpet = Block.column(16.0, 0.0, 1.0);
+		measure(context, server, Features.CARPET_SHAPE, GameVersion.V1_7_10, "a carpet",
+				() -> BlockScenarios.place(context, server, spot, "minecraft:white_carpet"), carpet, carpet, Shapes.empty(), carpet);
+		double current = BlockScenarios.standingHeight(context, server, spot);
+		setVersion(context, Features.CARPET_SHAPE, GameVersion.V1_7_10);
+		double old = BlockScenarios.standingHeight(context, server, spot);
+		setVersion(context, Features.CARPET_SHAPE, GameVersion.CURRENT);
+		LOGGER.info("Height of the feet on a carpet, current and 1.7.10: {} and {}", current, old);
+		checkClose(current, 1.0 / 16.0, "the height of the feet on the current carpet");
+		checkClose(old, 0.0, "the height of the feet on 1.7.10's carpet");
+
+		VoxelShape cake = Block.box(5.0, 0.0, 1.0, 15.0, 8.0, 15.0);
+		measure(context, server, Features.CARPET_SHAPE, GameVersion.V1_7_10, "a cake with two bites taken",
+				() -> BlockScenarios.place(context, server, spot, "minecraft:cake[bites=2]"), cake, cake,
+				Block.box(5.0, 0.0, 1.0, 15.0, 7.0, 15.0), cake);
 	}
 
 	private static void checkPane(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
@@ -197,10 +220,13 @@ public final class VersionBlocksGameTest implements FabricClientGameTest {
 		BlockScenarios.Fatigue current = BlockScenarios.fatigued(context, server, spot);
 		setVersion(context, Features.MINING_FATIGUE, GameVersion.V1_8_9);
 		BlockScenarios.Fatigue old = BlockScenarios.fatigued(context, server, spot);
+		setVersion(context, Features.MINING_FATIGUE, GameVersion.V1_7_10);
+		BlockScenarios.Fatigue oldest = BlockScenarios.fatigued(context, server, spot);
 		setVersion(context, Features.MINING_FATIGUE, GameVersion.CURRENT);
-		LOGGER.info("Speeds of breaking stone by hand with Mining Fatigue I to IV, current on the client and the server: {} "
-				+ "and {}; 1.8.9: {} and {}", Arrays.toString(current.client()), Arrays.toString(current.server()),
-				Arrays.toString(old.client()), Arrays.toString(old.server()));
+		LOGGER.info("Speeds of breaking stone by hand with Mining Fatigue I to VI, current on the client and the server: {} "
+				+ "and {}; 1.8.9: {} and {}; 1.7.10: {} and {}", Arrays.toString(current.client()),
+				Arrays.toString(current.server()), Arrays.toString(old.client()), Arrays.toString(old.server()),
+				Arrays.toString(oldest.client()), Arrays.toString(oldest.server()));
 		for (int amplifier = 0; amplifier < BlockScenarios.FATIGUE_LEVELS; amplifier++) {
 			String level = "Mining Fatigue " + (amplifier + 1);
 			double now = (float) Math.pow(0.3, amplifier + 1);
@@ -208,6 +234,8 @@ public final class VersionBlocksGameTest implements FabricClientGameTest {
 			checkClose(current.server()[amplifier], now, "the server's breaking speed with the current " + level);
 			checkClose(old.client()[amplifier], FATIGUE_1_8_9[amplifier], "the client's breaking speed with 1.8.9's " + level);
 			checkClose(old.server()[amplifier], FATIGUE_1_8_9[amplifier], "the server's breaking speed with 1.8.9's " + level);
+			checkClose(oldest.client()[amplifier], FATIGUE_1_7_10[amplifier], "the client's breaking speed with 1.7.10's " + level);
+			checkClose(oldest.server()[amplifier], FATIGUE_1_7_10[amplifier], "the server's breaking speed with 1.7.10's " + level);
 		}
 	}
 
@@ -311,14 +339,22 @@ public final class VersionBlocksGameTest implements FabricClientGameTest {
 	private static void measure(final ClientGameTestContext context, final TestServerContext server, final Feature feature,
 			final String block, final Supplier<BlockScenarios.Shapes> shapes, final VoxelShape currentCollision,
 			final VoxelShape currentOutline, final VoxelShape oldCollision, final VoxelShape oldOutline) {
+		measure(context, server, feature, GameVersion.V1_8_9, block, shapes, currentCollision, currentOutline, oldCollision,
+				oldOutline);
+	}
+
+	private static void measure(final ClientGameTestContext context, final TestServerContext server, final Feature feature,
+			final GameVersion version, final String block, final Supplier<BlockScenarios.Shapes> shapes,
+			final VoxelShape currentCollision, final VoxelShape currentOutline, final VoxelShape oldCollision,
+			final VoxelShape oldOutline) {
 		BlockScenarios.Shapes current = shapes.get();
 		LOGGER.info("Shapes of {} with the current version: {}", block, current);
 		checkShapes(current, currentCollision, currentOutline, block + " with the current version");
 
-		setVersion(context, feature, GameVersion.V1_8_9);
+		setVersion(context, feature, version);
 		BlockScenarios.Shapes old = shapes.get();
-		LOGGER.info("Shapes of {} with 1.8.9: {}", block, old);
-		checkShapes(old, oldCollision, oldOutline, block + " with 1.8.9");
+		LOGGER.info("Shapes of {} with {}: {}", block, version.id(), old);
+		checkShapes(old, oldCollision, oldOutline, block + " with " + version.id());
 		setVersion(context, feature, GameVersion.CURRENT);
 	}
 

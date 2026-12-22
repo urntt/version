@@ -15,6 +15,8 @@ import com.urntt.version.gametest.mixin.WindowAccessor;
 import java.nio.FloatBuffer;
 import java.util.Locale;
 import java.util.function.Function;
+import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.minecraft.client.Camera;
@@ -75,6 +77,53 @@ final class CameraScenarios {
 		context.getInput().releaseKey(options -> options.keyShift);
 		context.waitTicks(10);
 		return eyes;
+	}
+
+	/**
+	 * How high the camera is above the player's feet at the end of the last tick before the player starts sneaking or stops,
+	 * and at the end of each of the {@code ticks} after it, and the player's eye height at the end.
+	 */
+	static CameraPath sneakPath(final ClientGameTestContext context, final TestServerContext server, final BlockPos base,
+			final boolean start, final int ticks) {
+		teleport(context, server, Vec3.atBottomCenterOf(base), SOUTH);
+		Pose before = start ? Pose.STANDING : Pose.CROUCHING;
+		if (!start) {
+			context.getInput().holdKey(options -> options.keyShift);
+		}
+		context.waitFor(client -> client.player.getPose() == before);
+		context.waitTicks(15);
+		if (start) {
+			context.getInput().holdKey(options -> options.keyShift);
+		} else {
+			context.getInput().releaseKey(options -> options.keyShift);
+		}
+		double height = cameraHeight(context);
+		while (context.computeOnClient(client -> client.player.getPose() == before)) {
+			height = cameraHeight(context);
+			context.waitTick();
+		}
+		List<Double> path = new ArrayList<>();
+		path.add(height);
+		for (int tick = 0; tick < ticks; tick++) {
+			path.add(cameraHeight(context));
+			context.waitTick();
+		}
+		double eyes = context.computeOnClient(client -> client.player.getEyeHeight());
+		context.getInput().releaseKey(options -> options.keyShift);
+		context.waitTicks(10);
+		return new CameraPath(path, eyes);
+	}
+
+	private static double cameraHeight(final ClientGameTestContext context) {
+		return context.computeOnClient(client -> {
+			Camera camera = client.gameRenderer.mainCamera();
+			((CameraInvoker) camera).versionTest$alignWithEntity(1.0F);
+			return camera.position().y - client.player.getY();
+		});
+	}
+
+	/** See {@link #sneakPath}. */
+	record CameraPath(List<Double> heights, double eyes) {
 	}
 
 	/**

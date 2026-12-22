@@ -17,11 +17,15 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.zombie.Husk;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -43,6 +47,8 @@ final class CombatScenarios {
 	static final String KNOCKBACK_SWORD = "minecraft:iron_sword[minecraft:enchantments={\"minecraft:knockback\":1}]";
 	private static final float EAST = -90.0F;
 	private static final float WEST = 90.0F;
+	private static final int HUNGRY_FOOD = 10;
+	private static final int PEACEFUL_TICKS = 45;
 	private static final float HURT_HEALTH = 10.0F;
 	private static final int FULL_FOOD = 20;
 	private static final float FULL_SATURATION = 5.0F;
@@ -291,6 +297,53 @@ final class CombatScenarios {
 			player.getFoodData().setSaturation(FULL_SATURATION);
 			return result;
 		});
+	}
+
+	/**
+	 * Sets the player to 10 health, 10 food, and no saturation in a peaceful world, waits 45 ticks, and then reads what the
+	 * difficulty did. The player is back to full health and food, and the world to normal difficulty, afterwards.
+	 */
+	static PeacefulFood peaceful(final ClientGameTestContext context, final TestServerContext server) {
+		server.runCommand("difficulty peaceful");
+		server.runOnServer(minecraft -> {
+			ServerPlayer player = player(minecraft);
+			player.setHealth(HURT_HEALTH);
+			player.getFoodData().setFoodLevel(HUNGRY_FOOD);
+			player.getFoodData().setSaturation(0.0F);
+		});
+		context.waitTicks(PEACEFUL_TICKS);
+		PeacefulFood result = server.computeOnServer(minecraft -> {
+			ServerPlayer player = player(minecraft);
+			PeacefulFood food = new PeacefulFood(player.getHealth() - HURT_HEALTH, player.getFoodData().getFoodLevel() - HUNGRY_FOOD,
+					player.getFoodData().getSaturationLevel());
+			player.setHealth(player.getMaxHealth());
+			player.getFoodData().setFoodLevel(FULL_FOOD);
+			player.getFoodData().setSaturation(FULL_SATURATION);
+			return food;
+		});
+		server.runCommand("difficulty normal");
+		return result;
+	}
+
+	/** What peaceful difficulty gave the player: health, food, and saturation. */
+	record PeacefulFood(float healed, int food, float saturation) {
+	}
+
+	/**
+	 * An arrow, or a trident, in water at {@code water}, which starts at a speed of 0.1 without gravity.
+	 *
+	 * @return the share of its speed it keeps in a tick
+	 */
+	static double keptInWater(final Level level, final BlockPos water, final EntityType<? extends AbstractArrow> type) {
+		AbstractArrow arrow = type.create(level, EntitySpawnReason.COMMAND);
+		arrow.setPos(Vec3.atCenterOf(water));
+		arrow.setNoGravity(true);
+		arrow.setDeltaMovement(0.1, 0.0, 0.0);
+		// The first tick finds out that the arrow is in water.
+		arrow.tick();
+		double before = arrow.getDeltaMovement().x;
+		arrow.tick();
+		return arrow.getDeltaMovement().x / before;
 	}
 
 	/** The player eats an enchanted golden apple, without any effect before; the effects are cleared afterwards. */

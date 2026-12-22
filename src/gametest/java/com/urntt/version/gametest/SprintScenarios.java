@@ -133,7 +133,8 @@ final class SprintScenarios {
 
 	/**
 	 * Open ground: the player jumps and double-taps forward in the air, and then, standing, double-taps forward with a
-	 * tap of backward between the two taps, and with a tap of sneak and a tick at rest.
+	 * tap of backward between the two taps, and with a tap of sneak and a tick at rest. Then the player walks while
+	 * drawing a bow, lets go of it, and taps forward once, and walks while tapping sneak twice.
 	 */
 	static DoubleTaps doubleTaps(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
 		openRun(context, server, base);
@@ -162,14 +163,65 @@ final class SprintScenarios {
 		context.waitTick();
 		boolean acrossSneak = context.computeOnClient(client -> client.player.isSprinting());
 		stop(context);
-		return new DoubleTaps(inAir, acrossBackward, acrossSneak);
+
+		openRun(context, server, base);
+		CombatScenarios.holdItem(context, server, "minecraft:bow");
+		server.runCommand("give @p minecraft:arrow");
+		context.getInput().holdKey(options -> options.keyUp);
+		context.getInput().holdKey(options -> options.keyUse);
+		context.waitFor(client -> client.player.isUsingItem(), TIMEOUT_TICKS);
+		context.waitTicks(2);
+		context.getInput().releaseKey(options -> options.keyUse);
+		context.waitTicks(2);
+		context.getInput().releaseKey(options -> options.keyUp);
+		context.waitTick();
+		context.getInput().holdKey(options -> options.keyUp);
+		context.waitTick();
+		boolean afterItem = context.computeOnClient(client -> client.player.isSprinting());
+		stop(context);
+		CombatScenarios.holdItem(context, server, "minecraft:air");
+		server.runCommand("clear @p");
+
+		openRun(context, server, base);
+		context.getInput().holdKey(options -> options.keyUp);
+		// Pressing forward is a tap itself, so wait until it is too old to count.
+		context.waitTicks(10);
+		tap(context, options -> options.keyShift);
+		context.waitTick();
+		tap(context, options -> options.keyShift);
+		context.waitTicks(2);
+		boolean releasingSneak = context.computeOnClient(client -> client.player.isSprinting());
+		stop(context);
+		return new DoubleTaps(inAir, acrossBackward, acrossSneak, afterItem, releasingSneak);
 	}
 
 	/**
 	 * Whether double-tapping forward started sprinting in the air, and on the ground across a tap of backward and across
-	 * a tap of sneak.
+	 * a tap of sneak; whether a single tap did right after an item's use; and whether tapping sneak twice did.
 	 */
-	record DoubleTaps(boolean inAir, boolean acrossBackward, boolean acrossSneak) {
+	record DoubleTaps(boolean inAir, boolean acrossBackward, boolean acrossSneak, boolean afterItem, boolean releasingSneak) {
+	}
+
+	/** How fast the player flies east, high above the run, after sprinting for two seconds, in blocks per tick. */
+	static double flyingSpeed(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		server.runCommand("gamemode creative @p");
+		teleport(context, server, Vec3.atBottomCenterOf(base.offset(-8, 20, 20)), EAST);
+		context.runOnClient(client -> {
+			client.player.getAbilities().flying = true;
+			client.player.onUpdateAbilities();
+		});
+		try {
+			context.getInput().holdKey(options -> options.keyUp);
+			context.runOnClient(client -> client.player.setSprinting(true));
+			context.waitTicks(40);
+			return context.computeOnClient(client -> client.player.isSprinting() && client.player.getAbilities().flying
+					? client.player.position().subtract(client.player.oldPosition()).horizontalDistance() : 0.0);
+		} finally {
+			stop(context);
+			openRun(context, server, base);
+			server.runCommand("gamemode survival @p");
+			context.waitFor(client -> !client.player.getAbilities().flying && client.player.onGround(), TIMEOUT_TICKS);
+		}
 	}
 
 	/** Holds a key for one tick and releases it for one. */

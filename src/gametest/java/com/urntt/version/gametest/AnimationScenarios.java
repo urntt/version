@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
@@ -45,6 +46,12 @@ final class AnimationScenarios {
 	private static final int DRAW_TICKS = 3;
 	/** Ticks in which a lowered hand is back up, less than it takes until a held use key uses an item again. */
 	private static final int DIP_TICKS = 3;
+
+	/** Ticks in which a command's change arrives and lowers the hand. */
+	private static final int CHANGE_TICKS = 8;
+	/** How far the player looks up while blocking, in degrees. */
+	static final float BLOCKING_LOOK_UP = 25.0F;
+	private static final int BLOCK_TICKS = 20;
 
 	/** Ticks after which a bow is drawn fully and the first-person view has settled. */
 	private static final int BOW_TICKS = 40;
@@ -230,6 +237,84 @@ final class AnimationScenarios {
 		context.getInput().releaseKey(options -> options.keyUse);
 		context.waitTicks(DIP_TICKS);
 		return lowest;
+	}
+
+	/**
+	 * The lowest height of the first-person main hand (1 is up) in the ticks after the item in it changed: its count, its
+	 * name, its wear, and its kind, and after switching to a slot with the same item that is more worn.
+	 */
+	record ItemChanges(float count, float name, float wear, float otherItem, float otherSlot) {
+	}
+
+	static ItemChanges itemChanges(final ClientGameTestContext context, final TestServerContext server) {
+		float count = changeDip(context, server, "minecraft:dirt 5", "minecraft:dirt 6");
+		float name = changeDip(context, server, "minecraft:dirt 5", "minecraft:dirt[minecraft:custom_name=\"Earth\"] 5");
+		float wear = changeDip(context, server, "minecraft:iron_shovel", "minecraft:iron_shovel[minecraft:damage=3]");
+		float otherItem = changeDip(context, server, "minecraft:dirt 5", "minecraft:stone 5");
+		CombatScenarios.holdItem(context, server, "minecraft:iron_shovel");
+		server.runCommand("item replace entity @p hotbar.1 with minecraft:iron_shovel[minecraft:damage=3]");
+		context.waitFor(client -> !client.player.getInventory().getItem(1).isEmpty()
+				&& CombatScenarios.mainHandHeight(client) == 1.0F);
+		context.runOnClient(client -> client.player.getInventory().setSelectedSlot(1));
+		float otherSlot = lowestHand(context);
+		context.runOnClient(client -> client.player.getInventory().setSelectedSlot(0));
+		server.runCommand("clear @p");
+		context.waitFor(client -> client.player.getInventory().isEmpty());
+		return new ItemChanges(count, name, wear, otherItem, otherSlot);
+	}
+
+	private static float changeDip(final ClientGameTestContext context, final TestServerContext server, final String before,
+			final String after) {
+		CombatScenarios.holdItem(context, server, before);
+		context.waitFor(client -> CombatScenarios.mainHandHeight(client) == 1.0F);
+		ItemStack held = context.computeOnClient(client -> client.player.getMainHandItem().copy());
+		server.runCommand("item replace entity @p weapon.mainhand with " + after);
+		float lowest = 1.0F;
+		for (int tick = 0; tick < CHANGE_TICKS; tick++) {
+			context.waitTick();
+			lowest = Math.min(lowest, context.computeOnClient(CombatScenarios::mainHandHeight));
+		}
+		check(context.computeOnClient(client -> !ItemStack.matches(held, client.player.getMainHandItem())), "the client should "
+				+ "have received " + after);
+		return lowest;
+	}
+
+	private static float lowestHand(final ClientGameTestContext context) {
+		float lowest = 1.0F;
+		for (int tick = 0; tick < DIP_TICKS; tick++) {
+			context.waitTick();
+			lowest = Math.min(lowest, context.computeOnClient(CombatScenarios::mainHandHeight));
+		}
+		context.waitTicks(DIP_TICKS);
+		return lowest;
+	}
+
+	/** The pose of the player's own right hand, drawn from outside, while blocking with {@code item} and looking up. */
+	static HeldItemPoses.Pose blockingPose(final ClientGameTestContext context, final TestServerContext server,
+			final BlockPos spot, final String item) {
+		teleport(context, server, Vec3.atBottomCenterOf(spot), EAST);
+		context.runOnClient(client -> {
+			client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+			client.player.setXRot(-BLOCKING_LOOK_UP);
+		});
+		CombatScenarios.holdItem(context, server, item);
+		context.getInput().holdKey(options -> options.keyUse);
+		context.waitFor(client -> client.player.isUsingItem());
+		// A shield is raised after a few ticks, and the body turns to where the head looks.
+		context.waitTicks(BLOCK_TICKS);
+		HeldItemPoses.clear();
+		context.waitTicks(DRAW_TICKS);
+		HeldItemPoses.Pose pose = context.computeOnClient(client -> HeldItemPoses.of(client.player.getId()));
+		check(pose != null, "the player's own hand should have been drawn");
+		context.getInput().releaseKey(options -> options.keyUse);
+		context.waitFor(client -> !client.player.isUsingItem());
+		context.runOnClient(client -> {
+			client.options.setCameraType(CameraType.FIRST_PERSON);
+			client.player.setXRot(0.0F);
+		});
+		server.runCommand("clear @p");
+		context.waitFor(client -> client.player.getInventory().isEmpty());
+		return pose;
 	}
 
 	/** The vertical offset the game draws the entity with network id {@code id}, or the local player for -1, at. */

@@ -25,6 +25,8 @@ public final class VersionCameraGameTest implements FabricClientGameTest {
 	/** How close the cinematic camera's turn must be: the yaw is a float near 90 degrees, kept to about 8.0E-6. */
 	private static final double CINEMATIC_TOLERANCE = 1.0E-5;
 
+	private static final double STANDING_EYES = 1.62F;
+
 	@Override
 	public void runTest(final ClientGameTestContext context) {
 		TestSupport.resetConfig(context);
@@ -91,6 +93,20 @@ public final class VersionCameraGameTest implements FabricClientGameTest {
 		CameraScenarios.Eyes old = CameraScenarios.startSneaking(context, server, base);
 		LOGGER.info("Camera height and eye height when sneaking starts, with 1.8.9's camera: {}", old);
 		check(Math.abs(old.camera() - old.player()) < TOLERANCE, "with 1.8.9's camera it should be at the eye height at once, but " + old);
+
+		setVersion(context, Features.SNEAK_CAMERA, GameVersion.V1_7_10);
+		CameraScenarios.CameraPath down = CameraScenarios.sneakPath(context, server, base, true, 2);
+		CameraScenarios.CameraPath up = CameraScenarios.sneakPath(context, server, base, false, 4);
+		LOGGER.info("Camera heights at the end of each tick with 1.7.10's camera, starting to sneak: {}, and stopping: {}", down, up);
+		check(Math.abs(down.heights().getFirst() - STANDING_EYES) < TOLERANCE, "the camera should start at the standing eyes, but " + down);
+		check(Math.abs(down.heights().get(1) - down.eyes()) < TOLERANCE, "1.7.10's camera should be down after a tick, but " + down);
+		double left = up.eyes() - up.heights().getFirst();
+		check(Math.abs(up.eyes() - STANDING_EYES) < TOLERANCE && left > 0.05, "the camera should start below the eyes, but " + up);
+		for (int tick = 1; tick < up.heights().size(); tick++) {
+			left *= 0.4;
+			check(Math.abs(up.eyes() - up.heights().get(tick) - left) < TOLERANCE, "1.7.10's camera should be " + left
+					+ " below the eyes " + tick + " ticks after stopping to sneak, but " + up);
+		}
 		setVersion(context, Features.SNEAK_CAMERA, GameVersion.CURRENT);
 	}
 

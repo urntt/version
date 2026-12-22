@@ -21,9 +21,11 @@
 		"GuiGraphicsExtractorMixin",
 		"GuiSpriteRecorderMixin",
 		"ItemInHandLayerRecorderMixin",
+		"LegacyGlintClockMixin",
 		"LocalPlayerAccessor",
 		"MouseHandlerAccessor",
 		"SpawnerRendererRecorderMixin",
+		"TextureTransformClockMixin",
 		"TheEndPortalRendererRecorderMixin",
 		"WindowAccessor"
 	],

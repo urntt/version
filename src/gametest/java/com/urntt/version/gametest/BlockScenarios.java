@@ -50,8 +50,8 @@ final class BlockScenarios {
 	private static final double HALF_WIDTH = 0.3;
 	/** Ticks for a packet to reach the other side and its answer to come back. */
 	private static final int SETTLE_TICKS = 5;
-	/** The levels of Mining Fatigue measured, I to IV. */
-	static final int FATIGUE_LEVELS = 4;
+	/** The levels of Mining Fatigue measured, I to VI: two past 1.7.10's last level that lets the player break blocks. */
+	static final int FATIGUE_LEVELS = 6;
 	/**
 	 * How high up a block's side the slab course clicks: above the middle, which puts a slab in the top half, but in the
 	 * sixteenth that starts at the middle.
@@ -187,7 +187,7 @@ final class BlockScenarios {
 	record Fatigue(float[] client, float[] server) {
 	}
 
-	/** Measures the speeds of breaking stone by hand, standing at {@code spot}, with Mining Fatigue I to IV. */
+	/** Measures the speeds of breaking stone by hand, standing at {@code spot}, with Mining Fatigue I to VI. */
 	static Fatigue fatigued(final ClientGameTestContext context, final TestServerContext server, final BlockPos spot) {
 		teleport(context, server, Vec3.atBottomCenterOf(spot), EAST);
 		CombatScenarios.holdItem(context, server, "minecraft:air");

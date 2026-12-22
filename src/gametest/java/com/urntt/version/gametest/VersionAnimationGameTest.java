@@ -21,6 +21,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.joml.Matrix3f;
+import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -54,6 +55,13 @@ public final class VersionAnimationGameTest implements FabricClientGameTest {
 	private static final float STRETCH_TOLERANCE = 1.0E-4F;
 	/** The drop vanilla draws a crouching player with. */
 	private static final double CROUCH_DROP = 2.0 / 16.0;
+	/** How far a crouching player's model moves down since 1.8, which 1.7.10 did not: 3.2/16 at a scale of 0.9375. */
+	private static final double MODEL_DROP = 0.1875;
+	/** How far a blocking arm is raised, and turned in since 1.8, in radians, and how far it sways while standing. */
+	private static final double BLOCKING_RAISE = 0.9424779;
+	private static final double BLOCKING_TURN = 0.5235988;
+	private static final double ARM_TOLERANCE = 0.07;
+	private static final float SWORD_TOLERANCE = 1.0E-4F;
 
 	private static final ItemDisplayContext FIRST_RIGHT = ItemDisplayContext.FIRST_PERSON_RIGHT_HAND;
 	private static final ItemDisplayContext FIRST_LEFT = ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
@@ -89,6 +97,7 @@ public final class VersionAnimationGameTest implements FabricClientGameTest {
 	private static final ItemTransform BLOCK_THIRD = AnimationScenarios.transform(75, 45, 0, 0, 2.5F, 0, 0.375F);
 	private static final ItemTransform THIN_THIRD = AnimationScenarios.transform(75, 45, 0, 0, 2.5F, 2, 0.375F);
 	private static final ItemTransform CARPET_THIRD_1_8_9 = legacyBlockThird(0, 2.5F, 2.5F);
+	private static final ItemTransform FLAT_THIRD_1_7_10 = AnimationScenarios.transform(15.4992F, -11.3468F, 14.9551F, -1.6296F, 2.7332F, 1.5492F, 0.5625F);
 
 	private static final List<Case> CASES_1_8_9 = List.of(
 			new Case("fishing_rod", FIRST_RIGHT, ROD_FIRST, ROD_FIRST_1_8_9),
@@ -148,6 +157,33 @@ public final class VersionAnimationGameTest implements FabricClientGameTest {
 			new Case("diamond_sword", THIRD_RIGHT, HANDHELD_THIRD, HANDHELD_THIRD),
 			new Case("apple", THIRD_RIGHT, GENERATED_THIRD, GENERATED_THIRD));
 
+	/**
+	 * 1.7.10's third-person transforms, converted from its own sequence ({@code PlayerRenderer.renderMore} and
+	 * {@code ItemInHandRenderer.render}) in the same way.
+	 */
+	private static final List<Case> CASES_THIRD_1_7_10 = List.of(
+			new Case("apple", THIRD_RIGHT, GENERATED_THIRD, FLAT_THIRD_1_7_10),
+			new Case("apple", THIRD_LEFT, GENERATED_THIRD, FLAT_THIRD_1_7_10),
+			new Case("blaze_rod", THIRD_RIGHT, HANDHELD_THIRD, FLAT_THIRD_1_7_10),
+			new Case("diamond_sword", THIRD_RIGHT, HANDHELD_THIRD,
+					AnimationScenarios.transform(170, -85, -155, 0.1903F, 3.1904F, 2.1609F, 0.9375F)),
+			new Case("fishing_rod", THIRD_RIGHT, ROD_THIRD,
+					AnimationScenarios.transform(10, 85, 25, -0.1903F, 3.1904F, 1.8391F, 0.9375F)),
+			new Case("bow", THIRD_RIGHT, AnimationScenarios.transform(-80, 260, -40, -1, -2, 2.5F, 0.9F),
+					AnimationScenarios.transform(103.5943F, -68.5819F, 137.7243F, -1.9384F, -2.1179F, 3.1609F, 0.9375F)),
+			new Case("stone", THIRD_RIGHT, BLOCK_THIRD, blockThird1_7_10(45, 2, 0)),
+			new Case("oak_stairs", THIRD_RIGHT, BLOCK_THIRD, blockThird1_7_10(45, 2, 0)),
+			new Case("oak_stairs", THIRD_LEFT, AnimationScenarios.transform(75, -135, 0, 0, 2.5F, 0, 0.375F),
+					blockThird1_7_10(-135, 2, 0)),
+			new Case("furnace", THIRD_RIGHT, BLOCK_THIRD, AnimationScenarios.transform(-110, -45, 180, 0, 2, 0, 0.375F)),
+			new Case("oak_fence", THIRD_RIGHT, BLOCK_THIRD, blockThird1_7_10(-45, 2, 0)),
+			new Case("anvil", THIRD_RIGHT, BLOCK_THIRD, blockThird1_7_10(-45, 2, 0)),
+			new Case("chest", THIRD_RIGHT, AnimationScenarios.transform(75, 315, 0, 0, 2.5F, 0, 0.375F),
+					blockThird1_7_10(45, 2, 0)),
+			new Case("oak_trapdoor", THIRD_RIGHT, THIN_THIRD, blockThird1_7_10(45, 2.8337F, 2.2905F)),
+			new Case("stone_pressure_plate", THIRD_RIGHT, THIN_THIRD, blockThird1_7_10(45, 2.9619F, 2.6429F)),
+			new Case("white_carpet", THIRD_RIGHT, THIN_THIRD, blockThird1_7_10(45, 2, 0)));
+
 	/** Flat items whose models have a left-hand transform of their own, so both hands hold them as mirror images. */
 	private static final List<String> MIRRORED = List.of("diamond_sword", "fishing_rod", "bow", "blaze_rod");
 
@@ -162,11 +198,15 @@ public final class VersionAnimationGameTest implements FabricClientGameTest {
 
 			checkHeldItems(context, CASES_1_8_9, GameVersion.V1_8_9, List.of(Features.FIRST_PERSON_ITEMS, Features.THIRD_PERSON_ITEMS));
 			checkHeldItems(context, CASES_1_7_10, GameVersion.V1_7_10, List.of(Features.FIRST_PERSON_ITEMS));
+			checkHeldItems(context, CASES_THIRD_1_7_10, GameVersion.V1_7_10, List.of(Features.THIRD_PERSON_ITEMS));
 			checkBothHands(context);
 			checkEveryItem(context);
 			checkBowStretch(context, server, base.offset(0, 0, 4));
 			checkSwingWhileUsing(context, server, base.offset(0, 0, 4));
 			checkUseDip(context, server, base.offset(0, 0, 4));
+			checkHeldCount(context, server);
+			checkBlockingArm(context, server, base.offset(0, 0, 4));
+			checkCastRod(context, server, base.offset(0, 0, 4));
 			AnimationScenarios.Mannequins mannequins = AnimationScenarios.summonMannequins(context, server, base);
 			try {
 				checkHandOffsets(context, mannequins);
@@ -210,8 +250,7 @@ public final class VersionAnimationGameTest implements FabricClientGameTest {
 	private static void checkBothHands(final ClientGameTestContext context) {
 		for (GameVersion version : List.of(GameVersion.CURRENT, GameVersion.V1_8_9, GameVersion.V1_7_10)) {
 			setVersion(context, Features.FIRST_PERSON_ITEMS, version);
-			setVersion(context, Features.THIRD_PERSON_ITEMS,
-					Features.THIRD_PERSON_ITEMS.supports(version) ? version : GameVersion.CURRENT);
+			setVersion(context, Features.THIRD_PERSON_ITEMS, version);
 			for (String item : MIRRORED) {
 				double first = AnimationScenarios.mirrorError(context, item, FIRST_RIGHT, FIRST_LEFT);
 				double third = AnimationScenarios.mirrorError(context, item, THIRD_RIGHT, THIRD_LEFT);
@@ -231,9 +270,6 @@ public final class VersionAnimationGameTest implements FabricClientGameTest {
 		List<String> items = BuiltInRegistries.ITEM.keySet().stream().map(Identifier::getPath).toList();
 		for (GameVersion version : List.of(GameVersion.V1_8_9, GameVersion.V1_7_10)) {
 			for (Feature feature : List.of(Features.FIRST_PERSON_ITEMS, Features.THIRD_PERSON_ITEMS)) {
-				if (!feature.supports(version)) {
-					continue;
-				}
 				boolean first = feature == Features.FIRST_PERSON_ITEMS;
 				List<String> right = changedItems(context, items, first ? FIRST_RIGHT : THIRD_RIGHT, feature, version);
 				List<String> left = changedItems(context, items, first ? FIRST_LEFT : THIRD_LEFT, feature, version);
@@ -358,6 +394,78 @@ public final class VersionAnimationGameTest implements FabricClientGameTest {
 				+ "creative mode for a click on a block, but " + old);
 	}
 
+	private static void checkHeldCount(final ClientGameTestContext context, final TestServerContext server) {
+		AnimationScenarios.ItemChanges current = AnimationScenarios.itemChanges(context, server);
+		setVersion(context, Features.HELD_COUNT, GameVersion.V1_7_10);
+		AnimationScenarios.ItemChanges old = AnimationScenarios.itemChanges(context, server);
+		setVersion(context, Features.HELD_COUNT, GameVersion.CURRENT);
+		LOGGER.info("Lowest first-person hand height in the ticks after the held item changed, current and 1.7.10: {} and {}",
+				current, old);
+		check(current.count() < 0.5F && current.name() < 0.5F && current.otherItem() < 0.5F, "the current hand should dip for "
+				+ "another count, name, and item, but " + current);
+		check(current.wear() == 1.0F && current.otherSlot() == 1.0F, "the current hand should stay up when its item wears and "
+				+ "for a slot with the same item but more worn, but " + current);
+		check(old.count() == 1.0F && old.name() == 1.0F && old.wear() == 1.0F, "1.7.10's hand should stay up for another count "
+				+ "and name of the same item and when it wears, but " + old);
+		check(old.otherItem() < 0.5F && old.otherSlot() < 0.5F, "1.7.10's hand should dip for another item, and for a slot with "
+				+ "the same item but more worn, but " + old);
+	}
+
+	/** The arm and the sword of a player who blocks while looking up, seen from outside. */
+	private static void checkBlockingArm(final ClientGameTestContext context, final TestServerContext server,
+			final BlockPos spot) {
+		setVersion(context, Features.SWORD_BLOCK, GameVersion.V1_8_9);
+		HeldItemPoses.Pose current = AnimationScenarios.blockingPose(context, server, spot, "minecraft:iron_sword");
+		setVersion(context, Features.THIRD_PERSON_ITEMS, GameVersion.V1_8_9);
+		HeldItemPoses.Pose old = AnimationScenarios.blockingPose(context, server, spot, "minecraft:iron_sword");
+		setVersion(context, Features.THIRD_PERSON_ITEMS, GameVersion.V1_7_10);
+		HeldItemPoses.Pose older = AnimationScenarios.blockingPose(context, server, spot, "minecraft:iron_sword");
+		HeldItemPoses.Pose shield = AnimationScenarios.blockingPose(context, server, spot, "minecraft:shield");
+		setVersion(context, Features.THIRD_PERSON_ITEMS, GameVersion.CURRENT);
+		setVersion(context, Features.SWORD_BLOCK, GameVersion.CURRENT);
+		LOGGER.info("How far a blocking arm is turned around X and Y, in radians, while its player looks up by {} degrees, "
+				+ "current, 1.8.9, 1.7.10, and 1.7.10 with a shield: {}, {}, {}, and {}", AnimationScenarios.BLOCKING_LOOK_UP,
+				current.armTurn(), old.armTurn(), older.armTurn(), shield.armTurn());
+		double lookUp = Math.toRadians(AnimationScenarios.BLOCKING_LOOK_UP);
+		checkArm(current, -BLOCKING_RAISE - lookUp, -BLOCKING_TURN, "the current arm that blocks with a sword");
+		checkArm(old, -BLOCKING_RAISE, -BLOCKING_TURN, "1.8.9's arm that blocks with a sword");
+		checkArm(older, -BLOCKING_RAISE, 0.0, "1.7.10's arm that blocks with a sword");
+		checkArm(shield, -BLOCKING_RAISE - lookUp, -BLOCKING_TURN, "the arm that blocks with a shield, which 1.7.10 did not have,");
+
+		// 1.7.10's own sequence of transforms from the hand to the blocking sword, and the current ones from the hand to where
+		// an item starts, which the sword's display transform assumes.
+		Matrix4f hand = new Matrix4f().translate(-1.0F / 16.0F, 7.0F / 16.0F, 1.0F / 16.0F);
+		Matrix4f start = new Matrix4f().rotateX(-90.0F * Mth.DEG_TO_RAD).rotateY(180.0F * Mth.DEG_TO_RAD)
+				.translate(1.0F / 16.0F, 2.0F / 16.0F, -10.0F / 16.0F);
+		Matrix4f expected = new Matrix4f(hand).translate(0.05F, 0.0F, -0.1F).rotateY(-50.0F * Mth.DEG_TO_RAD)
+				.rotateX(-10.0F * Mth.DEG_TO_RAD).rotateZ(-60.0F * Mth.DEG_TO_RAD).mul(new Matrix4f(hand).invert()).mul(start);
+		check(current.itemFromHand().equals(start, SWORD_TOLERANCE) && shield.itemFromHand().equals(start, SWORD_TOLERANCE),
+				"a blocking sword now and a shield should not be turned in the hand, but they are drawn from "
+						+ current.itemFromHand() + " and " + shield.itemFromHand());
+		// 1.8.9 held items half a pixel further out in slim arms, which another test measures.
+		check(old.itemFromHand().get3x3(new Matrix3f()).equals(start.get3x3(new Matrix3f()), SWORD_TOLERANCE),
+				"1.8.9's blocking sword should not be turned in the hand, but is drawn from " + old.itemFromHand());
+		check(older.itemFromHand().equals(expected, SWORD_TOLERANCE), "1.7.10's blocking sword should be drawn from " + expected
+				+ " in the hand's frame, but is from " + older.itemFromHand());
+	}
+
+	private static void checkArm(final HeldItemPoses.Pose pose, final double expectedX, final double expectedY, final String what) {
+		check(Math.abs(pose.armTurn().x() - expectedX) < ARM_TOLERANCE && Math.abs(pose.armTurn().y() - expectedY) < ARM_TOLERANCE,
+				what + " should be turned by " + expectedX + " and " + expectedY + " around X and Y, but is by " + pose.armTurn());
+	}
+
+	private static void checkCastRod(final ClientGameTestContext context, final TestServerContext server, final BlockPos spot) {
+		VisualScenarios.castRod(context, server, spot);
+		String current = VisualScenarios.shownInHand(context);
+		setVersion(context, Features.THIRD_PERSON_ITEMS, GameVersion.V1_7_10);
+		String old = VisualScenarios.shownInHand(context);
+		setVersion(context, Features.THIRD_PERSON_ITEMS, GameVersion.CURRENT);
+		VisualScenarios.reelIn(context, server);
+		LOGGER.info("What a player with a cast fishing rod holds in third person, current and 1.7.10: {} and {}", current, old);
+		check(current.contains("fishing_rod"), "a cast fishing rod should be drawn as one, but was " + current);
+		check(old.equals("item/stick"), "1.7.10 should draw a cast fishing rod as a stick, but drew " + old);
+	}
+
 	private static void checkHandOffsets(final ClientGameTestContext context, final AnimationScenarios.Mannequins mannequins) {
 		HeldItemPoses.Pose[] current = AnimationScenarios.handPoses(context, mannequins);
 		setVersion(context, Features.SNEAK_HELD_ITEM, GameVersion.V1_8_9);
@@ -404,19 +512,29 @@ public final class VersionAnimationGameTest implements FabricClientGameTest {
 		setVersion(context, Features.OWN_SNEAK_OFFSET, GameVersion.V1_8_9);
 		double old = AnimationScenarios.renderOffsetY(context, -1);
 		double oldOther = AnimationScenarios.renderOffsetY(context, mannequins.wideCrouching());
+		setVersion(context, Features.OWN_SNEAK_OFFSET, GameVersion.V1_7_10);
+		double oldest = AnimationScenarios.renderOffsetY(context, -1);
+		double oldestOther = AnimationScenarios.renderOffsetY(context, mannequins.wideCrouching());
 		setVersion(context, Features.OWN_SNEAK_OFFSET, GameVersion.CURRENT);
 		context.getInput().releaseKey(options -> options.keyShift);
 		LOGGER.info("Vertical render offset of the player's own sneaking body and of a crouching mannequin, current: {} and {};"
-				+ " 1.8.9: {} and {}", current, currentOther, old, oldOther);
+				+ " 1.8.9: {} and {}; 1.7.10: {} and {}", current, currentOther, old, oldOther, oldest, oldestOther);
 		checkClose(current, -CROUCH_DROP, "the current offset of the player's own sneaking body");
 		checkClose(currentOther, -CROUCH_DROP, "the current offset of a crouching mannequin");
 		checkClose(old, 0.0, "1.8.9's offset of the player's own sneaking body");
 		checkClose(oldOther, -CROUCH_DROP, "1.8.9's offset of a crouching mannequin, which is not the player");
+		checkClose(oldest, MODEL_DROP, "1.7.10's offset of the player's own sneaking body");
+		checkClose(oldestOther, MODEL_DROP - CROUCH_DROP, "1.7.10's offset of a crouching mannequin");
 	}
 
 	/** 1.7.10's transform of a block in first person, converted, at {@code up} sixteenths up. */
 	private static ItemTransform blockFirst1_7_10(final float turn, final float up) {
 		return AnimationScenarios.transform(0, turn, 0, 0, up, 0, 0.4F);
+	}
+
+	/** 1.7.10's transform of a block in third person, converted, turned by {@code turn} and at a translation in sixteenths. */
+	private static ItemTransform blockThird1_7_10(final float turn, final float y, final float z) {
+		return AnimationScenarios.transform(70, turn, 0, 0, y, z, 0.375F);
 	}
 
 	/** 1.8.9's transform of a flat item in third person, converted: turned around, at {@code up} sixteenths up. */

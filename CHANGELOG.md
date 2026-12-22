@@ -10,6 +10,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - All 1.7.10 preset: sets every feature to how 1.7.10 behaved.
 - Knockback, with a 1.7.10 version: 1.7.10 worked like 1.8.9, but the server kept the speed of a player who was hit, so the hits of a combo add up and push further.
+- Step-Up, with a 1.7.10 version: 1.7.10 only stepped onto blocks up to 0.5 blocks high instead of 0.6.
+- Sprint: Double Tap, with a 1.7.10 version: in 1.7.10, letting go of the sneak key twice while walking forward started sprinting too.
+- Sneak Eye Height, with a 1.7.10 version: in 1.7.10 the eyes stayed at 1.62 blocks on the server, so arrows started above the crosshair.
+- Sneak Camera, with a 1.7.10 version: 1.7.10 moved the camera down within a tick and back up over a few ticks.
+- Sprint-Flying: in 1.7.10, sprinting did not make players fly faster.
+- Delay After a Miss: in 1.7.10, a click that hit nothing did not stop the attack key from mining for 10 ticks.
+- Blocks Behind Entities: in 1.7.10, an entity out of reach did not keep the player from targeting the block behind it.
+- Mob Movement: in 1.7.10, the client moved mobs by their speed itself, so they flew off at once when they were hit.
+- Mining Fatigue, with a 1.7.10 version: in 1.7.10, each level took away 20% of the breaking speed.
+- Carpets and Cakes: in 1.7.10, players stood on the block below a carpet, and cakes were 7/16 of a block high.
+- Arrows in Water: in 1.7.10, arrows kept 80% of their speed each tick in water instead of 60%.
+- Food in Peaceful: in 1.7.10, peaceful difficulty did not restore food.
+- Held Items in Third Person, with a 1.7.10 version: in 1.7.10, every item sat differently in the hand, and a fishing rod that was cast looked like a stick.
+- Sneaking Bodies (previously Own Sneaking Body), with a 1.7.10 version: in 1.7.10, sneaking players were drawn 3/16 of a block higher than in 1.8.9.
+- Hand on Item Changes: in 1.7.10, the first-person hand stayed up when the count, name, or enchantments of the item in it changed.
+- Fishing Line: 1.7.10 and 1.8.9 started the line at a fixed point near the eyes in first person, whatever the field of view.
+- Hurt Tint: in 1.7.10, hurt mobs and players turned 40% red instead of 30%.
+- Enchantment Glint: 1.7.10 and 1.8.9 drew two layers of upright stripes that moved against each other, wider and dimmer on held items and brighter in screens in 1.7.10.
+
+### Changed
+
+- Held Items in Third Person: with 1.8.9, arms that block with a sword no longer follow the head.
 
 ## [1.0.0+26.4.1] - 2026-12-22
 

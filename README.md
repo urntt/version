@@ -96,9 +96,11 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Beacon Beam | Display | A beacon's glow is wider, the beam turns a little slower, keeps its width from afar, and ends at the top of the world. | It widens from afar and reaches far into the sky. |
 | End Portal Surface | Display | Sixteen layers on the portal's top only, whose texture shifts as you move, as if they lay deep below. | A pattern fixed on the screen, on the top and the bottom. |
 | Held Items in First Person | Display | Fishing rods are held like other items, a little higher; trapdoors and daylight detectors a little lower. It also offers 1.7.10, see below. | Fishing rods are held lower and further in. |
-| Held Items in Third Person | Display | Flat items in other players' and mobs' hands face the other way, bows are larger, and fishing rods, fences, fence gates, buttons, anvils, and carpets sit differently. | The positions since 1.9. |
+| Held Items in Third Person | Display | Flat items in other players' and mobs' hands face the other way, bows are larger, and fishing rods, fences, fence gates, buttons, anvils, and carpets sit differently. Arms that block with a sword do not follow the head. | The positions since 1.9. |
 | Sneaking Held Item | Display | A sneaking player's item slides along the arm, about half a pixel out of the hand. | It stays in the hand. |
-| Own Sneaking Body | Display | Your sneaking body is not drawn lower in third person and in the inventory; only other players are. | You are drawn 2/16 lower too. |
+| Sneaking Bodies | Display | Your sneaking body is not drawn lower in third person and in the inventory; only other players are. | You are drawn 2/16 lower too. |
+| Fishing Line | Display | In first person, the line starts at a fixed point near your eyes, whatever your field of view. | It starts at the tip of the rod on your screen. |
+| Enchantment Glint | Display | Two layers of upright stripes move quickly against each other over enchanted items and armor. | One slow pattern of crossed stripes. |
 | Hand Dip on Use | Display | Your hand only dips when a use changes the item or uses it up, so not when you block, eat, draw a bow, or cast a rod. | It dips at every use. |
 | Swing on Use | Display | Your arm only swings for clicks on blocks, fishing rods, and lighting creepers, so not when you throw an item, fill a bucket, or feed an animal. Other players still see it swing. | It swings for most uses. |
 | Swing on Drop | Display | Your arm does not swing when you drop an item. Other players still see it swing. | It swings. |
@@ -116,7 +118,25 @@ Most features behaved the same in 1.7.10 as in 1.8.9. The **All 1.7.10** preset 
 
 | Feature | Kind | 1.7.10 | 1.8.9 |
 | --- | --- | --- | --- |
+| Step-Up | Client feel | As in 1.8.9, but only onto blocks up to 0.5 high. | See above. |
+| Sprint: Double Tap | Client feel | As in 1.8.9, and letting go of sneak twice while walking works too. | See above. |
+| Sneak Eye Height | Server rule | 1.54 blocks for you, but 1.62 on the server, so your arrows start a little higher than you aim. | See above. |
+| Sprint-Flying | Client feel | Sprinting does not make you fly faster. | As now: twice as fast. |
+| Sneak Camera | Display | The camera moves down within a tick when you sneak, and back up over a few ticks. | See above. |
 | Knockback | Server rule | As in 1.8.9, but a player who is hit keeps the speed on the server, so the hits of a combo add up and push further. | The server takes a player's speed back after each hit. |
+| Arrows in Water | Server rule | Arrows keep 80% of their speed each tick in water, so they go twice as far. | As now: 60%. |
+| Food in Peaceful | Server rule | Peaceful difficulty only restores health. | As now: health and food. |
+| Delay After a Miss | Client feel | A click that hits nothing has no consequences. | As now: holding attack does nothing for 10 ticks afterwards, and a second click within the same tick is lost. |
+| Blocks Behind Entities | Client feel | When an entity out of reach is in front of a block within reach, you target the block. | As now: you target nothing. |
+| Mob Movement | Client feel | Your game moves mobs by their speed itself, so they fly off at once when they are hit, and the server corrects them. | As now: mobs only follow the server. |
+| Mining Fatigue | Server rule | Each level takes away 20% of the breaking speed, all of it from level V on. | See above. |
+| Carpets and Cakes | Server rule | Carpets have no height to stand on, and cakes are 7/16 high. | As now: 1/16 and 8/16. |
+| Held Items in Third Person | Display | Every item sits differently, a fishing rod that is cast looks like a stick, and arms that block with a sword do not follow the head. | See above. |
+| Sneaking Bodies | Display | As in 1.8.9, but everyone is drawn 3/16 higher, so other players stand on the ground. | See above. |
+| Hand on Item Changes | Display | Your hand stays up when the count, name, or enchantments of the item in it change, such as after picking up more blocks. | As now: it goes down and up again. |
+| Fishing Line | Display | In first person, the line starts further ahead of your eyes than in 1.8.9; in third person, slightly further from the body. | See above. |
+| Hurt Tint | Display | Hurt and dying mobs and players turn 40% red. | As now: 30%. |
+| Enchantment Glint | Display | The stripes are wide and dim on held items, and bright in screens. | See above. |
 | Mining While Using Items | Client feel | Holding attack keeps breaking blocks while you block, eat, or draw a bow, swinging your arm, and you can start to use an item while mining. | As now: mining stops while you use an item, and you cannot use one while mining. |
 | Swing While Using Items | Display | The first-person swing turns the item in its blocking, eating, or bow pose. | As now: the pose stays still. |
 | Held Items in First Person | Display | Items sit further left, most of all fishing rods and swords in a block-hit; blocks are turned by 90 degrees, so furnaces, pumpkins, and chests show their backs. | See above. |
@@ -323,9 +343,11 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 信标光柱 | 显示 | 信标的外层光晕更宽，光柱转得稍慢，远看不变宽，到世界顶部为止。 | 远处会变宽，一直延伸到很高的天上。 |
 | 末地传送门表面 | 显示 | 只在顶面画 16 层，图案随视角移动，像在很深的下面。 | 图案固定在屏幕上，顶面和底面都画。 |
 | 第一人称手持物品 | 显示 | 钓竿和其他物品拿法一样，稍高一些；活板门和阳光探测器稍低。它还提供 1.7.10，见下文。 | 钓竿拿得更低、更靠里。 |
-| 第三人称手持物品 | 显示 | 别的玩家和生物手里的平面物品朝向相反，弓更大，钓竿、栅栏、栅栏门、按钮、铁砧和地毯的拿法不同。 | 1.9 以来的拿法。 |
+| 第三人称手持物品 | 显示 | 别的玩家和生物手里的平面物品朝向相反，弓更大，钓竿、栅栏、栅栏门、按钮、铁砧和地毯的拿法不同。用剑格挡的手臂不跟着头转。 | 1.9 以来的拿法。 |
 | 潜行时的手持物品 | 显示 | 潜行玩家手里的物品沿手臂滑开，偏离手约半个像素。 | 物品留在手里。 |
-| 自己潜行时的身体 | 显示 | 第三人称和物品栏里，自己潜行时的身体不会画得更低，只有别的玩家会。 | 你自己也往下画 2/16 格。 |
+| 潜行时的身体 | 显示 | 第三人称和物品栏里，自己潜行时的身体不会画得更低，只有别的玩家会。 | 你自己也往下画 2/16 格。 |
+| 鱼线 | 显示 | 第一人称时，鱼线从眼睛附近的固定位置开始，不管视野多大。 | 从屏幕上钓竿的尖端开始。 |
+| 附魔光效 | 显示 | 附魔物品和盔甲上有两层竖条纹，朝不同方向快速移动。 | 一层缓慢移动的交叉条纹。 |
 | 使用物品时手下沉 | 显示 | 只有物品用掉或变了，手才会往下沉一下；格挡、吃喝、拉弓和甩钓竿时不会。 | 每次使用都会。 |
 | 点右键时挥手 | 显示 | 只有点击方块、使用钓竿和点燃苦力怕时才会挥手，所以扔东西、用桶装水或喂动物时不会。其他玩家仍会看到你挥手。 | 大多数使用都会挥手。 |
 | 丢物品时挥手 | 显示 | 丢出物品时不挥手。其他玩家仍会看到你挥手。 | 会挥手。 |
@@ -343,7 +365,25 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 
 | 功能 | 类别 | 1.7.10 | 1.8.9 |
 | --- | --- | --- | --- |
+| 上台阶 | 客户端手感 | 和 1.8.9 一样，但只能走上不高于 0.5 格的方块。 | 见上文。 |
+| 疾跑：双击前进 | 客户端手感 | 和 1.8.9 一样，而且前进时连续松开两次潜行键也可以。 | 见上文。 |
+| 潜行视线高度 | 服务端规则 | 你自己是 1.54 格，服务器上仍是 1.62 格，所以射出的箭比瞄准的位置稍高。 | 见上文。 |
+| 疾跑飞行 | 客户端手感 | 飞行时疾跑不会更快。 | 和现在一样：快一倍。 |
+| 潜行镜头 | 显示 | 潜行时镜头一刻内降下去，再用几刻的时间升回来。 | 见上文。 |
 | 击退 | 服务端规则 | 和 1.8.9 一样，但被击中的玩家在服务器上会保留速度，所以连击的几下会叠加，推得更远。 | 每次击中后，服务器都会把玩家的速度还原。 |
+| 水中的箭 | 服务端规则 | 箭在水里每刻保留 80% 的速度，所以能射远一倍。 | 和现在一样：60%。 |
+| 和平难度的饥饿值 | 服务端规则 | 和平难度只恢复生命值。 | 和现在一样：恢复生命值和饥饿值。 |
+| 打空后的延迟 | 客户端手感 | 打空没有任何影响。 | 和现在一样：之后 10 刻内按住攻击键没有反应，同一刻里的第二次点击也会作废。 |
+| 实体身后的方块 | 客户端手感 | 够不着的实体后面有个够得着的方块时，会瞄中方块。 | 和现在一样：什么都瞄不中。 |
+| 生物的移动 | 客户端手感 | 你的游戏自己按速度移动生物，所以生物被打中后马上飞出去，再由服务器纠正。 | 和现在一样：生物只跟随服务器。 |
+| 挖掘疲劳 | 服务端规则 | 每一级让挖掘速度减少 20%，V 级起完全挖不动。 | 见上文。 |
+| 地毯和蛋糕 | 服务端规则 | 地毯没有高度，蛋糕高 7/16 格。 | 和现在一样：1/16 格和 8/16 格。 |
+| 第三人称手持物品 | 显示 | 所有物品的拿法都不同，抛出的钓竿画成木棍，用剑格挡的手臂不跟着头转。 | 见上文。 |
+| 潜行时的身体 | 显示 | 和 1.8.9 一样，但所有人都高 3/16 格，所以别的玩家正好站在地上。 | 见上文。 |
+| 物品变化时的手 | 显示 | 手里物品的数量、名字或附魔变了时，手不会放下，例如又捡到同种方块时。 | 和现在一样：放下再举起。 |
+| 鱼线 | 显示 | 第一人称时，鱼线的起点比 1.8.9 更靠前；第三人称时离身体稍远一点。 | 见上文。 |
+| 受伤变红 | 显示 | 受伤和死亡的生物和玩家变得 40% 红。 | 和现在一样：30%。 |
+| 附魔光效 | 显示 | 条纹在手里又宽又暗，在界面里很亮。 | 见上文。 |
 | 使用物品时挖掘 | 客户端手感 | 格挡、吃喝或拉弓时按住攻击键会继续挖掘，同时挥手；挖掘时也能开始使用物品。 | 和现在一样：使用物品时不挖掘，挖掘时也不能使用物品。 |
 | 使用物品时挥手 | 显示 | 第一人称的挥手会让物品在格挡、吃喝或拉弓的姿势里转动。 | 和现在一样：姿势保持不动。 |
 | 第一人称手持物品 | 显示 | 物品更靠左，钓竿和格挡挥击时的剑最明显；方块转了 90 度，所以熔炉、南瓜和箱子露出的是背面。 | 见上文。 |

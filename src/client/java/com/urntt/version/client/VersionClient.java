@@ -3,6 +3,7 @@ package com.urntt.version.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.urntt.version.VersionMod;
 import com.urntt.version.VersionRules;
+import com.urntt.version.client.camera.LegacyEyeHeight;
 import com.urntt.version.client.compat.OneConfigBridge;
 import com.urntt.version.client.compat.ViaFabricPlusBridge;
 import com.urntt.version.client.config.SettingKeys;
@@ -67,6 +68,7 @@ public final class VersionClient implements ClientModInitializer {
 			while (openSettingsKey.consumeClick()) {
 				VersionConfigScreen.open(client);
 			}
+			LegacyEyeHeight.tick(client);
 		});
 
 		ClientPlayConnectionEvents.JOIN.register((listener, sender, client) -> {

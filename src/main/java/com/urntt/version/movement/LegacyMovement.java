@@ -10,14 +10,16 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Minecraft 1.8.9's collision and edge rules for players, rebuilt on the current game's collision shapes. The
- * algorithms follow 1.8.9's {@code Entity.move} (see {@code docs/behavior.md}); the colliders come from the current
+ * Minecraft 1.8.9's and 1.7.10's collision and edge rules for players, rebuilt on the current game's collision shapes.
+ * The algorithms follow their {@code Entity.move} (see {@code docs/behavior.md}); the colliders come from the current
  * game, so blocks keep their current shapes unless another feature changes them.
  */
 public final class LegacyMovement {
 	/** 1.8.9's axis order: always Y, then X, then Z. */
 	public static final ImmutableList<Direction.Axis> FIXED_ORDER = ImmutableList.of(Direction.Axis.Y, Direction.Axis.X, Direction.Axis.Z);
 
+	/** How much lower than now 1.7.10's players could step: 0.5 blocks instead of 0.6. */
+	private static final double LOWER_STEP_1_7_10 = 0.1;
 	/** How far 1.8.9 lowered the box to look for ground while sneaking at an edge, in blocks. */
 	private static final double EDGE_PROBE_DEPTH = 1.0;
 	/** The step by which 1.8.9 shortened a sneaking player's movement towards an edge, in blocks. */
@@ -98,6 +100,33 @@ public final class LegacyMovement {
 		if (plain.horizontalDistanceSqr() >= stepped.horizontalDistanceSqr()) {
 			return plain;
 		}
+		return new Vec3(stepped.x, rise + down, stepped.z);
+	}
+
+	/**
+	 * 1.7.10's collision with stepping: like {@link #collide}, but by 0.5 blocks instead of 0.6, raising only the box
+	 * itself, and lowering it again by the whole step height, however far it was raised.
+	 */
+	public static Vec3 collide1710(final Entity entity, final Vec3 movement, final boolean fixedOrder) {
+		if (movement.lengthSqr() == 0.0) {
+			return movement;
+		}
+		AABB start = entity.getBoundingBox();
+		Vec3 plain = resolve(movement, start,
+				Entity.collectAllColliders(entity, entity.level(), start.expandTowards(movement)), fixedOrder);
+		boolean grounded = entity.onGround() || movement.y != plain.y && movement.y < 0.0;
+		double stepHeight = entity.maxUpStep() - LOWER_STEP_1_7_10;
+		if (stepHeight <= 0.0 || !grounded || movement.x == plain.x && movement.z == plain.z) {
+			return plain;
+		}
+		List<VoxelShape> colliders = Entity.collectAllColliders(entity, entity.level(),
+				start.expandTowards(movement.x, stepHeight, movement.z));
+		double rise = Shapes.collide(Direction.Axis.Y, start, colliders, stepHeight);
+		Vec3 stepped = resolve(new Vec3(movement.x, 0.0, movement.z), start.move(0.0, rise, 0.0), colliders, fixedOrder);
+		if (plain.horizontalDistanceSqr() >= stepped.horizontalDistanceSqr()) {
+			return plain;
+		}
+		double down = Shapes.collide(Direction.Axis.Y, start.move(stepped.x, rise, stepped.z), colliders, -stepHeight);
 		return new Vec3(stepped.x, rise + down, stepped.z);
 	}
 

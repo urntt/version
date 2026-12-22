@@ -24,9 +24,9 @@ public final class Features {
 	/**
 	 * How a player steps up: 1.8.9 raised the whole box from where it was before the move by the step height, which
 	 * lets a player who lands next to a full block step onto it; now the tops of nearby blocks are tried from the
-	 * position after the vertical collision.
+	 * position after the vertical collision. 1.7.10 raised the box too, but only by 0.5 blocks instead of 0.6.
 	 */
-	public static final Feature STEP_UP = Feature.of("step_up", Category.MOVEMENT, Kind.CLIENT_FEEL);
+	public static final Feature STEP_UP = Feature.ofAll("step_up", Category.MOVEMENT, Kind.CLIENT_FEEL);
 
 	/**
 	 * How sneaking keeps a player on an edge: 1.8.9 only checked on the ground, with the whole box lowered by one block;
@@ -69,12 +69,16 @@ public final class Features {
 
 	/**
 	 * Starting to sprint by double-tapping forward: in 1.8.9 only on the ground, and only using an item cancelled a first
-	 * tap; now also in the air, and walking backward or sneaking cancels it too.
+	 * tap; now also in the air, and walking backward or sneaking cancels it too. Letting go of a used item counts as a tap
+	 * in 1.8.9 while forward is held; in 1.7.10, letting go of the sneak key does too.
 	 */
-	public static final Feature SPRINT_START = Feature.of("sprint_start", Category.MOVEMENT, Kind.CLIENT_FEEL);
+	public static final Feature SPRINT_START = Feature.ofAll("sprint_start", Category.MOVEMENT, Kind.CLIENT_FEEL);
 
-	/** The eye height while sneaking: 1.54 in 1.8.9 (1.62 minus 0.08), 1.27 now. */
-	public static final Feature SNEAK_EYE = Feature.of("sneak_eye", Category.MOVEMENT, Kind.SERVER_RULE);
+	/**
+	 * The eye height while sneaking: 1.54 in 1.8.9 (1.62 minus 0.08), 1.27 now. In 1.7.10 only the client lowered the eyes
+	 * to 1.54; on the server they stayed at 1.62, so arrows started above the crosshair.
+	 */
+	public static final Feature SNEAK_EYE = Feature.ofAll("sneak_eye", Category.MOVEMENT, Kind.SERVER_RULE);
 
 	/** The player's box while sneaking: 0.6 x 1.8 in 1.8.9, where sneaking did not change it, 0.6 x 1.5 now. */
 	public static final Feature SNEAK_BOX = Feature.of("sneak_box", Category.MOVEMENT, Kind.SERVER_RULE);
@@ -87,9 +91,10 @@ public final class Features {
 
 	/**
 	 * How the camera follows the eye height, for example when sneaking: at once in 1.8.9, which placed the camera at the
-	 * eye height itself; now it moves halfway there each tick.
+	 * eye height itself; now it moves halfway there each tick. 1.7.10 lowered it within a tick, and raised it again over a
+	 * few ticks.
 	 */
-	public static final Feature SNEAK_CAMERA = Feature.of("sneak_camera", Category.CAMERA, Kind.DISPLAY);
+	public static final Feature SNEAK_CAMERA = Feature.ofAll("sneak_camera", Category.CAMERA, Kind.DISPLAY);
 
 	/**
 	 * 1.8.9's view bobbing also tilted the camera up or down with the vertical speed while in the air; now it does not.
@@ -285,9 +290,9 @@ public final class Features {
 
 	/**
 	 * How much Mining Fatigue slows breaking: by 0.3 to the power of its level now; in 1.8.9 the levels III and IV took
-	 * 0.0027 and 0.00081, ten times as slow.
+	 * 0.0027 and 0.00081, ten times as slow. In 1.7.10 each level took away 0.2 of the speed, all of it from level V on.
 	 */
-	public static final Feature MINING_FATIGUE = Feature.of("mining_fatigue", Category.BLOCKS, Kind.SERVER_RULE);
+	public static final Feature MINING_FATIGUE = Feature.ofAll("mining_fatigue", Category.BLOCKS, Kind.SERVER_RULE);
 
 	/**
 	 * Where the server learns a block was clicked when the player uses an item on it: in 1.8.9 in sixteenths of a block,
@@ -321,9 +326,11 @@ public final class Features {
 	/**
 	 * How items sit in the hand in third person: in 1.8.9 flat items faced the other way, bows were larger, and fishing
 	 * rods, fences, fence gates, buttons, anvils, carpets, and blaze rods sat differently; slim arms held items half a
-	 * pixel further out.
+	 * pixel further out. In 1.7.10 every item sat differently, for example swords up to 0.3 blocks away, and a fishing rod
+	 * that was cast looked like a stick. An arm that blocks with a sword did not follow the head in either version, and
+	 * 1.7.10 turned the sword instead of the arm.
 	 */
-	public static final Feature THIRD_PERSON_ITEMS = Feature.of("third_person_items", Category.ANIMATIONS, Kind.DISPLAY);
+	public static final Feature THIRD_PERSON_ITEMS = Feature.ofAll("third_person_items", Category.ANIMATIONS, Kind.DISPLAY);
 
 	/**
 	 * Where a sneaking player's item sits in third person: in 1.8.9 it did not move down with the arm but 0.2 blocks
@@ -333,10 +340,10 @@ public final class Features {
 			.likeCurrentIn(GameVersion.V1_7_10);
 
 	/**
-	 * Whether the player's own sneaking body is drawn 2/16 lower, in third person and in the inventory: 1.8.9 only
-	 * lowered other players; now every sneaking player.
+	 * How low sneaking players are drawn: now 2/16 of a block lower; 1.8.9 did not lower the player's own body, in third
+	 * person and in the inventory. 1.7.10 did neither, and bent the body over without lowering it, 3/16 higher.
 	 */
-	public static final Feature OWN_SNEAK_OFFSET = Feature.of("own_sneak_offset", Category.ANIMATIONS, Kind.DISPLAY);
+	public static final Feature OWN_SNEAK_OFFSET = Feature.ofAll("own_sneak_offset", Category.ANIMATIONS, Kind.DISPLAY);
 
 	/**
 	 * When the first-person hand dips as an item is used: in 1.8.9 only when the use changed the item or its count, so not
@@ -352,6 +359,28 @@ public final class Features {
 
 	/** Whether the arm swings when the player drops an item: not in 1.8.9; now it does. */
 	public static final Feature DROP_SWING = Feature.of("drop_swing", Category.ANIMATIONS, Kind.DISPLAY);
+
+	/**
+	 * Whether the first-person hand goes down and up again when the item in it changes but stays the same kind: in 1.7.10
+	 * not for a different count, name, or enchantment, for example after picking up more of a block; since 1.8 it does.
+	 */
+	public static final Feature HELD_COUNT = Feature.of("held_count", Category.ANIMATIONS, Kind.DISPLAY, GameVersion.V1_7_10);
+
+	/**
+	 * Where a fishing line starts: in first person, 1.7.10 and 1.8.9 used a fixed point near the eyes that turned with the
+	 * head, 0.8 and 0.35 blocks ahead; now it follows the rod on the screen, at any field of view. In third person,
+	 * 1.7.10's started 0.05 blocks further ahead and did not move down with a sneaking player.
+	 */
+	public static final Feature ROD_LINE = Feature.ofAll("rod_line", Category.ANIMATIONS, Kind.DISPLAY);
+
+	/** How red hurt and dying mobs and players turn: 40% in 1.7.10; 30% since 1.8. */
+	public static final Feature HURT_TINT = Feature.of("hurt_tint", Category.ANIMATIONS, Kind.DISPLAY, GameVersion.V1_7_10);
+
+	/**
+	 * The shimmer of enchanted items and armor: upright stripes in two layers that move against each other in 1.8.9, which
+	 * 1.7.10 drew twice as wide and dimmer on held items, and brighter in screens; now one slow pattern of crossed stripes.
+	 */
+	public static final Feature GLINT = Feature.ofAll("glint", Category.ANIMATIONS, Kind.DISPLAY);
 
 	/**
 	 * Whether a player can mine and use an item at the same time: in 1.7.10 holding attack kept breaking a block during an
@@ -423,18 +452,61 @@ public final class Features {
 	 */
 	public static final Feature END_PORTAL = Feature.of("end_portal", Category.BLOCKS, Kind.DISPLAY);
 
+	/** Whether sprinting doubles the speed of flying: not in 1.7.10; since 1.8 it does. */
+	public static final Feature FLY_SPRINT = Feature.of("fly_sprint", Category.MOVEMENT, Kind.CLIENT_FEEL,
+			GameVersion.V1_7_10);
+
+	/**
+	 * What follows a click that hits nothing: since 1.8, the game ignores the attack key for 10 ticks or until it is let
+	 * go, so mining a block after a miss starts late and a second click within the same tick is lost; 1.7.10 went on.
+	 */
+	public static final Feature MISS_DELAY = Feature.of("miss_delay", Category.COMBAT_FEEL, Kind.CLIENT_FEEL,
+			GameVersion.V1_7_10);
+
+	/**
+	 * What the player targets when an entity too far away to hit stands in front of a block within reach: in 1.7.10 the
+	 * block, because entities were only looked for within reach; since 1.8 nothing.
+	 */
+	public static final Feature TARGET_BEHIND = Feature.of("target_behind", Category.COMBAT_FEEL, Kind.CLIENT_FEEL,
+			GameVersion.V1_7_10);
+
+	/**
+	 * Whether the client moves mobs by their speed itself: in 1.7.10 it did, with gravity, friction and collisions, and
+	 * the server's positions corrected it, so a mob flew off at once when it was hit; since 1.8 it only follows the
+	 * server's positions.
+	 */
+	public static final Feature MOB_MOTION = Feature.of("mob_motion", Category.COMBAT_FEEL, Kind.CLIENT_FEEL,
+			GameVersion.V1_7_10);
+
+	/**
+	 * What carpets and cakes collide as: in 1.7.10 carpets had no height, so that players stood in them, and cakes were
+	 * 7/16 high; since 1.8 as they look, 1/16 and 8/16.
+	 */
+	public static final Feature CARPET_SHAPE = Feature.of("carpet_shape", Category.BLOCKS, Kind.SERVER_RULE,
+			GameVersion.V1_7_10);
+
+	/** How water slows arrows: to 0.8 of their speed each tick in 1.7.10; since 1.8 to 0.6. */
+	public static final Feature ARROW_WATER = Feature.of("arrow_water", Category.SERVER_RULES, Kind.SERVER_RULE,
+			GameVersion.V1_7_10);
+
+	/** Whether peaceful difficulty fills up the food bar: not in 1.7.10, where it only healed; since 1.8 it does both. */
+	public static final Feature PEACEFUL_FOOD = Feature.of("peaceful_food", Category.SERVER_RULES, Kind.SERVER_RULE,
+			GameVersion.V1_7_10);
+
 	public static final List<Feature> ALL = List.of(VELOCITY_CUTOFF, COLLISION_ORDER, STEP_UP, SNEAK_EDGE,
 			MOVEMENT_BLOCK, LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER,
 			SPRINT_START, SNEAK_EYE, SNEAK_BOX, POSES, SNEAK_CAMERA, BOB_PITCH, HURT_TILT, TARGET_LAG, MOUSE_INPUT,
-			RAW_INPUT, ATTACK_COOLDOWN, SWEEP, CRITS, KNOCKBACK, ATTACK_EXHAUSTION, WEAPONS, SHARPNESS, STRENGTH, ARMOR,
-			PROTECTION, REGEN, NOTCH_APPLE, SWORD_BLOCK, ROD_HIT, WATER_FALL, FALL_DAMAGE, TARGET_MARGIN,
+			RAW_INPUT, ATTACK_COOLDOWN, SWEEP, CRITS, KNOCKBACK, ATTACK_EXHAUSTION, WEAPONS, SHARPNESS, STRENGTH,
+			ARMOR, PROTECTION, REGEN, NOTCH_APPLE, SWORD_BLOCK, ROD_HIT, WATER_FALL, FALL_DAMAGE, TARGET_MARGIN,
 			CREATIVE_REACH, HAND_DIP, WATER_SINKING, WATER_SPRINT_DRAG, WATER_CURRENT, WATER_LADDER, FLUID_BOX,
 			FLUID_JUMP, FLUID_LEDGE, LAVA_MOVEMENT, LAVA_CURRENT, SOUL_SAND, BLOCK_PATH, LADDER_SHAPE, LILY_PAD_SHAPE,
 			FARMLAND_SHAPE, PANE_SHAPE, END_PORTAL_FRAME_SHAPE, BREWING_STAND_SHAPE, CAULDRON_SHAPE, HOPPER_SHAPE,
 			ANVIL_SHAPE, MINING_FATIGUE, CLICK_PRECISION, ATTACK_SOUNDS, ARMOR_SOUNDS, CINEMATIC_CAMERA, BOB_TIMING,
 			FIRST_PERSON_ITEMS, THIRD_PERSON_ITEMS, SNEAK_HELD_ITEM, OWN_SNEAK_OFFSET, USE_DIP, USE_SWING, DROP_SWING,
-			MINING_WHILE_USING, SWING_WHILE_USING, HUD_EFFECTS, INVENTORY_EFFECTS, RECIPE_BOOK, OFFHAND_SLOT, AIR_BUBBLES,
-			DURABILITY_BAR, TOOLTIP_ATTRIBUTES, SPAWNER_MOB, BEACON_BEAM, END_PORTAL);
+			HELD_COUNT, ROD_LINE, HURT_TINT, GLINT, MINING_WHILE_USING, SWING_WHILE_USING, HUD_EFFECTS,
+			INVENTORY_EFFECTS, RECIPE_BOOK, OFFHAND_SLOT, AIR_BUBBLES, DURABILITY_BAR, TOOLTIP_ATTRIBUTES,
+			SPAWNER_MOB, BEACON_BEAM, END_PORTAL, FLY_SPRINT, MISS_DELAY, TARGET_BEHIND, MOB_MOTION, CARPET_SHAPE,
+			ARROW_WATER, PEACEFUL_FOOD);
 
 	private Features() {
 	}

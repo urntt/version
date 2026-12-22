@@ -36,10 +36,11 @@ public abstract class EntityMixin {
 			return original.call(movement);
 		}
 		boolean fixedOrder = VersionRules.is(Features.COLLISION_ORDER, GameVersion.V1_8_9, self);
-		if (VersionRules.is(Features.STEP_UP, GameVersion.V1_8_9, self)) {
-			return LegacyMovement.collide(self, movement, fixedOrder);
-		}
-		return fixedOrder ? LegacyMovement.withFixedOrder(() -> original.call(movement)) : original.call(movement);
+		return switch (VersionRules.version(Features.STEP_UP, self)) {
+			case V1_7_10 -> LegacyMovement.collide1710(self, movement, fixedOrder);
+			case V1_8_9 -> LegacyMovement.collide(self, movement, fixedOrder);
+			case CURRENT -> fixedOrder ? LegacyMovement.withFixedOrder(() -> original.call(movement)) : original.call(movement);
+		};
 	}
 
 	@WrapOperation(method = "collideWithShapes",

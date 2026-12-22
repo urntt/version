@@ -12,7 +12,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Slice;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * When the local player stops run sprinting. Vanilla's {@code shouldStopRunSprinting} stops it when sprinting is not
@@ -44,6 +46,11 @@ public abstract class LocalPlayerSprintMixin {
 	/** True while {@code shouldStopRunSprinting} asks {@code isSprintingPossible} and blindness does not count. */
 	@Unique
 	private boolean version$ignoreBlindness;
+	/** What slowed the input of the tick before. */
+	@Unique
+	private boolean version$slowedByItem;
+	@Unique
+	private boolean version$slowedBySneaking;
 
 	@Shadow
 	private boolean isSlowDueToUsingItem() {
@@ -92,12 +99,27 @@ public abstract class LocalPlayerSprintMixin {
 		return sneaking || usingItem;
 	}
 
-	/** The forward input of the tick before, read before the input is updated: a press starts a tap of the double tap. */
+	/** Remembers what slowed this tick's input, for the next tick's double tap. */
+	@Inject(method = "aiStep", at = @At("TAIL"))
+	private void version$rememberSlowedInput(final CallbackInfo info) {
+		LocalPlayer player = (LocalPlayer) (Object) this;
+		this.version$slowedByItem = this.isSlowDueToUsingItem() && !player.isPassenger();
+		this.version$slowedBySneaking = player.isCrouching();
+	}
+
+	/**
+	 * The forward input of the tick before, read before the input is updated: a press starts a tap of the double tap. The
+	 * older versions compared the input after its slowdowns, so the end of a slowdown with forward held was a press too.
+	 */
 	@ModifyExpressionValue(method = "aiStep",
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/ClientInput;hasForwardImpulse()Z", ordinal = 0))
 	private boolean version$doubleTapOnGround(final boolean wasForward) {
-		return wasForward || !((LocalPlayer) (Object) this).onGround()
-				&& VersionRules.clientIs(Features.SPRINT_START, GameVersion.V1_8_9);
+		GameVersion version = VersionRules.client(Features.SPRINT_START);
+		if (version == GameVersion.CURRENT) {
+			return wasForward;
+		}
+		boolean slowed = this.version$slowedByItem || this.version$slowedBySneaking && version == GameVersion.V1_7_10;
+		return wasForward && !slowed || !((LocalPlayer) (Object) this).onGround();
 	}
 
 	/** The sneak key of the tick before, which clears a first tap. */
@@ -105,13 +127,13 @@ public abstract class LocalPlayerSprintMixin {
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Input;shift()Z"),
 			slice = @Slice(to = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/ClientInput;tick()V")))
 	private boolean version$sneakingKeepsTap(final boolean wasSneaking) {
-		return wasSneaking && !VersionRules.clientIs(Features.SPRINT_START, GameVersion.V1_8_9);
+		return wasSneaking && VersionRules.clientIs(Features.SPRINT_START, GameVersion.CURRENT);
 	}
 
 	/** The backward key, which clears a first tap. */
 	@ModifyExpressionValue(method = "aiStep",
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Input;backward()Z"))
 	private boolean version$backwardKeepsTap(final boolean backward) {
-		return backward && !VersionRules.clientIs(Features.SPRINT_START, GameVersion.V1_8_9);
+		return backward && VersionRules.clientIs(Features.SPRINT_START, GameVersion.CURRENT);
 	}
 }

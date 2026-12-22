@@ -3,11 +3,14 @@ package com.urntt.version.block;
 import com.urntt.version.VersionRules;
 import com.urntt.version.feature.Feature;
 import com.urntt.version.feature.GameVersion;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CakeBlock;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -42,6 +45,10 @@ public final class LegacyShapes {
 			Direction.Axis.X, Block.box(0.0, 0.0, 2.0, 16.0, 16.0, 14.0),
 			Direction.Axis.Z, Block.box(2.0, 0.0, 0.0, 14.0, 16.0, 16.0));
 
+	/** What a cake collided as in 1.7.10, by the bites taken: one sixteenth lower than it looks. */
+	public static final List<VoxelShape> CAKE = IntStream.rangeClosed(0, CakeBlock.MAX_BITES)
+			.mapToObj(bites -> Block.box(1.0 + bites * 2.0, 0.0, 1.0, 15.0, 7.0, 15.0)).toList();
+
 	/** The panes' and bars' thickness, from 7/16 to 9/16, and their half arms. */
 	private static final VoxelShape PANE_WEST = Block.box(0.0, 0.0, 7.0, 8.0, 16.0, 9.0);
 	private static final VoxelShape PANE_EAST = Block.box(8.0, 0.0, 7.0, 16.0, 16.0, 9.0);
@@ -63,14 +70,14 @@ public final class LegacyShapes {
 	}
 
 	/**
-	 * Whether {@code feature} follows 1.8.9 for a shape asked for in {@code level}: the client's version in the client's
-	 * level, and the server's anywhere else. The collision context is not used: vanilla drops it for blocks without a
+	 * Whether {@code feature} follows an older version for a shape asked for in {@code level}: the client's version in the
+	 * client's level, and the server's anywhere else. The collision context is not used: vanilla drops it for blocks without a
 	 * collision of their own ({@code BlockBehaviour.getCollisionShape} asks for the shape without it), and an entity
 	 * that collides lives on the side of the level it collides in.
 	 */
 	public static boolean applies(final Feature feature, final BlockGetter level, final CollisionContext context) {
 		Level world = level instanceof Level direct ? direct : level instanceof LevelChunk chunk ? chunk.getLevel() : null;
-		return VersionRules.is(feature, GameVersion.V1_8_9, world != null && world.isClientSide());
+		return !VersionRules.is(feature, GameVersion.CURRENT, world != null && world.isClientSide());
 	}
 
 	/**

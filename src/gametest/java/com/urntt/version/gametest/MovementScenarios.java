@@ -58,14 +58,20 @@ final class MovementScenarios {
 	 * @return the height of the player's feet above the ground after that tick
 	 */
 	static double landingStep(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		return moveInto(context, server, base, "minecraft:stone", 0.45, -0.5);
+	}
+
+	/** The same move, by {@code fall} downwards, from {@code height} above the ground into {@code block}. */
+	static double moveInto(final ClientGameTestContext context, final TestServerContext server, final BlockPos base,
+			final String block, final double height, final double fall) {
 		BlockPos wall = base.offset(0, 0, 6);
 		clear(server, wall);
-		fill(server, wall, wall, "minecraft:stone");
+		fill(server, wall, wall, block);
 		// The attribute command takes a single entity.
 		server.runCommand("attribute @p minecraft:gravity base set 0");
 		try {
-			teleport(context, server, new Vec3(wall.getX() - HALF_WIDTH - 0.01, wall.getY() + 0.45, wall.getZ() + 0.5), -90.0F);
-			TestSupport.moveOneTick(context, new Vec3(0.3, -0.5, 0.0));
+			teleport(context, server, new Vec3(wall.getX() - HALF_WIDTH - 0.01, wall.getY() + height, wall.getZ() + 0.5), -90.0F);
+			TestSupport.moveOneTick(context, new Vec3(0.3, fall, 0.0));
 			return context.computeOnClient(client -> client.player.getY()) - wall.getY();
 		} finally {
 			server.runCommand("attribute @p minecraft:gravity base reset");

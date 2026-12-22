@@ -5,7 +5,11 @@
 	"client": [
 		"animation.AvatarRendererMixin",
 		"animation.ClientPacketListenerSwingMixin",
+		"animation.EquipmentLayerRendererMixin",
 		"animation.FirstPersonHandsAndItemsRendererMixin",
+		"animation.FishingHookRendererMixin",
+		"animation.HumanoidModelMixin",
+		"animation.ItemFeatureRendererMixin",
 		"animation.ItemInHandLayerMixin",
 		"animation.ItemModelResolverMixin",
 		"animation.ItemStackRenderStateAccessor",
@@ -15,6 +19,7 @@
 		"animation.MinecraftSwingMixin",
 		"animation.MinecraftUseMixin",
 		"animation.MultiPlayerGameModeSwingMixin",
+		"animation.OverlayTextureMixin",
 		"animation.PlayerModelAccessor",
 		"block.MinecraftMiningMixin",
 		"block.MultiPlayerGameModeMixin",
@@ -30,8 +35,12 @@
 		"camera.LocalPlayerCameraMixin",
 		"camera.LocalPlayerPickMixin",
 		"camera.MouseHandlerMixin",
+		"combat.AbstractInterpolationHandlerInvoker",
+		"combat.EntitySimulationMixin",
 		"combat.FirstPersonHandsAndItemsMixin",
+		"combat.LivingEntitySimulationMixin",
 		"combat.LocalPlayerReachMixin",
+		"combat.MinecraftMissMixin",
 		"combat.ProjectileUtilMixin",
 		"hud.AbstractContainerScreenMixin",
 		"hud.AbstractRecipeBookScreenMixin",
@@ -46,7 +55,8 @@
 		"movement.EntitySpeedFactorMixin",
 		"movement.LivingEntityMixin",
 		"movement.LocalPlayerMixin",
-		"movement.LocalPlayerSprintMixin"
+		"movement.LocalPlayerSprintMixin",
+		"movement.PlayerFlyingSpeedMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

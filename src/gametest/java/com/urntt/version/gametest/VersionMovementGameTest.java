@@ -35,6 +35,9 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 	private static final float FALL_DAMAGE_PAST_COBWEB = 10.0F;
 	/** What one soul sand block multiplies the horizontal speed by. */
 	private static final double SOUL_SAND_FACTOR = 0.4;
+	/** A block 9/16 high: between 1.7.10's step height of 0.5 and the later one of 0.6. */
+	private static final String BLOCK_ABOVE_HALF = "minecraft:stonecutter";
+
 	@Override
 	public void runTest(final ClientGameTestContext context) {
 		TestSupport.resetConfig(context);
@@ -54,6 +57,7 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 			checkSprintSlowInput(context, server, base);
 			checkSprintBlindWater(context, server, base);
 			checkSprintStart(context, server, base);
+			checkFlySprint(context, server, base);
 			checkSneakingShape(context, server);
 			checkSneakingGap(context, server, base);
 			checkPoses(context, server, base);
@@ -102,6 +106,21 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 		double settled = context.computeOnClient(client -> client.player.getY()) - base.getY();
 		check(Math.abs(settled - 1.0) < 1.0E-6, "the integrated server, which follows the host, should accept the step, "
 				+ "but the player ended at " + settled);
+		double tallOld = MovementScenarios.moveInto(context, server, base, BLOCK_ABOVE_HALF, 0.0, -0.1);
+		LOGGER.info("Height after walking into a block 9/16 high with 1.8.9's step-up: {}", tallOld);
+		checkClose(tallOld, 9.0 / 16.0, "the height after walking into a block 9/16 high with 1.8.9's step-up");
+
+		setVersion(context, Features.STEP_UP, GameVersion.V1_7_10);
+		double tall = MovementScenarios.moveInto(context, server, base, BLOCK_ABOVE_HALF, 0.0, -0.1);
+		double slab = MovementScenarios.moveInto(context, server, base, "minecraft:stone_slab", 0.0, -0.1);
+		double lowLanding = MovementScenarios.landingStep(context, server, base);
+		double highLanding = MovementScenarios.moveInto(context, server, base, "minecraft:stone", 0.52, -0.55);
+		LOGGER.info("Heights with 1.7.10's step-up after walking into a block 9/16 high: {}, into a slab: {}, and after landing next "
+				+ "to a wall from 0.45: {}, and from 0.52: {}", tall, slab, lowLanding, highLanding);
+		checkClose(tall, 0.0, "the height after walking into a block 9/16 high with 1.7.10's step-up (half a block at most)");
+		checkClose(slab, 0.5, "the height after walking into a slab with 1.7.10's step-up");
+		checkClose(lowLanding, 0.0, "the height after landing next to a full block from 0.45 with 1.7.10's step-up");
+		checkClose(highLanding, 1.0, "the height after landing next to a full block from 0.52 with 1.7.10's step-up (on top of it)");
 		setVersion(context, Features.STEP_UP, GameVersion.CURRENT);
 	}
 
@@ -222,6 +241,8 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 		check(current.inAir(), "with the current rule double-tapping forward in the air should start sprinting");
 		check(!current.acrossBackward(), "with the current rule a tap of backward should cancel the first tap of forward");
 		check(!current.acrossSneak(), "with the current rule a tap of sneak should cancel the first tap of forward");
+		check(!current.afterItem(), "with the current rule the end of an item's use should not count as a first tap of forward");
+		check(!current.releasingSneak(), "with the current rule letting go of sneak twice should not start sprinting");
 
 		setVersion(context, Features.SPRINT_START, GameVersion.V1_8_9);
 		SprintScenarios.DoubleTaps old = SprintScenarios.doubleTaps(context, server, base);
@@ -230,7 +251,28 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 		check(!old.inAir(), "with 1.8.9's rule double-tapping forward in the air should not start sprinting");
 		check(old.acrossBackward(), "with 1.8.9's rule a tap of backward should not cancel the first tap of forward");
 		check(old.acrossSneak(), "with 1.8.9's rule a tap of sneak should not cancel the first tap of forward");
+		check(old.afterItem(), "with 1.8.9's rule the end of an item's use should count as a first tap of forward");
+		check(!old.releasingSneak(), "with 1.8.9's rule letting go of sneak twice should not start sprinting");
+
+		setVersion(context, Features.SPRINT_START, GameVersion.V1_7_10);
+		SprintScenarios.DoubleTaps oldest = SprintScenarios.doubleTaps(context, server, base);
+		LOGGER.info("The same with 1.7.10's rule: {}", oldest);
+		check(!oldest.inAir() && oldest.acrossBackward() && oldest.acrossSneak() && oldest.afterItem(),
+				"1.7.10's rule should do what 1.8.9's does for double taps of forward, but " + oldest);
+		check(oldest.releasingSneak(), "with 1.7.10's rule letting go of sneak twice should start sprinting");
 		setVersion(context, Features.SPRINT_START, GameVersion.CURRENT);
+	}
+
+	private static void checkFlySprint(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		double current = SprintScenarios.flyingSpeed(context, server, base);
+		LOGGER.info("Speed of sprinting while flying with the current rule: {}", current);
+		setVersion(context, Features.FLY_SPRINT, GameVersion.V1_7_10);
+		double old = SprintScenarios.flyingSpeed(context, server, base);
+		LOGGER.info("Speed of sprinting while flying with 1.7.10's rule: {}", old);
+		check(old > 0.2, "with 1.7.10's rule the player should fly, but moved by " + old + " per tick");
+		check(Math.abs(current / old - 2.0) < 0.01, "sprinting should double the flying speed now but not in 1.7.10, but was "
+				+ current + " and " + old);
+		setVersion(context, Features.FLY_SPRINT, GameVersion.CURRENT);
 	}
 
 	private static void checkSneakingShape(final ClientGameTestContext context, final TestServerContext server) {
@@ -248,8 +290,15 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 		LOGGER.info("Sneaking with 1.8.9's eye height and box: {}", both);
 		checkShape(both, Pose.CROUCHING, false, STANDING_HEIGHT, SNEAKING_EYES_1_8_9, "sneaking with 1.8.9's eye height and box");
 
-		setVersion(context, Features.SNEAK_EYE, GameVersion.CURRENT);
 		setVersion(context, Features.SNEAK_BOX, GameVersion.CURRENT);
+
+		setVersion(context, Features.SNEAK_EYE, GameVersion.V1_7_10);
+		PoseScenarios.Shape oldest = PoseScenarios.sneaking(context, server);
+		LOGGER.info("Sneaking with 1.7.10's eye height and the current box: {}", oldest);
+		checkClose(oldest.client().eyes(), SNEAKING_EYES_1_8_9, "the client's eye height while sneaking with 1.7.10's eyes");
+		checkClose(oldest.server().eyes(), STANDING_EYES, "the server's eye height while sneaking with 1.7.10's eyes");
+		checkClose(oldest.client().height(), CROUCHING_HEIGHT, "the client's box height while sneaking with 1.7.10's eyes");
+		setVersion(context, Features.SNEAK_EYE, GameVersion.CURRENT);
 	}
 
 	private static void checkSneakingGap(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {

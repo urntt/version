@@ -47,6 +47,16 @@ public final class HeldItemPoses {
 			return this.hand.get3x3(new Matrix3f()).invert().transform(fromHand);
 		}
 
+		/** The whole pose the item is drawn from, in the hand's frame. */
+		Matrix4f itemFromHand() {
+			return new Matrix4f(this.hand).invert().mul(this.item);
+		}
+
+		/** How far the arm is turned around each axis, in radians, as its model part holds it. */
+		Vector3f armTurn() {
+			return this.armRotation.getEulerAnglesZYX(new Vector3f());
+		}
+
 		/** A vector in the model's space, before the arm's rotation, in the arm's frame. */
 		Vector3f inArm(final Vector3f modelVector) {
 			return new Quaternionf(this.armRotation).conjugate().transform(new Vector3f(modelVector));
