@@ -13,7 +13,11 @@ public enum ConfigMode {
 
 	/** The mod's own settings apply. */
 	@SerializedName("custom")
-	CUSTOM("custom");
+	CUSTOM("custom"),
+
+	/** The settings registered with OneConfig apply. Only available while OneConfig is installed. */
+	@SerializedName("oneconfig")
+	ONECONFIG("oneconfig");
 
 	private final String id;
 

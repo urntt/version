@@ -5,6 +5,7 @@ import static com.urntt.version.gametest.TestSupport.check;
 import com.urntt.version.client.Scene;
 import com.urntt.version.client.ServerAddresses;
 import com.urntt.version.client.VersionController;
+import com.urntt.version.client.compat.OneConfigBridge;
 import com.urntt.version.client.config.ConfigMode;
 import com.urntt.version.client.config.EditableSettings;
 import com.urntt.version.client.config.MultiplayerMode;
@@ -193,10 +194,12 @@ public final class VersionLogicGameTest implements FabricClientGameTest {
 		try {
 			Files.deleteIfExists(path);
 			VersionConfig fresh = VersionConfig.load(path);
-			check(fresh.storedMode() == null && fresh.effectiveMode() == ConfigMode.CUSTOM,
-					"a new file has no chosen mode and applies custom mode");
-			check(VersionValues.copyOf(fresh.effective()).equals(VersionValues.DEFAULTS),
-					"a new file holds the defaults, was " + VersionValues.copyOf(fresh.effective()));
+			// Without a choice, OneConfig mode applies while OneConfig is installed and custom mode otherwise.
+			ConfigMode unchosen = OneConfigBridge.isAvailable() ? ConfigMode.ONECONFIG : ConfigMode.CUSTOM;
+			check(fresh.storedMode() == null && fresh.effectiveMode() == unchosen,
+					"a new file has no chosen mode and applies " + unchosen + " mode, was " + fresh.effectiveMode());
+			check(VersionValues.copyOf(fresh).equals(VersionValues.DEFAULTS),
+					"a new file holds the defaults, was " + VersionValues.copyOf(fresh));
 			check(Files.readString(path).contains(Features.VELOCITY_CUTOFF.id()), "a new file lists every feature");
 
 			Files.writeString(path, """
@@ -225,9 +228,17 @@ public final class VersionLogicGameTest implements FabricClientGameTest {
 			check(!reread.followsServer(Features.VELOCITY_CUTOFF), "a preset leaves follow server alone");
 			check(Files.readString(path).contains("no_such_feature"), "settings of unknown features are kept");
 
+			Files.writeString(path, """
+					{"mode": "oneconfig"}
+					""");
+			VersionConfig oneConfig = VersionConfig.load(path);
+			ConfigMode stored = OneConfigBridge.isAvailable() ? ConfigMode.ONECONFIG : ConfigMode.CUSTOM;
+			check(oneConfig.storedMode() == ConfigMode.ONECONFIG && oneConfig.effectiveMode() == stored,
+					"a stored OneConfig mode is kept and applies " + stored + " mode, was " + oneConfig.effectiveMode());
+
 			Files.writeString(path, "{ not json");
 			VersionConfig broken = VersionConfig.load(path);
-			check(VersionValues.copyOf(broken.effective()).equals(VersionValues.DEFAULTS), "an unreadable file means defaults");
+			check(VersionValues.copyOf(broken).equals(VersionValues.DEFAULTS), "an unreadable file means defaults");
 			check(Files.readString(path).equals("{ not json"), "an unreadable file is left untouched until a change");
 			Files.deleteIfExists(path);
 		} catch (IOException e) {

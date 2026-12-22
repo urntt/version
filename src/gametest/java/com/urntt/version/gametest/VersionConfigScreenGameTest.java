@@ -6,6 +6,7 @@ import static com.urntt.version.gametest.TestSupport.check;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import com.urntt.version.client.VersionClient;
+import com.urntt.version.client.compat.OneConfigBridge;
 import com.urntt.version.client.config.ConfigMode;
 import com.urntt.version.client.config.MultiplayerMode;
 import com.urntt.version.client.config.SceneRules;
@@ -13,6 +14,7 @@ import com.urntt.version.client.config.SettingKeys;
 import com.urntt.version.client.config.VersionConfig;
 import com.urntt.version.client.config.VersionConfigScreen;
 import com.urntt.version.client.config.VersionValues;
+import com.urntt.version.feature.Feature;
 import com.urntt.version.feature.Features;
 import com.urntt.version.feature.GameVersion;
 import com.urntt.version.gametest.mixin.AbstractWidgetAccessor;
@@ -24,14 +26,17 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.contents.TranslatableContents;
 
 /**
@@ -56,32 +61,45 @@ public final class VersionConfigScreenGameTest implements FabricClientGameTest {
 	@Override
 	public void runTest(final ClientGameTestContext context) {
 		VersionConfig config = VersionClient.config();
+		boolean oneConfigInstalled = FabricLoader.getInstance().isModLoaded(OneConfigBridge.MOD_ID);
+		check(OneConfigBridge.isAvailable() == oneConfigInstalled,
+				"OneConfig mode should be available exactly when OneConfig is installed (installed: " + oneConfigInstalled + ")");
+		// Without a choice, OneConfig mode applies while OneConfig is installed and custom mode otherwise.
+		ConfigMode unchosen = oneConfigInstalled ? ConfigMode.ONECONFIG : ConfigMode.CUSTOM;
 		check(config.storedMode() == null, "no mode should be chosen yet, was " + config.storedMode());
-		check(config.effectiveMode() == ConfigMode.CUSTOM, "without a choice, custom mode should apply");
+		check(config.effectiveMode() == unchosen, "without a choice, " + unchosen + " mode should apply, was "
+				+ config.effectiveMode());
 		VersionValues applied = context.computeOnClient(client -> VersionValues.copyOf(config.effective()));
-		check(applied.equals(VersionValues.DEFAULTS), "the defaults should apply, was " + applied);
+		VersionValues defaults = oneConfigInstalled ? VersionValues.ONECONFIG_DEFAULTS : VersionValues.DEFAULTS;
+		check(applied.equals(defaults), "the defaults of " + unchosen + " mode should apply, was " + applied);
 
 		context.setScreen(() -> new VersionConfigScreen(null));
 		parkCursor(context);
 		context.takeScreenshot("version-config-default");
-		checkSettingWidgets(context, true);
+		checkSettingWidgets(context, unchosen);
 
-		clickWidget(context, widget -> widget instanceof CycleButton<?> cycle && cycle.getValue() instanceof ConfigMode);
+		clickWidget(context, VersionConfigScreenGameTest::isModeButton);
 		context.waitForScreen(VersionConfigScreen.class);
 		// The option list positions its widgets while rendering, so let the new screen render before the next click.
 		context.waitTicks(2);
 		check(config.storedMode() == ConfigMode.DISABLED, "the mode button should switch to disabled, was " + config.storedMode());
 		check(VersionConfig.load(VersionConfig.defaultPath()).storedMode() == ConfigMode.DISABLED, "the mode should be saved");
 		check(VersionValues.copyOf(config.effective()).equals(VersionValues.DISABLED), "disabled mode applies the disabled values");
-		checkSettingWidgets(context, false);
+		checkSettingWidgets(context, ConfigMode.DISABLED);
 		parkCursor(context);
 		context.takeScreenshot("version-config-disabled");
 
-		clickWidget(context, widget -> widget instanceof CycleButton<?> cycle && cycle.getValue() instanceof ConfigMode);
+		clickWidget(context, VersionConfigScreenGameTest::isModeButton);
 		context.waitForScreen(VersionConfigScreen.class);
 		// The option list positions its widgets while rendering, so let the new screen render before the next click.
 		context.waitTicks(2);
 		check(config.storedMode() == ConfigMode.CUSTOM, "the mode button should switch back to custom");
+		checkSettingWidgets(context, ConfigMode.CUSTOM);
+		if (oneConfigInstalled) {
+			checkOneConfigMode(context, config);
+		} else {
+			checkOneConfigMissing(context, config);
+		}
 
 		clickWidget(context, widget -> isPreset(widget, GameVersion.V1_8_9));
 		context.waitForScreen(VersionConfigScreen.class);
@@ -117,7 +135,7 @@ public final class VersionConfigScreenGameTest implements FabricClientGameTest {
 		for (String language : List.of("en_us", "zh_cn")) {
 			setLanguage(context, language);
 			screenshotAllOptions(context, language);
-			checkTooltips(context);
+			checkTooltips(context, widget -> true);
 		}
 		setLanguage(context, "en_us");
 		context.runOnClient(client -> {
@@ -128,10 +146,99 @@ public final class VersionConfigScreenGameTest implements FabricClientGameTest {
 	}
 
 	/**
-	 * Every feature has a version button, every suggested one a follow server toggle next to it, and the other
-	 * settings are there. All of them can only be edited in custom mode.
+	 * In OneConfig mode, the screen shows OneConfig's settings greyed out without the scene rules and links to
+	 * OneConfig's page, and the mode button's tooltip has the multiplayer warning and fits the window in both languages.
+	 * The other tooltips are those of custom mode, which are checked there. Leaves custom mode chosen.
 	 */
-	private static void checkSettingWidgets(final ClientGameTestContext context, final boolean editable) {
+	private static void checkOneConfigMode(final ClientGameTestContext context, final VersionConfig config) {
+		clickWidget(context, VersionConfigScreenGameTest::isModeButton);
+		context.waitForScreen(VersionConfigScreen.class);
+		context.waitTicks(2);
+		check(config.storedMode() == ConfigMode.ONECONFIG, "the mode button should switch to OneConfig, was "
+				+ config.storedMode());
+		VersionValues applied = context.computeOnClient(client -> VersionValues.copyOf(config.effective()));
+		check(applied.equals(VersionValues.ONECONFIG_DEFAULTS),
+				"OneConfig mode should apply OneConfig's settings, which have no scene rules, was " + applied);
+		checkSettingWidgets(context, ConfigMode.ONECONFIG);
+		parkCursor(context);
+		context.takeScreenshot("version-config-oneconfig");
+		for (String language : List.of("zh_cn", "en_us")) {
+			setLanguage(context, language);
+			context.setScreen(() -> new VersionConfigScreen(null));
+			context.waitTicks(2);
+			context.runOnClient(client -> {
+				AbstractWidget mode = widgets(client).stream().filter(VersionConfigScreenGameTest::isModeButton).findFirst()
+						.orElseThrow();
+				String tooltip = tooltipText(client, mode);
+				check(tooltip.contains(withoutSpaces(I18n.get(SettingKeys.MULTIPLAYER_WARNING))),
+						"the tooltip of OneConfig mode should have the multiplayer warning in " + language + ", was " + tooltip);
+			});
+			checkTooltips(context, VersionConfigScreenGameTest::isModeButton);
+		}
+		checkDropdowns(context);
+
+		// Checking the tooltips scrolled the list, so start from its top again.
+		context.setScreen(() -> new VersionConfigScreen(null));
+		context.waitTicks(2);
+		clickWidget(context, widget -> widget instanceof Button && hasKey(widget, SettingKeys.OPEN_ONECONFIG));
+		context.waitFor(client -> OneConfigScreens.isOneConfigScreen(client.gui.screen()));
+		context.waitTicks(20);
+		context.takeScreenshot("version-oneconfig-page");
+		Screen shown = context.computeOnClient(client -> client.gui.screen());
+		LOGGER.info("Open in OneConfig shows {}", shown);
+		context.setScreen(() -> null);
+
+		context.runOnClient(client -> config.setMode(ConfigMode.CUSTOM));
+		context.setScreen(() -> new VersionConfigScreen(null));
+		context.waitTicks(2);
+	}
+
+	/** OneConfig's page offers each feature's versions by their names and stores them by their ids, in the same order. */
+	private static void checkDropdowns(final ClientGameTestContext context) {
+		context.runOnClient(client -> {
+			for (Feature feature : Features.ALL) {
+				String property = OneConfigBridge.versionProperty(feature);
+				Object names = OneConfigScreens.metadata(property, "options");
+				Object ids = OneConfigScreens.metadata(property, "optionValues");
+				check(feature.versions().stream().map(GameVersion::displayName).toList().equals(names)
+								&& feature.versions().stream().map(GameVersion::id).toList().equals(ids),
+						"OneConfig should offer " + feature.versions() + " for " + feature.id() + ", but offers " + names
+								+ ", stored as " + ids);
+			}
+		});
+	}
+
+	/**
+	 * Without OneConfig, a stored OneConfig mode is kept but applies custom mode, so the screen can be edited and its
+	 * mode button shows the note that OneConfig is missing. Leaves custom mode chosen.
+	 */
+	private static void checkOneConfigMissing(final ClientGameTestContext context, final VersionConfig config) {
+		context.runOnClient(client -> config.setMode(ConfigMode.ONECONFIG));
+		context.setScreen(() -> new VersionConfigScreen(null));
+		context.waitTicks(2);
+		check(config.storedMode() == ConfigMode.ONECONFIG && config.effectiveMode() == ConfigMode.CUSTOM,
+				"a stored OneConfig mode without OneConfig should apply custom mode");
+		checkSettingWidgets(context, ConfigMode.CUSTOM);
+		double[] mode = context.computeOnClient(client -> center(client, widgets(client).stream()
+				.filter(VersionConfigScreenGameTest::isModeButton)
+				.findFirst()
+				.orElseThrow()));
+		context.getInput().setCursorPos(mode[0], mode[1]);
+		context.waitTicks(2);
+		context.takeScreenshot("version-config-oneconfig-missing");
+		parkCursor(context);
+		context.runOnClient(client -> config.setMode(ConfigMode.CUSTOM));
+		context.setScreen(() -> new VersionConfigScreen(null));
+		context.waitTicks(2);
+	}
+
+	/**
+	 * Every feature has a version button, every suggested one a follow server toggle next to it, and the other
+	 * settings are there, without the scene rules in OneConfig mode. All of them can only be edited in custom mode.
+	 */
+	private static void checkSettingWidgets(final ClientGameTestContext context, final ConfigMode mode) {
+		boolean editable = mode == ConfigMode.CUSTOM;
+		int otherSettings = mode == ConfigMode.ONECONFIG ? 1 : OTHER_SETTING_CYCLES;
 		long suggested = Features.ALL.stream().filter(feature -> feature.kind().isSuggested()).count();
 		context.runOnClient(client -> {
 			List<AbstractWidget> all = widgets(client);
@@ -146,8 +253,12 @@ public final class VersionConfigScreenGameTest implements FabricClientGameTest {
 					.toList();
 			check(versions.size() == Features.ALL.size(), "expected a version button per feature, found " + versions.size());
 			check(follow.size() == suggested, "expected " + suggested + " follow server toggles, found " + follow.size());
-			check(others.size() == OTHER_SETTING_CYCLES, "expected " + OTHER_SETTING_CYCLES + " other settings, found "
+			check(others.size() == otherSettings, "expected " + otherSettings + " other settings in " + mode + " mode, found "
 					+ others.size());
+			boolean linksToOneConfig = all.stream().anyMatch(widget -> widget instanceof Button
+					&& hasKey(widget, SettingKeys.OPEN_ONECONFIG));
+			check(linksToOneConfig == (mode == ConfigMode.ONECONFIG),
+					"only OneConfig mode should show the button that opens OneConfig, in " + mode + " mode");
 			List<AbstractWidget> settings = new ArrayList<>(versions);
 			settings.addAll(follow);
 			settings.addAll(others);
@@ -159,16 +270,19 @@ public final class VersionConfigScreenGameTest implements FabricClientGameTest {
 	}
 
 	/**
-	 * Hovers every widget that has a tooltip, top to bottom, and checks that vanilla draws the whole tooltip inside the
+	 * Hovers every widget that has a tooltip and passes {@code filter}, top to bottom, and checks that vanilla draws the whole tooltip inside the
 	 * window. The tests run in the smallest window the game allows (854 x 480), where a tall tooltip that does not fit
 	 * below its widget is placed above it and can run off the top.
 	 */
-	private static void checkTooltips(final ClientGameTestContext context) {
+	private static void checkTooltips(final ClientGameTestContext context, final Predicate<AbstractWidget> filter) {
 		context.setScreen(() -> new VersionConfigScreen(null));
 		parkCursor(context);
 		int count = context.computeOnClient(client -> tooltipWidgets(client).size());
 		for (int index = 0; index < count; index++) {
 			int current = index;
+			if (!context.computeOnClient(client -> filter.test(tooltipWidgets(client).get(current)))) {
+				continue;
+			}
 			for (int step = 0; step < MAX_SCROLL_STEPS && !context.computeOnClient(client -> inView(client, tooltipWidgets(client).get(current))); step++) {
 				context.runOnClient(client -> optionsList(client).setScrollAmount(optionsList(client).scrollAmount() + SCROLL_STEP));
 				context.waitTicks(2);
@@ -193,10 +307,28 @@ public final class VersionConfigScreenGameTest implements FabricClientGameTest {
 				TooltipRecorder.Drawn drawn = TooltipRecorder.last();
 				check(drawn != null, "hovering " + name + " should show its tooltip");
 				check(drawn.fits(), "the tooltip of " + name + " does not fit the window at " + height + " of the list: " + drawn);
-				parkCursor(context);
 			}
 		}
 		parkCursor(context);
+	}
+
+	private static boolean isModeButton(final AbstractWidget widget) {
+		return widget instanceof CycleButton<?> cycle && cycle.getValue() instanceof ConfigMode;
+	}
+
+	/** The text of a widget's tooltip without spaces, because wrapping it into lines drops some. */
+	private static String tooltipText(final Minecraft client, final AbstractWidget widget) {
+		StringBuilder text = new StringBuilder();
+		Tooltip tooltip = Objects.requireNonNull(((AbstractWidgetAccessor) widget).versionTest$tooltip().get());
+		tooltip.toCharSequence(client).forEach(line -> line.accept((index, style, codePoint) -> {
+			text.appendCodePoint(codePoint);
+			return true;
+		}));
+		return withoutSpaces(text.toString());
+	}
+
+	private static String withoutSpaces(final String text) {
+		return text.replaceAll("\\s", "");
 	}
 
 	private static List<AbstractWidget> tooltipWidgets(final Minecraft client) {

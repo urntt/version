@@ -21,6 +21,12 @@ public record VersionValues(boolean enabled, @Nullable SceneRules sceneRules, Ch
 	/** The defaults of the mod's own settings: everything on the current release, following the server. */
 	public static final VersionValues DEFAULTS = new VersionValues(true, SceneRules.DEFAULTS, Choices.CURRENT, Set.of());
 
+	/**
+	 * The defaults of the settings registered with OneConfig: the custom defaults without scene rules, and the main
+	 * toggle off, because OneConfig mode applies the features on every server once it is on.
+	 */
+	public static final VersionValues ONECONFIG_DEFAULTS = new VersionValues(false, null, Choices.CURRENT, Set.of());
+
 	/** Applied in disabled mode: the main toggle is off, so every feature behaves like the current release. */
 	public static final VersionValues DISABLED = new VersionValues(false, SceneRules.DEFAULTS, Choices.CURRENT, Set.of());
 

@@ -1,6 +1,7 @@
 package com.urntt.version.client.config;
 
 import com.urntt.version.client.VersionClient;
+import com.urntt.version.client.compat.OneConfigBridge;
 import com.urntt.version.feature.Category;
 import com.urntt.version.feature.Choices;
 import com.urntt.version.feature.Feature;
@@ -26,7 +27,8 @@ import org.jspecify.annotations.Nullable;
  * The configuration screen, built from vanilla widgets in the style of the author's other mods. From top to bottom:
  * the mode button, the presets, the main toggle, one section per category with a version button per feature (next to
  * its "follow server" toggle where servers suggest a version), and the defaults, reset, and multiplayer sections. The
- * settings can only be edited in custom mode; otherwise they are greyed out and show the values that apply.
+ * settings can only be edited in custom mode; otherwise they are greyed out and show the values that apply. OneConfig
+ * mode adds a button that opens OneConfig's page and has no defaults, reset, or multiplayer sections.
  */
 public final class VersionConfigScreen extends OptionsSubScreen {
 	private static final Component MULTIPLAYER_WARNING = Component.translatable(SettingKeys.MULTIPLAYER_WARNING);
@@ -47,6 +49,10 @@ public final class VersionConfigScreen extends OptionsSubScreen {
 		VersionSettings shown = this.config.effective();
 
 		this.list.addBig(this.createModeButton(mode));
+		if (mode == ConfigMode.ONECONFIG) {
+			this.list.addBig(Button.builder(Component.translatable(SettingKeys.OPEN_ONECONFIG),
+					button -> OneConfigBridge.openOneConfig()).build());
+		}
 		this.addGroup(SettingKeys.SECTION_PRESETS, List.of(
 				this.presetButton(GameVersion.CURRENT, editable),
 				this.presetButton(GameVersion.V1_8_9, editable)));
@@ -138,9 +144,18 @@ public final class VersionConfigScreen extends OptionsSubScreen {
 	}
 
 	private CycleButton<ConfigMode> createModeButton(final ConfigMode mode) {
+		List<ConfigMode> modes = OneConfigBridge.isAvailable()
+				? List.of(ConfigMode.values())
+				: List.of(ConfigMode.DISABLED, ConfigMode.CUSTOM);
+		boolean oneConfigMissing = this.config.storedMode() == ConfigMode.ONECONFIG && !OneConfigBridge.isAvailable();
 		return CycleButton.builder(ConfigMode::label, mode)
-				.withValues(List.of(ConfigMode.values()))
-				.withTooltip(value -> Tooltip.create(value.description()))
+				.withValues(modes)
+				.withTooltip(value -> Tooltip.create(oneConfigMissing && value == mode
+						? Component.translatable(SettingKeys.ONECONFIG_MISSING)
+						// OneConfig mode has no multiplayer rules, so it warns like the multiplayer mode does.
+						: value == ConfigMode.ONECONFIG
+								? CommonComponents.joinLines(value.description(), CommonComponents.EMPTY, MULTIPLAYER_WARNING)
+								: value.description()))
 				.create(Component.translatable(SettingKeys.MODE), (button, value) -> {
 					this.config.setMode(value);
 					// The settings below change their values and whether they can be edited, so start over.

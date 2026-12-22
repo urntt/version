@@ -9,9 +9,13 @@ public final class SettingKeys {
 
 	public static final String TITLE = PREFIX + "title";
 	public static final String MODE = PREFIX + "mode";
+	public static final String ONECONFIG_MISSING = MODE + ".oneconfig.missing";
+	public static final String OPEN_ONECONFIG = PREFIX + "open_oneconfig";
 
 	public static final String SECTION_PRESETS = PREFIX + "section.presets";
 	public static final String PRESET = PREFIX + "preset";
+	/** The title of OneConfig's preset buttons, which show the version on the button. */
+	public static final String ONECONFIG_PRESET = PREFIX + "oneconfig_preset";
 	public static final String SECTION_CURRENT = PREFIX + "section.current";
 	public static final String SECTION_DEFAULTS = PREFIX + "section.defaults";
 	public static final String SECTION_RESET = PREFIX + "section.reset";

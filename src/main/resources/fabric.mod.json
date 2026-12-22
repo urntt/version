@@ -24,6 +24,9 @@
 		],
 		"modmenu": [
 			"com.urntt.version.client.compat.ModMenuIntegration"
+		],
+		"oneconfig:config": [
+			"com.urntt.version.client.compat.oneconfig.OneConfigIntegration"
 		]
 	},
 	"mixins": [
@@ -40,6 +43,7 @@
 		"fabric-api": ">=${fabric_api_version}"
 	},
 	"suggests": {
-		"modmenu": "*"
+		"modmenu": "*",
+		"oneconfig": "*"
 	}
 }

@@ -1,5 +1,6 @@
 # Automatically build the project and run the client game tests for every push
-# and submitted pull request. This can help catch issues that only occur on
+# and submitted pull request, without extra mods and with each optional mod the
+# mod integrates with. This can help catch issues that only occur on
 # certain platforms or Java versions, and provides a first line of defence
 # against bad commits.
 
@@ -8,7 +9,17 @@ on: [pull_request, push]
 
 jobs:
   build:
+    name: build ${{ matrix.variant }}
     runs-on: ubuntu-24.04
+    strategy:
+      # A failure with one optional mod says nothing about the others, so let every variant finish.
+      fail-fast: false
+      matrix:
+        include:
+          - variant: without extra mods
+            arguments: ''
+          - variant: with OneConfig
+            arguments: -PoneConfigRuntime=true
     steps:
       - name: checkout repository
         uses: actions/checkout@v6
@@ -40,7 +51,9 @@ jobs:
         run: chmod +x ./gradlew
       - name: build
         run: ./gradlew build
+      # The jar is the same in every variant.
       - name: capture build artifacts
+        if: matrix.arguments == ''
         uses: actions/upload-artifact@v7
         with:
           name: Artifacts
@@ -50,12 +63,13 @@ jobs:
       # allows for the client game test run (references/testing.md).
       - name: install headless rendering
         run: sudo apt-get update && sudo apt-get install -y xvfb mesa-vulkan-drivers
+      # With OneConfig installed, a failing test can leave the game running, so the timeout ends the run then.
       - name: run client game tests
-        timeout-minutes: 15
-        run: xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClientGameTest
+        timeout-minutes: 30
+        run: xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClientGameTest ${{ matrix.arguments }}
       - name: capture client game test screenshots
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: Client game test screenshots
+          name: Client game test screenshots ${{ matrix.variant }}
           path: build/run/clientGameTest/screenshots/

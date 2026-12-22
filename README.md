@@ -17,7 +17,7 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 **Read this before using the mod in multiplayer.**
 
 - **Anti-cheat.** Many features change how your player moves, when your attacks happen, which entities your hits reach, or how you collide with blocks. Servers that run anti-cheat systems may detect this and set your movement back, kick you, or ban you, and using these features may break a server's rules. The mod does not try to hide itself from or bypass any anti-cheat. Check each server's rules first, and use it in multiplayer at your own risk.
-- **Disabled on servers by default.** On servers without the mod, every feature that changes movement, timing, hit detection, or server-side rules stays off until you allow the server in the multiplayer settings. Features that only change what you see or hear are not limited.
+- **Disabled on servers by default.** On servers without the mod, every feature that changes movement, timing, hit detection, or server-side rules stays off until you allow the server in the multiplayer settings. Features that only change what you see or hear are not limited. The exception is OneConfig mode, where the mod is off until you turn it on there, and then applies on every server.
 - **Disagreeing with the server.** If you choose a different version than the server uses, or decline a server's suggestion, your game and the server work by different rules. Expect rubber-banding, blocks that reappear, hits that do not count, or getting stuck.
 - **Server-side rules affect everyone.** On a server or in a world where the server-side features are on, they change the rules for every player and every mob, for example combat balance, armor, regeneration, and golden apples.
 - **Not the old game.** The old behavior is reproduced inside the current game, not by running old code, so some details cannot be identical. [docs/behavior.md](docs/behavior.md) describes each one.
@@ -130,24 +130,29 @@ With urntt's [sprint](https://github.com/urntt/sprint) mod installed, its settin
 2. Download the jar from this repository's [Releases](https://github.com/urntt/version/releases) page once there is one. Each release supports a single Minecraft version, shown after the `+` in its version number. For example, `1.0.0+26.4.1` is for Minecraft 26.4.1.
 3. Put the jar into your `.minecraft/mods` folder. To let a server apply and suggest versions, also put it, with Fabric API, into the server's `mods` folder.
 
-[Mod Menu](https://modrinth.com/mod/modmenu) is optional. When installed, it opens the mod's configuration screen from its mod list.
+These mods are optional:
+
+- [Mod Menu](https://modrinth.com/mod/modmenu) opens the mod's configuration screen from its mod list.
+- [OneConfig](https://modrinth.com/mod/oneconfig) can manage the mod's settings; see the OneConfig mode under [Usage](#usage).
 
 ## Usage
 
 The mod adds two key bindings in **Options → Controls → Key Binds**, both unbound by default:
 
 - **Toggle version** turns the mod on or off and shows the new state on the action bar. While it is off, everything behaves like the current release. On a server without the mod that the multiplayer mode rules out, it says that only the display features change there.
-- **Open version Settings** opens the configuration screen. With Mod Menu installed, you can also open it from the mod list.
+- **Open version Settings** opens the configuration screen. With Mod Menu installed, you can also open it from the mod list, and with OneConfig installed, from the **Original menu** link on the mod's OneConfig page.
 
 The configuration screen, from top to bottom:
 
-- **Mode.** **Disabled**: every feature behaves like the current release, and the toggle key changes nothing. **Custom**: the settings on the screen apply.
+- **Mode.** **Disabled**: every feature behaves like the current release, and the toggle key changes nothing. **Custom**: the settings on the screen apply. **OneConfig**, only offered when OneConfig is installed: the settings on the mod's OneConfig page apply. Until you choose a mode, OneConfig mode applies when OneConfig is installed and custom mode otherwise.
 - **Presets.** **All 26.4.1** and **All 1.8.9** set every feature at once. You can still change each one afterwards.
 - **version.** The main toggle, the same one the toggle key switches.
 - **One section per category**, with a button per feature that chooses its version. Its tooltip explains the feature, how the chosen version behaves, and its kind. Next to client feel and server rule features, **Follow Server** decides whether a server with the mod chooses the version for you (on by default). Turn it off to keep your own choice, even though your game and the server then disagree.
 - **Defaults**, **Reset to Default**, and **Multiplayer**, as in the author's other mods: the state of the main toggle a reset restores in singleplayer and on servers, whether every world or the first world after restarting the game starts from it, and the **Multiplayer Mode** (**Disabled** by default, **Whitelist**, or **Blacklist**) with its **Server List**, which decides on which servers without the mod the client feel and server rule features may work.
 
-Settings are saved to `config/version.json` as soon as you change them. In singleplayer, and in worlds you open to LAN, the world follows your own choices; players who join your LAN world receive them as suggestions.
+In OneConfig mode, the mod's own screen shows OneConfig's values greyed out, with a button that opens the mod's OneConfig page. That page has the main toggle, the two presets, and the version and **Follow Server** settings of every feature. The main toggle is off at first, and the toggle key switches it. There are no defaults, reset rules, or multiplayer settings: once you turn the main toggle on, the features apply in singleplayer and on every server. Use OneConfig's profiles to vary them by server. If you remove OneConfig, the custom settings apply until you install it again or choose another mode.
+
+The mod's own settings are saved to `config/version.json` as soon as you change them, and OneConfig's to its own `version-oneconfig.json`. In singleplayer, and in worlds you open to LAN, the world follows your own choices; players who join your LAN world receive them as suggestions.
 
 ## Servers
 
@@ -190,6 +195,12 @@ Screenshots taken by the tests are saved to `build/run/clientGameTest/screenshot
 
 The multiplayer tests start a local dedicated server, so the test setup in `build.gradle` accepts the [Minecraft EULA](https://aka.ms/MinecraftEULA) for that test server.
 
+To run them with OneConfig installed, which also checks OneConfig mode, add `-PoneConfigRuntime=true`:
+
+```bash
+./gradlew runClientGameTest -PoneConfigRuntime=true
+```
+
 ## License
 
 [MIT](LICENSE)
@@ -211,7 +222,7 @@ The multiplayer tests start a local dedicated server, so the test setup in `buil
 **在多人游戏中使用前请先阅读。**
 
 - **反作弊。** 许多功能会改变你的移动方式、攻击时机、攻击能打到哪些实体，以及你和方块的碰撞。运行反作弊系统的服务器可能会检测到这些改动，导致你的移动被拉回、被踢出或被封禁，使用这些功能也可能违反服务器规则。该模组不会尝试隐藏自己或绕过任何反作弊系统。请先查看各服务器的规则，并自行承担在多人游戏中使用的风险。
-- **在服务器上默认禁用。** 在没装该模组的服务器上，所有会改变移动、时机、命中判定或服务端规则的功能都保持关闭，直到你在多人游戏设置中允许该服务器。只改变画面或声音的功能不受限制。
+- **在服务器上默认禁用。** 在没装该模组的服务器上，所有会改变移动、时机、命中判定或服务端规则的功能都保持关闭，直到你在多人游戏设置中允许该服务器。只改变画面或声音的功能不受限制。例外是 OneConfig 模式：模组默认关闭，你在 OneConfig 里打开后会在所有服务器上生效。
 - **与服务器不一致。** 如果你选择了和服务器不同的版本，或者不接受服务器的建议，你的游戏和服务器会按不同的规则运行，可能出现被拉回、方块重新出现、攻击不生效或被卡住等问题。
 - **服务端规则影响所有人。** 在开启了服务端功能的服务器或世界里，规则会对所有玩家和生物生效，例如战斗平衡、护甲、生命恢复和金苹果。
 - **不是旧版游戏本身。** 旧版行为是在当前版本的游戏里复刻的，并不是运行旧代码，所以有些细节无法完全相同。[docs/behavior.md](docs/behavior.md) 逐项说明了这些细节。
@@ -324,24 +335,29 @@ The multiplayer tests start a local dedicated server, so the test setup in `buil
 2. 发布后，从仓库的[发布页](https://github.com/urntt/version/releases)下载模组。每个模组版本都支持一个特定的 Minecraft 版本（模组版本号中加号后面那部分就对应这个版本的模组支持的 Minecraft 版本，比如模组版本 `1.0.0+26.4.1` 对应 Minecraft 26.4.1）。
 3. 将下载的模组 jar 放进 `.minecraft/mods` 文件夹。如果想让服务器应用并建议版本，也把它和 Fabric API 一起放进服务器的 `mods` 文件夹。
 
-可选安装 [Mod Menu](https://modrinth.com/mod/modmenu)。安装后，该模组的配置界面可以从它的模组列表中打开。
+以下模组可选安装：
+
+- [Mod Menu](https://modrinth.com/mod/modmenu)：可以从它的模组列表中打开该模组的配置界面。
+- [OneConfig](https://modrinth.com/mod/oneconfig)：可以用它管理该模组的设置，见[使用](#使用)中的 OneConfig 模式。
 
 ## 使用
 
 该模组在**选项 → 按键控制 → 按键绑定**中添加了两个可绑定项，默认均未绑定：
 
 - **切换 version** 会开启或关闭模组并在动作栏中提示。关闭时，一切都和当前版本一样。在多人游戏模式排除的、没装模组的服务器上，会提示那里只有显示类功能会变化。
-- **打开 version 设置**会打开配置界面。若安装了 Mod Menu，也可以从模组列表打开。
+- **打开 version 设置**会打开配置界面。若安装了 Mod Menu，也可以从模组列表打开；若安装了 OneConfig，也可以从该模组的 OneConfig 页面上的 **Original menu** 链接打开。
 
 配置界面从上到下依次是：
 
-- **模式。** **禁用**：所有功能都和当前版本一样，切换键也不会改变任何设置。**自定义**：使用界面上的设置。
+- **模式。** **禁用**：所有功能都和当前版本一样，切换键也不会改变任何设置。**自定义**：使用界面上的设置。**OneConfig**（安装了 OneConfig 才能选择）：使用该模组的 OneConfig 页面上的设置。在你选择模式之前，装了 OneConfig 就使用 OneConfig 模式，否则使用自定义模式。
 - **预设。** **全部 26.4.1** 和**全部 1.8.9** 会一次设置所有功能，之后仍可以逐项修改。
 - **version。** 总开关，就是切换键切换的那个设置。
 - **每个类别一节**，每项功能一个按钮，用来选择它的版本。按钮的提示会说明这项功能、所选版本的行为以及它的类别。客户端手感和服务端规则类功能旁边还有**跟随服务器**，决定是否由装了模组的服务器替你选择版本（默认开启）。关闭后会使用你自己的选择，即使你的游戏会和服务器不一致。
 - **默认值**、**重置为默认**和**多人游戏**，和作者其他模组一样：重置时在单人游戏和服务器上恢复的总开关状态；是否每个世界都从默认状态开始，或者重新启动游戏后的第一个世界从默认状态开始；以及**多人游戏模式**（默认**禁用**，可选**白名单**或**黑名单**）和**服务器列表**，决定在哪些没装模组的服务器上，客户端手感和服务端规则类功能可以生效。
 
-设置一改就会保存到 `config/version.json`。在单人游戏和你开放到局域网的世界里，世界使用你自己的选择；加入你局域网世界的玩家会把它们当作建议收到。
+在 OneConfig 模式下，该模组自己的界面会变灰，显示 OneConfig 中的值，并提供一个按钮打开该模组的 OneConfig 页面。那个页面上有总开关、两个预设，以及每项功能的版本和**跟随服务器**设置。总开关默认关闭，切换键切换的就是它。那里没有默认值、重置规则和多人游戏设置：打开总开关后，各项功能在单人游戏和所有服务器上都生效，可以用 OneConfig 的配置档按服务器区分。如果卸载了 OneConfig，会使用自定义设置，直到你重新安装它或选择其他模式。
+
+该模组自己的设置一改就会保存到 `config/version.json`，OneConfig 的设置保存在它自己的 `version-oneconfig.json`。在单人游戏和你开放到局域网的世界里，世界使用你自己的选择；加入你局域网世界的玩家会把它们当作建议收到。
 
 ## 服务器
 
@@ -383,6 +399,12 @@ xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClientGameTest
 测试截图保存在 `build/run/clientGameTest/screenshots/`。
 
 多人游戏测试会启动一个本地专用服务器，所以 `build.gradle` 中的测试设置会为这个测试服务器接受 [Minecraft EULA](https://aka.ms/MinecraftEULA)。
+
+要在安装了 OneConfig 的情况下运行测试，以同时检查 OneConfig 模式，请添加 `-PoneConfigRuntime=true`：
+
+```bash
+./gradlew runClientGameTest -PoneConfigRuntime=true
+```
 
 ## 许可证
 

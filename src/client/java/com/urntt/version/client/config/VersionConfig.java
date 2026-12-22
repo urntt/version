@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
 import com.urntt.version.VersionMod;
+import com.urntt.version.client.compat.OneConfigBridge;
 import com.urntt.version.feature.Choices;
 import com.urntt.version.feature.Feature;
 import com.urntt.version.feature.Features;
@@ -85,9 +86,17 @@ public final class VersionConfig implements EditableSettings {
 		return this.settings.mode;
 	}
 
-	/** The mode that applies: custom until the player chooses one. */
+	/**
+	 * The mode that applies. Until the player chooses one, OneConfig mode while OneConfig is installed and custom mode
+	 * otherwise. A chosen OneConfig mode behaves as custom mode while OneConfig is missing, and stays stored.
+	 */
 	public ConfigMode effectiveMode() {
-		return this.settings.mode == null ? ConfigMode.CUSTOM : this.settings.mode;
+		boolean oneConfig = OneConfigBridge.isAvailable();
+		ConfigMode mode = this.settings.mode;
+		if (mode == null) {
+			return oneConfig ? ConfigMode.ONECONFIG : ConfigMode.CUSTOM;
+		}
+		return mode == ConfigMode.ONECONFIG && !oneConfig ? ConfigMode.CUSTOM : mode;
 	}
 
 	public void setMode(final ConfigMode mode) {
@@ -100,14 +109,19 @@ public final class VersionConfig implements EditableSettings {
 		return switch (this.effectiveMode()) {
 			case DISABLED -> VersionValues.DISABLED;
 			case CUSTOM -> this;
+			case ONECONFIG -> OneConfigBridge.settings().<VersionSettings>map(settings -> settings).orElse(this);
 		};
 	}
 
-	/** The settings the toggle key binding and the reset rules change: none in disabled mode, these otherwise. */
+	/**
+	 * The settings the toggle key binding and the reset rules change: none in disabled mode, OneConfig's in OneConfig
+	 * mode, and these otherwise.
+	 */
 	public Optional<EditableSettings> editable() {
 		return switch (this.effectiveMode()) {
 			case DISABLED -> Optional.empty();
 			case CUSTOM -> Optional.of(this);
+			case ONECONFIG -> Optional.of(OneConfigBridge.settings().orElse(this));
 		};
 	}
 

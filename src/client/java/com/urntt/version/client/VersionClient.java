@@ -3,6 +3,7 @@ package com.urntt.version.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.urntt.version.VersionMod;
 import com.urntt.version.VersionRules;
+import com.urntt.version.client.compat.OneConfigBridge;
 import com.urntt.version.client.config.SettingKeys;
 import com.urntt.version.client.config.VersionConfig;
 import com.urntt.version.client.config.VersionConfigScreen;
@@ -49,6 +50,7 @@ public final class VersionClient implements ClientModInitializer {
 		VersionRules.setClient(controller::version);
 		ServerRules.setHost(() -> hostChoices);
 		config.setChangeListener(VersionClient::settingsChanged);
+		OneConfigBridge.setChangeListener(VersionClient::settingsChanged);
 		hostChoices = controller.hostChoices();
 
 		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(VersionMod.MOD_ID, "general"));
