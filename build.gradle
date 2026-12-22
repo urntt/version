@@ -4,32 +4,50 @@ plugins {
 
 version = "${project.mod_version}+${project.minecraft_version}"
 
+// Each of these groups only exists in its own repository. Exclusive content keeps Gradle from asking the others for it
+// first: Maven Central rate-limits GitHub's runners, and one refused request fails the build.
 repositories {
-	maven {
-		name = 'TerraformersMC'
-		url = 'https://maven.terraformersmc.com/releases/'
-		content {
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'TerraformersMC'
+				url = 'https://maven.terraformersmc.com/releases/'
+			}
+		}
+		filter {
 			includeGroup 'com.terraformersmc'
 		}
 	}
-	maven {
-		name = 'Polyfrost'
-		url = 'https://repo.polyfrost.org/releases/'
-		content {
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'Polyfrost'
+				url = 'https://repo.polyfrost.org/releases/'
+			}
+		}
+		filter {
 			includeGroup 'org.polyfrost.oneconfig'
 		}
 	}
-	maven {
-		name = 'ViaVersion'
-		url = 'https://repo.viaversion.com/'
-		content {
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'ViaVersion'
+				url = 'https://repo.viaversion.com/'
+			}
+		}
+		filter {
 			includeGroup 'com.viaversion'
 		}
 	}
-	maven {
-		name = 'Modrinth'
-		url = 'https://api.modrinth.com/maven'
-		content {
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'Modrinth'
+				url = 'https://api.modrinth.com/maven'
+			}
+		}
+		filter {
 			includeGroup 'maven.modrinth'
 		}
 	}
