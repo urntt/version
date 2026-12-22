@@ -58,6 +58,7 @@ public final class VersionAnimationGameTest implements FabricClientGameTest {
 	private static final ItemTransform ROD_FIRST = AnimationScenarios.transform(0, 90, 25, 0, 1.6F, 0.8F, 0.68F);
 	private static final ItemTransform ROD_FIRST_LEFT = AnimationScenarios.transform(0, -90, -25, 0, 1.6F, 0.8F, 0.68F);
 	private static final ItemTransform ROD_FIRST_1_8_9 = AnimationScenarios.transform(25, 90, 0, 1.1314F, 3.2F, 1.1314F, 0.68F);
+	private static final ItemTransform ROD_FIRST_LEFT_1_8_9 = AnimationScenarios.transform(25, -90, 0, 1.1314F, 3.2F, 1.1314F, 0.68F);
 	private static final ItemTransform THIN_FIRST = AnimationScenarios.transform(0, 45, 0, 0, 4.2F, 0, 0.4F);
 	private static final ItemTransform THIN_FIRST_1_8_9 = AnimationScenarios.transform(0, 45, 0, 0, 4, 0, 0.4F);
 	private static final ItemTransform GENERATED_FIRST = AnimationScenarios.transform(0, -90, 25, 1.13F, 3.2F, 1.13F, 0.68F);
@@ -66,6 +67,7 @@ public final class VersionAnimationGameTest implements FabricClientGameTest {
 	private static final ItemTransform ROD_THIRD = AnimationScenarios.transform(0, 90, 55, 0, 4, 2.5F, 0.85F);
 	private static final ItemTransform ROD_THIRD_LEFT = AnimationScenarios.transform(0, -90, -55, 0, 4, 2.5F, 0.85F);
 	private static final ItemTransform ROD_THIRD_1_8_9 = AnimationScenarios.transform(55, 90, 0, 0, 4, 3, 0.85F);
+	private static final ItemTransform ROD_THIRD_LEFT_1_8_9 = AnimationScenarios.transform(55, -90, 0, 0, 4, 3, 0.85F);
 	private static final ItemTransform HANDHELD_THIRD = AnimationScenarios.transform(0, -90, 55, 0, 4, 0.5F, 0.85F);
 	private static final ItemTransform BLOCK_THIRD = AnimationScenarios.transform(75, 45, 0, 0, 2.5F, 0, 0.375F);
 	private static final ItemTransform THIN_THIRD = AnimationScenarios.transform(75, 45, 0, 0, 2.5F, 2, 0.375F);
@@ -73,7 +75,7 @@ public final class VersionAnimationGameTest implements FabricClientGameTest {
 
 	private static final List<Case> CASES = List.of(
 			new Case("fishing_rod", FIRST_RIGHT, ROD_FIRST, ROD_FIRST_1_8_9),
-			new Case("fishing_rod", FIRST_LEFT, ROD_FIRST_LEFT, ROD_FIRST_1_8_9),
+			new Case("fishing_rod", FIRST_LEFT, ROD_FIRST_LEFT, ROD_FIRST_LEFT_1_8_9),
 			new Case("oak_trapdoor", FIRST_RIGHT, THIN_FIRST, THIN_FIRST_1_8_9),
 			new Case("daylight_detector", FIRST_RIGHT, THIN_FIRST, THIN_FIRST_1_8_9),
 			new Case("apple", FIRST_RIGHT, GENERATED_FIRST, GENERATED_FIRST),
@@ -84,10 +86,12 @@ public final class VersionAnimationGameTest implements FabricClientGameTest {
 			new Case("diamond_helmet", THIRD_RIGHT, GENERATED_THIRD, generatedThird(1.5F)),
 			new Case("gold_nugget", THIRD_RIGHT, GENERATED_THIRD, generatedThird(1)),
 			new Case("fishing_rod", THIRD_RIGHT, ROD_THIRD, ROD_THIRD_1_8_9),
-			new Case("fishing_rod", THIRD_LEFT, ROD_THIRD_LEFT, ROD_THIRD_1_8_9),
+			new Case("fishing_rod", THIRD_LEFT, ROD_THIRD_LEFT, ROD_THIRD_LEFT_1_8_9),
 			new Case("warped_fungus_on_a_stick", THIRD_RIGHT, ROD_THIRD, ROD_THIRD_1_8_9),
 			new Case("bow", THIRD_RIGHT, AnimationScenarios.transform(-80, 260, -40, -1, -2, 2.5F, 0.9F),
 					AnimationScenarios.transform(63.2598F, -78.831F, 108.6975F, -1.5F, -3.5F, 3, 1)),
+			new Case("bow", THIRD_LEFT, AnimationScenarios.transform(-80, -280, 40, -1, -2, 2.5F, 0.9F),
+					AnimationScenarios.transform(-116.7402F, 78.831F, 71.3025F, -1.5F, -3.5F, 3, 1)),
 			new Case("blaze_rod", THIRD_RIGHT, HANDHELD_THIRD, AnimationScenarios.transform(-55, -90, 0, 0, 4, 1.5F, 0.85F)),
 			new Case("oak_fence", THIRD_RIGHT, BLOCK_THIRD, AnimationScenarios.transform(90, 0, 0, 0, 2.5F, 0, 0.375F)),
 			new Case("crimson_fence", THIRD_RIGHT, BLOCK_THIRD, AnimationScenarios.transform(90, 0, 0, 0, 2.5F, 0, 0.375F)),

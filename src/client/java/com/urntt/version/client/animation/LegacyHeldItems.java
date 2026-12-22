@@ -44,8 +44,8 @@ import org.jspecify.annotations.Nullable;
  * item's model still has the vanilla one, so that resource packs that change it keep their change. With those
  * transforms every first-person pose (swinging, eating, drawing a bow, blocking) comes out as 1.8.9's.
  *
- * <p>1.8.9 had no left hand. In the left hand the converted transform is mirrored, as the current game mirrors a
- * model's right-hand transform when it has no left-hand one.
+ * <p>1.8.9 had no left hand. In the left hand the converted transform is mirrored as the current game mirrors the
+ * model's own ({@link Rule#of}).
  */
 public final class LegacyHeldItems {
 	private static final float SAME = 1.0E-4F;
@@ -82,31 +82,33 @@ public final class LegacyHeldItems {
 			Items.IRON_HELMET, Items.LEATHER_HELMET, Items.GHAST_TEAR, Items.RABBIT_FOOT);
 
 	private static final List<Rule> FIRST_PERSON = List.of(
-			new Rule(stack -> true, ROD_FIRST_RIGHT, ROD_FIRST_LEFT, firstPerson(0, 45, 25, 0, 4, 2, 1.7F)),
-			new Rule(stack -> stack.is(BlockItemTags.TRAPDOORS.item()) || stack.is(Items.DAYLIGHT_DETECTOR),
+			Rule.of(stack -> true, ROD_FIRST_RIGHT, ROD_FIRST_LEFT, firstPerson(0, 45, 25, 0, 4, 2, 1.7F)),
+			Rule.of(stack -> stack.is(BlockItemTags.TRAPDOORS.item()) || stack.is(Items.DAYLIGHT_DETECTOR),
 					THIN_BLOCK_FIRST_RIGHT, THIN_BLOCK_FIRST_LEFT, firstPerson(0, 0, 0, 0, 5, 0, 1)));
 
 	private static final List<Rule> THIRD_PERSON = List.of(
-			new Rule(stack -> BACK_2_5.contains(stack.getItem()), GENERATED_THIRD, GENERATED_THIRD,
+			Rule.of(stack -> BACK_2_5.contains(stack.getItem()), GENERATED_THIRD, GENERATED_THIRD,
 					thirdPerson(-90, 0, 0, 0, 1, -2.5F, 0.55F)),
-			new Rule(stack -> BACK_2_25.contains(stack.getItem()), GENERATED_THIRD, GENERATED_THIRD,
+			Rule.of(stack -> BACK_2_25.contains(stack.getItem()), GENERATED_THIRD, GENERATED_THIRD,
 					thirdPerson(-90, 0, 0, 0, 1, -2.25F, 0.55F)),
-			new Rule(stack -> stack.is(Items.GOLD_NUGGET), GENERATED_THIRD, GENERATED_THIRD,
+			Rule.of(stack -> stack.is(Items.GOLD_NUGGET), GENERATED_THIRD, GENERATED_THIRD,
 					thirdPerson(-90, 0, 0, 0, 1, -2, 0.55F)),
-			new Rule(stack -> true, GENERATED_THIRD, GENERATED_THIRD, thirdPerson(-90, 0, 0, 0, 1, -3, 0.55F)),
-			new Rule(stack -> true, ROD_THIRD_RIGHT, ROD_THIRD_LEFT, thirdPerson(180, 90, -35, 0, 0, -3.5F, 0.85F)),
-			new Rule(stack -> true, BOW_THIRD_RIGHT, BOW_THIRD_LEFT, thirdPerson(5, 80, -45, 0.75F, 0, 0.25F, 1)),
-			new Rule(stack -> stack.is(Items.BLAZE_ROD), HANDHELD_THIRD_RIGHT, HANDHELD_THIRD_LEFT,
+			// A goat horn has other items' transform in the left hand only, because its right hand's is already turned around.
+			Rule.of(stack -> !stack.is(Items.GOAT_HORN), GENERATED_THIRD, GENERATED_THIRD,
+					thirdPerson(-90, 0, 0, 0, 1, -3, 0.55F)),
+			Rule.of(stack -> true, ROD_THIRD_RIGHT, ROD_THIRD_LEFT, thirdPerson(180, 90, -35, 0, 0, -3.5F, 0.85F)),
+			Rule.of(stack -> true, BOW_THIRD_RIGHT, BOW_THIRD_LEFT, thirdPerson(5, 80, -45, 0.75F, 0, 0.25F, 1)),
+			Rule.of(stack -> stack.is(Items.BLAZE_ROD), HANDHELD_THIRD_RIGHT, HANDHELD_THIRD_LEFT,
 					thirdPerson(0, 90, -35, 0, 0.75F, -3.5F, 0.85F)),
-			new Rule(stack -> stack.is(BlockItemTags.FENCES.item()), BLOCK_THIRD, BLOCK_THIRD,
+			Rule.of(stack -> stack.is(BlockItemTags.FENCES.item()), BLOCK_THIRD, BLOCK_THIRD,
 					thirdPerson(0, 0, 180, 0, 1.5F, -2.75F, 0.375F)),
-			new Rule(stack -> stack.is(BlockItemTags.FENCE_GATES.item()), BLOCK_THIRD, BLOCK_THIRD,
+			Rule.of(stack -> stack.is(BlockItemTags.FENCE_GATES.item()), BLOCK_THIRD, BLOCK_THIRD,
 					thirdPerson(0, -90, 170, 0, 1.5F, -2.75F, 0.375F)),
-			new Rule(stack -> stack.is(BlockItemTags.ANVIL.item()), BLOCK_THIRD, BLOCK_THIRD,
+			Rule.of(stack -> stack.is(BlockItemTags.ANVIL.item()), BLOCK_THIRD, BLOCK_THIRD,
 					thirdPerson(10, -45, 170, 0.25F, 1.5F, -2.5F, 0.375F)),
-			new Rule(stack -> stack.is(BlockItemTags.BUTTONS.item()), BLOCK_THIRD, BLOCK_THIRD,
+			Rule.of(stack -> stack.is(BlockItemTags.BUTTONS.item()), BLOCK_THIRD, BLOCK_THIRD,
 					thirdPerson(10, -45, 170, 0, 1, -1.75F, 0.375F)),
-			new Rule(stack -> stack.is(BlockItemTags.WOOL_CARPETS.item()) || stack.is(BlockItemTags.TRAPDOORS.item())
+			Rule.of(stack -> stack.is(BlockItemTags.WOOL_CARPETS.item()) || stack.is(BlockItemTags.TRAPDOORS.item())
 					|| stack.is(Items.DAYLIGHT_DETECTOR) || stack.is(Items.SNOW), THIN_BLOCK_THIRD, THIN_BLOCK_THIRD,
 					thirdPerson(10, -45, 170, 0, 0.25F, -2.75F, 0.375F)));
 
@@ -143,7 +145,7 @@ public final class LegacyHeldItems {
 			ItemTransform current = ((LayerRenderStateAccessor) layer).version$getItemTransform();
 			for (Rule rule : rules) {
 				if (same(current, leftHand ? rule.currentLeft() : rule.currentRight()) && rule.items().test(stack)) {
-					layer.setItemTransform(rule.legacy());
+					layer.setItemTransform(leftHand ? rule.legacyLeft() : rule.legacyRight());
 					break;
 				}
 			}
@@ -192,10 +194,10 @@ public final class LegacyHeldItems {
 	 * 1.8.9's first-person transform in the current frame: its arm's extra turn of 45 degrees around Y and scale of 0.4,
 	 * its scale of 2 for every model, the transform itself, and its scale of 0.5 before drawing.
 	 */
-	private static ItemTransform firstPerson(final float rotationX, final float rotationY, final float rotationZ,
+	private static Matrix4f firstPerson(final float rotationX, final float rotationY, final float rotationZ,
 			final float translationX, final float translationY, final float translationZ, final float scale) {
 		Matrix4f transform = new Matrix4f().rotateY(45.0F * Mth.DEG_TO_RAD).scale(0.4F * 2.0F);
-		return decompose(legacy(transform, rotationX, rotationY, rotationZ, translationX, translationY, translationZ, scale));
+		return legacy(transform, rotationX, rotationY, rotationZ, translationX, translationY, translationZ, scale);
 	}
 
 	/**
@@ -203,11 +205,11 @@ public final class LegacyHeldItems {
 	 * around Y, and its offset from the hand), 1.8.9's offset from the hand, its scale of 2, the transform itself, and
 	 * its scale of 0.5 before drawing.
 	 */
-	private static ItemTransform thirdPerson(final float rotationX, final float rotationY, final float rotationZ,
+	private static Matrix4f thirdPerson(final float rotationX, final float rotationY, final float rotationZ,
 			final float translationX, final float translationY, final float translationZ, final float scale) {
 		Matrix4f transform = new Matrix4f().translate(-PIXEL, -2.0F * PIXEL, 10.0F * PIXEL).rotateY(-Mth.PI)
 				.rotateX(Mth.HALF_PI).translate(-PIXEL, 7.0F * PIXEL, PIXEL).scale(2.0F);
-		return decompose(legacy(transform, rotationX, rotationY, rotationZ, translationX, translationY, translationZ, scale));
+		return legacy(transform, rotationX, rotationY, rotationZ, translationX, translationY, translationZ, scale);
 	}
 
 	/** Appends a 1.8.9 display transform, as 1.8.9 applied it, and its scale of 0.5 before drawing. */
@@ -245,10 +247,22 @@ public final class LegacyHeldItems {
 	}
 
 	/**
-	 * Items in a group, the current game's transform for them in the right and in the left hand, and 1.8.9's in the
-	 * current frame, which replaces both.
+	 * Items in a group, the current game's transform for them in the right and in the left hand, and the old versions'
+	 * in the current frame, which replace them.
 	 */
 	private record Rule(Predicate<ItemStack> items, ItemTransform currentRight, ItemTransform currentLeft,
-			ItemTransform legacy) {
+			ItemTransform legacyRight, ItemTransform legacyLeft) {
+		/**
+		 * A rule that mirrors {@code legacy} for the left hand the way the model's own transforms are mirrored. The game
+		 * mirrors a left-hand transform but not the model itself. A model that only defines the right-hand transform,
+		 * such as an apple's, is therefore seen from its other side in the left hand. One that also defines the left-hand
+		 * transform turns itself by 180 degrees there, so that a sword or a fishing rod points the same way in both.
+		 */
+		private static Rule of(final Predicate<ItemStack> items, final ItemTransform currentRight,
+				final ItemTransform currentLeft, final Matrix4f legacy) {
+			ItemTransform right = decompose(legacy);
+			return new Rule(items, currentRight, currentLeft, right,
+					same(currentRight, currentLeft) ? right : decompose(new Matrix4f(legacy).rotateY(Mth.PI)));
+		}
 	}
 }
