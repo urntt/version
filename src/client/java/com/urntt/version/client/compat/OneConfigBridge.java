@@ -2,6 +2,7 @@ package com.urntt.version.client.compat;
 
 import com.urntt.version.VersionMod;
 import com.urntt.version.client.config.EditableSettings;
+import com.urntt.version.feature.Category;
 import com.urntt.version.feature.Feature;
 import com.urntt.version.feature.GameVersion;
 import java.util.Locale;
@@ -34,6 +35,7 @@ public final class OneConfigBridge {
 
 	private static final String FOLLOW_SERVER_SUFFIX = "_follow_server";
 	private static final String PRESET_PREFIX = "preset_";
+	private static final String SUGGESTED_PREFIX = "suggested_";
 
 	private static @Nullable Supplier<EditableSettings> settings;
 	private static @Nullable Runnable openOneConfig;
@@ -51,6 +53,11 @@ public final class OneConfigBridge {
 	/** The property holding whether a feature follows the server's suggestion. */
 	public static String followServerProperty(final Feature feature) {
 		return feature.id() + FOLLOW_SERVER_SUFFIX;
+	}
+
+	/** The group that holds the version and "follow server" properties of a category's features that servers suggest. */
+	public static String suggestedGroup(final Category category) {
+		return SUGGESTED_PREFIX + category.name().toLowerCase(Locale.ROOT);
 	}
 
 	/** The button that applies the preset for {@code version}. */

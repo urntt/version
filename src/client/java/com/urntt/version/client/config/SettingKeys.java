@@ -16,6 +16,8 @@ public final class SettingKeys {
 	public static final String PRESET = PREFIX + "preset";
 	/** The title of OneConfig's preset buttons, which show the version on the button. */
 	public static final String ONECONFIG_PRESET = PREFIX + "oneconfig_preset";
+	/** The title of the group of features a server suggests versions for, on OneConfig's page. */
+	public static final String ONECONFIG_SUGGESTED = PREFIX + "oneconfig_suggested";
 	public static final String SECTION_CURRENT = PREFIX + "section.current";
 	public static final String SECTION_DEFAULTS = PREFIX + "section.defaults";
 	public static final String SECTION_RESET = PREFIX + "section.reset";

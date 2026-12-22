@@ -19,6 +19,8 @@
 	"options.version.open_oneconfig": "在 OneConfig 中打开",
 	"options.version.oneconfig_preset": "全部设为",
 	"options.version.oneconfig_preset.description": "把支持按钮上这个版本的功能都设为它。之后仍可逐项修改。",
+	"options.version.oneconfig_suggested": "服务器可以建议的功能",
+	"options.version.oneconfig_suggested.description": "在装了这个模组的服务器上，勾选了“跟随服务器”的功能使用服务器的版本。把鼠标移到名称上可以看说明。",
 	"options.version.section.current": "当前状态",
 	"options.version.enabled": "version",
 	"options.version.enabled.description": "下面的功能是否开启。关闭时，一切都和当前版本一样。切换键切换的就是这个设置。",

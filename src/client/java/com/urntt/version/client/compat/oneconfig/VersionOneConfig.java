@@ -10,12 +10,14 @@ import com.urntt.version.feature.Choices;
 import com.urntt.version.feature.Feature;
 import com.urntt.version.feature.Features;
 import com.urntt.version.feature.GameVersion;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 import org.polyfrost.oneconfig.api.config.v1.Config;
 import org.polyfrost.oneconfig.api.config.v1.MetaKeys;
+import org.polyfrost.oneconfig.api.config.v1.Node;
 import org.polyfrost.oneconfig.api.config.v1.Properties;
 import org.polyfrost.oneconfig.api.config.v1.Property;
 import org.polyfrost.oneconfig.api.config.v1.Tree;
@@ -23,9 +25,10 @@ import org.polyfrost.oneconfig.api.config.v1.Visualizer;
 
 /**
  * The settings registered with OneConfig, built from the feature registry instead of annotated fields: the main
- * toggle, a button per preset, and for each feature, under its category, a drop-down of its versions and, where a
- * server suggests a version, a "follow server" switch. A version is stored by its id, so saved settings keep their
- * meaning when a feature gains a version. There are no scene rules.
+ * toggle, a button per preset, and under each category a drop-down of its features' versions. The features a server
+ * suggests versions for come first, in an expandable group, because only there OneConfig puts two settings on a row:
+ * the drop-down and its "follow server" checkbox. A version is stored by its id, so saved settings keep their meaning
+ * when a feature gains a version. There are no scene rules.
  *
  * <p>Values are always written through their property in the config tree, then saved: OneConfig's card, menus, and
  * file only follow the property.
@@ -35,41 +38,72 @@ public final class VersionOneConfig extends Config implements EditableSettings {
 	private static final List<GameVersion> PRESETS = List.of(GameVersion.CURRENT, GameVersion.V1_8_9);
 	/** Metadata of a drop-down: the values stored for its options, in their order. */
 	private static final String OPTION_VALUES = "optionValues";
+	/**
+	 * Metadata of a setting in a group: the width its control needs. OneConfig puts two settings on a row only while
+	 * their names and this fit half of it. Asking for almost nothing keeps every feature and its checkbox together, and
+	 * OneConfig wraps the names that are too long.
+	 */
+	private static final String CONTROL_WIDTH = "controlWidth";
+	private static final int SHARED_ROW = 1;
 	/** Metadata of a button: its text, and what it runs. */
 	private static final String BUTTON_TEXT = "text";
 	private static final String BUTTON_ACTION = "runnable";
 
 	public VersionOneConfig() {
-		super(OneConfigBridge.CONFIG_FILE_NAME, "/assets/version/icon.png", VersionMod.MOD_ID, Category.UTILITY);
+		super(OneConfigBridge.CONFIG_FILE_NAME, "/assets/version/icon.png", VersionMod.MOD_ID, Config.Category.UTILITY);
 	}
 
 	@Override
 	protected Tree makeTree() {
 		Tree tree = Tree.tree(this.id);
 		// Left without the master toggle's metadata, so the page keeps its settings editable while it is off.
-		tree.put(this.toggle(OneConfigBridge.ENABLED_PROPERTY, SettingKeys.ENABLED, VersionValues.ONECONFIG_DEFAULTS.enabled(),
-				null));
+		tree.put(toggle(OneConfigBridge.ENABLED_PROPERTY, SettingKeys.ENABLED, VersionValues.ONECONFIG_DEFAULTS.enabled(),
+				Visualizer.SwitchVisualizer.class));
 		for (GameVersion version : PRESETS) {
 			tree.put(this.presetButton(version));
 		}
-		for (Feature feature : Features.ALL) {
-			String category = feature.category().nameKey();
-			tree.put(versionDropdown(feature, category));
-			if (feature.kind().isSuggested()) {
-				tree.put(this.toggle(OneConfigBridge.followServerProperty(feature), SettingKeys.FOLLOW_SERVER,
-						VersionValues.ONECONFIG_DEFAULTS.followsServer(feature), category));
+		// OneConfig's Config has a Category of its own, which hides the mod's.
+		for (com.urntt.version.feature.Category category : com.urntt.version.feature.Category.values()) {
+			Tree suggested = new Tree(OneConfigBridge.suggestedGroup(category), SettingKeys.ONECONFIG_SUGGESTED,
+					SettingKeys.ONECONFIG_SUGGESTED + SettingKeys.DESCRIPTION, null);
+			List<Property<?>> others = new ArrayList<>();
+			for (Feature feature : Features.ALL) {
+				if (feature.category() != category) {
+					continue;
+				}
+				if (feature.kind().isSuggested()) {
+					suggested.put(sharingRow(versionDropdown(feature)));
+					suggested.put(sharingRow(toggle(OneConfigBridge.followServerProperty(feature), SettingKeys.FOLLOW_SERVER,
+							VersionValues.ONECONFIG_DEFAULTS.followsServer(feature), Visualizer.CheckboxVisualizer.class)));
+				} else {
+					others.add(versionDropdown(feature));
+				}
 			}
+			if (!suggested.map.isEmpty()) {
+				tree.put(onTab(suggested, category.nameKey()));
+			}
+			others.forEach(property -> tree.put(onTab(property, category.nameKey())));
 		}
 		return tree;
 	}
 
 	@Override
 	protected void onInitialized(final Tree tree) {
-		// Changes from OneConfig's page, its card, or a profile reach the mod as its own settings' changes do.
-		tree.onAllProps((id, property) -> property.addCallback(value -> {
-			OneConfigBridge.changed();
-			return false;
-		}));
+		followChanges(tree);
+	}
+
+	/** Changes from OneConfig's page, its card, or a profile reach the mod as its own settings' changes do. */
+	private static void followChanges(final Tree tree) {
+		tree.onAll((id, node) -> {
+			if (node instanceof Tree group) {
+				followChanges(group);
+			} else if (node instanceof Property<?> property) {
+				property.addCallback(value -> {
+					OneConfigBridge.changed();
+					return false;
+				});
+			}
+		});
 	}
 
 	@Override
@@ -79,7 +113,7 @@ public final class VersionOneConfig extends Config implements EditableSettings {
 
 	@Override
 	public void setEnabled(final boolean enabled) {
-		this.property(OneConfigBridge.ENABLED_PROPERTY).setAs(enabled);
+		this.getTree().getProp(OneConfigBridge.ENABLED_PROPERTY).setAs(enabled);
 		this.save();
 	}
 
@@ -92,7 +126,7 @@ public final class VersionOneConfig extends Config implements EditableSettings {
 	public Choices choices() {
 		Map<Feature, GameVersion> versions = new LinkedHashMap<>();
 		for (Feature feature : Features.ALL) {
-			if (this.value(OneConfigBridge.versionProperty(feature)) instanceof String id) {
+			if (this.value(versionPath(feature)) instanceof String id) {
 				GameVersion.byId(id).ifPresent(version -> versions.put(feature, version));
 			}
 		}
@@ -101,35 +135,48 @@ public final class VersionOneConfig extends Config implements EditableSettings {
 
 	@Override
 	public boolean followsServer(final Feature feature) {
-		return !Boolean.FALSE.equals(this.value(OneConfigBridge.followServerProperty(feature)));
+		return !Boolean.FALSE.equals(this.value(OneConfigBridge.suggestedGroup(feature.category()),
+				OneConfigBridge.followServerProperty(feature)));
 	}
 
 	/** Sets every feature to its version for {@code version}, as {@link Choices#preset} chooses it, and saves once. */
 	private void applyPreset(final GameVersion version) {
 		Choices preset = Choices.preset(version);
 		for (Feature feature : Features.ALL) {
-			this.property(OneConfigBridge.versionProperty(feature)).setAs(preset.get(feature).id());
+			this.getTree().getProp(versionPath(feature)).setAs(preset.get(feature).id());
 		}
 		this.save();
 	}
 
-	/** A property's value, or {@code null} before OneConfig has set up the tree or for an unknown property. */
-	private @Nullable Object value(final String id) {
+	/** The value of the property at {@code path}, or {@code null} before OneConfig has set up the tree. */
+	private @Nullable Object value(final String... path) {
 		Tree tree = this.getTree();
-		Property<?> property = tree == null ? null : tree.getProp(id);
+		Property<?> property = tree == null ? null : tree.getProp(path);
 		return property == null ? null : property.get();
 	}
 
-	private Property<?> property(final String id) {
-		return this.getTree().getProp(id);
+	/** Where the tree keeps a feature's version. */
+	private static String[] versionPath(final Feature feature) {
+		String id = OneConfigBridge.versionProperty(feature);
+		return feature.kind().isSuggested() ? new String[] {OneConfigBridge.suggestedGroup(feature.category()), id}
+				: new String[] {id};
 	}
 
-	private Property<Boolean> toggle(final String id, final String key, final boolean value, final @Nullable String category) {
+	private static Property<Boolean> toggle(final String id, final String key, final boolean value,
+			final Class<? extends Visualizer> visualizer) {
 		Property<Boolean> property = Properties.simple(id, key, key + SettingKeys.DESCRIPTION, value, Boolean.TYPE);
-		property.addMetadata(MetaKeys.VISUALIZER.getName(), Visualizer.SwitchVisualizer.class);
-		if (category != null) {
-			property.addMetadata(MetaKeys.CATEGORY.getName(), category);
-		}
+		property.addMetadata(MetaKeys.VISUALIZER.getName(), visualizer);
+		return property;
+	}
+
+	/** Shows a setting or a group on the page's tab with the title {@code titleKey}. */
+	private static Node onTab(final Node node, final String titleKey) {
+		node.addMetadata(MetaKeys.CATEGORY.getName(), titleKey);
+		return node;
+	}
+
+	private static Property<?> sharingRow(final Property<?> property) {
+		property.addMetadata(CONTROL_WIDTH, SHARED_ROW);
 		return property;
 	}
 
@@ -143,11 +190,10 @@ public final class VersionOneConfig extends Config implements EditableSettings {
 	}
 
 	/** A drop-down of the feature's versions, labelled with their names and stored by their ids. */
-	private static Property<String> versionDropdown(final Feature feature, final String category) {
+	private static Property<String> versionDropdown(final Feature feature) {
 		Property<String> property = Properties.simple(OneConfigBridge.versionProperty(feature), feature.nameKey(),
 				feature.descriptionKey(), GameVersion.CURRENT.id(), String.class);
 		property.addMetadata(MetaKeys.VISUALIZER.getName(), Visualizer.DropdownVisualizer.class);
-		property.addMetadata(MetaKeys.CATEGORY.getName(), category);
 		property.addMetadata(MetaKeys.OPTIONS.getName(), feature.versions().stream().map(GameVersion::displayName).toList());
 		property.addMetadata(OPTION_VALUES, feature.versions().stream().map(GameVersion::id).toList());
 		return property;

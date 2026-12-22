@@ -148,7 +148,7 @@ The configuration screen, from top to bottom:
 - **Mode.** **Disabled**: every feature behaves like the current release, and the toggle key changes nothing. **Custom**: the settings on the screen apply. **OneConfig**, only offered when OneConfig is installed: the settings on the mod's OneConfig page apply. Until you choose a mode, OneConfig mode applies when OneConfig is installed and custom mode otherwise.
 - **Presets.** **All 26.4.1** and **All 1.8.9** set every feature at once. You can still change each one afterwards.
 - **version.** The main toggle, the same one the toggle key switches.
-- **One section per category**, with a button per feature that chooses its version. Its tooltip explains the feature, how the chosen version behaves, and its kind. Next to client feel and server rule features, **Follow Server** decides whether a server with the mod chooses the version for you (on by default). Turn it off to keep your own choice, even though your game and the server then disagree.
+- **One section per category**, with a button per feature that chooses its version. Its tooltip explains the feature, how the chosen version behaves, and its kind. Next to client feel and server rule features, the **Follow Server** checkbox decides whether a server with the mod chooses the version for you (checked by default). Clear it to keep your own choice, even though your game and the server then disagree.
 - **Defaults**, **Reset to Default**, and **Multiplayer**, as in the author's other mods: the state of the main toggle a reset restores in singleplayer and on servers, whether every world or the first world after restarting the game starts from it, and the **Multiplayer Mode** (**Disabled** by default, **Whitelist**, or **Blacklist**) with its **Server List**, which decides on which servers without the mod the client feel and server rule features may work.
 
 In OneConfig mode, the mod's own screen shows OneConfig's values greyed out, with a button that opens the mod's OneConfig page. That page has the main toggle, the two presets, and the version and **Follow Server** settings of every feature. The main toggle is off at first, and the toggle key switches it. There are no defaults, reset rules, or multiplayer settings: once you turn the main toggle on, the features apply in singleplayer and on every server. Use OneConfig's profiles to vary them by server. If you remove OneConfig, the custom settings apply until you install it again or choose another mode.
@@ -366,7 +366,7 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 - **模式。** **禁用**：所有功能都和当前版本一样，切换键也不会改变任何设置。**自定义**：使用界面上的设置。**OneConfig**（安装了 OneConfig 才能选择）：使用该模组的 OneConfig 页面上的设置。在你选择模式之前，装了 OneConfig 就使用 OneConfig 模式，否则使用自定义模式。
 - **预设。** **全部 26.4.1** 和**全部 1.8.9** 会一次设置所有功能，之后仍可以逐项修改。
 - **version。** 总开关，就是切换键切换的那个设置。
-- **每个类别一节**，每项功能一个按钮，用来选择它的版本。按钮的提示会说明这项功能、所选版本的行为以及它的类别。客户端手感和服务端规则类功能旁边还有**跟随服务器**，决定是否由装了模组的服务器替你选择版本（默认开启）。关闭后会使用你自己的选择，即使你的游戏会和服务器不一致。
+- **每个类别一节**，每项功能一个按钮，用来选择它的版本。按钮的提示会说明这项功能、所选版本的行为以及它的类别。客户端手感和服务端规则类功能旁边还有**跟随服务器**复选框，决定是否由装了模组的服务器替你选择版本（默认勾选）。取消勾选后会使用你自己的选择，即使你的游戏会和服务器不一致。
 - **默认值**、**重置为默认**和**多人游戏**，和作者其他模组一样：重置时在单人游戏和服务器上恢复的总开关状态；是否每个世界都从默认状态开始，或者重新启动游戏后的第一个世界从默认状态开始；以及**多人游戏模式**（默认**禁用**，可选**白名单**或**黑名单**）和**服务器列表**，决定在哪些没装模组的服务器上，客户端手感和服务端规则类功能可以生效。
 
 在 OneConfig 模式下，该模组自己的界面会变灰，显示 OneConfig 中的值，并提供一个按钮打开该模组的 OneConfig 页面。那个页面上有总开关、两个预设，以及每项功能的版本和**跟随服务器**设置。总开关默认关闭，切换键切换的就是它。那里没有默认值、重置规则和多人游戏设置：打开总开关后，各项功能在单人游戏和所有服务器上都生效，可以用 OneConfig 的配置档按服务器区分。如果卸载了 OneConfig，会使用自定义设置，直到你重新安装它或选择其他模式。

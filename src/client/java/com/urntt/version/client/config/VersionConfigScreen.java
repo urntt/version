@@ -15,6 +15,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
@@ -26,12 +27,14 @@ import org.jspecify.annotations.Nullable;
 /**
  * The configuration screen, built from vanilla widgets in the style of the author's other mods. From top to bottom:
  * the mode button, the presets, the main toggle, one section per category with a version button per feature (next to
- * its "follow server" toggle where servers suggest a version), and the defaults, reset, and multiplayer sections. The
+ * its "follow server" checkbox where servers suggest a version), and the defaults, reset, and multiplayer sections. The
  * settings can only be edited in custom mode; otherwise they are greyed out and show the values that apply. OneConfig
  * mode adds a button that opens OneConfig's page and has no defaults, reset, or multiplayer sections.
  */
 public final class VersionConfigScreen extends OptionsSubScreen {
 	private static final Component MULTIPLAYER_WARNING = Component.translatable(SettingKeys.MULTIPLAYER_WARNING);
+	/** The opacity of a checkbox that cannot be changed. */
+	private static final float GREYED_OUT = 0.5F;
 
 	private final VersionConfig config = VersionClient.config();
 
@@ -70,8 +73,7 @@ public final class VersionConfigScreen extends OptionsSubScreen {
 				List<AbstractWidget> row = new ArrayList<>();
 				row.add(this.versionButton(feature, shown, suggestions, editable));
 				if (feature.kind().isSuggested()) {
-					row.add(toggle(SettingKeys.FOLLOW_SERVER, shown.followsServer(feature), editable,
-							value -> this.config.setFollowServer(feature, value)));
+					row.add(this.followServerCheckbox(feature, shown, editable));
 				}
 				this.list.addSmall(row);
 			}
@@ -101,6 +103,19 @@ public final class VersionConfigScreen extends OptionsSubScreen {
 				.create(Component.translatable(feature.nameKey()), (cycle, value) -> this.config.setVersion(feature, value));
 		button.active = editable;
 		return button;
+	}
+
+	private Checkbox followServerCheckbox(final Feature feature, final VersionSettings shown, final boolean editable) {
+		Checkbox checkbox = Checkbox.builder(Component.translatable(SettingKeys.FOLLOW_SERVER), this.font)
+				.selected(shown.followsServer(feature))
+				.onValueChange((box, value) -> this.config.setFollowServer(feature, value))
+				.build();
+		// The builder only keeps a tooltip for a label that is cut off.
+		checkbox.setTooltip(Tooltip.create(Component.translatable(SettingKeys.FOLLOW_SERVER + SettingKeys.DESCRIPTION)));
+		checkbox.active = editable;
+		// Vanilla draws a checkbox that cannot be clicked like any other.
+		checkbox.setAlpha(editable ? 1.0F : GREYED_OUT);
+		return checkbox;
 	}
 
 	private Button presetButton(final GameVersion version, final boolean editable) {

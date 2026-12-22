@@ -19,6 +19,8 @@
 	"options.version.open_oneconfig": "Open in OneConfig",
 	"options.version.oneconfig_preset": "Set Every Feature To",
 	"options.version.oneconfig_preset.description": "Sets every feature that offers the version on the button to it. You can still change each one afterwards.",
+	"options.version.oneconfig_suggested": "Features Servers Can Suggest",
+	"options.version.oneconfig_suggested.description": "On servers with this mod, a feature with Follow Server checked uses the server's version. Point at a name to read what it changes.",
 	"options.version.section.current": "Current State",
 	"options.version.enabled": "version",
 	"options.version.enabled.description": "Whether the features below are on. While this is off, everything behaves like the current release. The toggle key switches the same setting.",

@@ -144,7 +144,7 @@ public final class VersionClientGameTest implements FabricClientGameTest {
 				"OneConfig's presets should leave the custom settings alone, which are " + VersionClient.config().choices());
 
 		context.runOnClient(client -> OneConfigScreens.set(OneConfigBridge.followServerProperty(cutoff), false));
-		check(!oneConfig(context).followsServer(cutoff), "OneConfig's switch should decline the server's cutoff");
+		check(!oneConfig(context).followsServer(cutoff), "OneConfig's checkbox should decline the server's cutoff");
 		checkSavedOneConfig(context, "the declined cutoff",
 				saved -> !saved.get(OneConfigBridge.followServerProperty(cutoff)).getAsBoolean());
 
@@ -180,7 +180,10 @@ public final class VersionClientGameTest implements FabricClientGameTest {
 		throw new AssertionError("OneConfig's file should hold " + what + ", but holds " + savedOneConfig());
 	}
 
-	/** OneConfig's file of the mod's settings, wherever OneConfig keeps it in the config directory. */
+	/**
+	 * OneConfig's file of the mod's settings, wherever OneConfig keeps it in the config directory, with the settings of
+	 * its groups next to the others.
+	 */
 	private static Optional<JsonObject> savedOneConfig() {
 		try (Stream<Path> files = Files.walk(FabricLoader.getInstance().getConfigDir())) {
 			Optional<Path> file = files.filter(path -> path.getFileName().toString().equals(OneConfigBridge.CONFIG_FILE_NAME))
@@ -188,7 +191,15 @@ public final class VersionClientGameTest implements FabricClientGameTest {
 			if (file.isEmpty()) {
 				return Optional.empty();
 			}
-			return Optional.of(JsonParser.parseString(Files.readString(file.get())).getAsJsonObject());
+			JsonObject settings = new JsonObject();
+			JsonParser.parseString(Files.readString(file.get())).getAsJsonObject().asMap().forEach((id, value) -> {
+				if (value.isJsonObject()) {
+					value.getAsJsonObject().asMap().forEach(settings::add);
+				} else {
+					settings.add(id, value);
+				}
+			});
+			return Optional.of(settings);
 		} catch (IOException | RuntimeException e) {
 			return Optional.empty();
 		}

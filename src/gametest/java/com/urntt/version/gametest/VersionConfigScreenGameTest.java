@@ -19,9 +19,11 @@ import com.urntt.version.feature.Features;
 import com.urntt.version.feature.GameVersion;
 import com.urntt.version.gametest.mixin.AbstractWidgetAccessor;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -31,6 +33,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
@@ -55,6 +58,8 @@ public final class VersionConfigScreenGameTest implements FabricClientGameTest {
 	private static final double SCROLL_STEP = 12;
 	/** Scroll notches between two screenshots of the screen. */
 	private static final int SCROLL_PER_PART = 3;
+	/** GUI pixels to scroll down so that the first feature is in view. */
+	private static final double FOLLOW_SERVER_SCROLL = 100;
 	/** The main toggle, the four default and reset toggles, and the multiplayer mode. */
 	private static final int OTHER_SETTING_CYCLES = 1 + 4 + 1;
 
@@ -95,6 +100,7 @@ public final class VersionConfigScreenGameTest implements FabricClientGameTest {
 		context.waitTicks(2);
 		check(config.storedMode() == ConfigMode.CUSTOM, "the mode button should switch back to custom");
 		checkSettingWidgets(context, ConfigMode.CUSTOM);
+		checkFollowServer(context, config);
 		if (oneConfigInstalled) {
 			checkOneConfigMode(context, config);
 		} else {
@@ -145,6 +151,36 @@ public final class VersionConfigScreenGameTest implements FabricClientGameTest {
 		context.setScreen(() -> null);
 	}
 
+	/** A click on a feature's "follow server" checkbox, on the same row as its version button, changes and saves it. */
+	private static void checkFollowServer(final ClientGameTestContext context, final VersionConfig config) {
+		Feature feature = Features.ALL.stream().filter(candidate -> candidate.kind().isSuggested()).findFirst().orElseThrow();
+		context.runOnClient(client -> optionsList(client).setScrollAmount(FOLLOW_SERVER_SCROLL));
+		context.waitTicks(2);
+		context.runOnClient(client -> {
+			AbstractWidget version = widgets(client).stream().filter(widget -> hasKey(widget, feature.nameKey())).findFirst()
+					.orElseThrow();
+			AbstractWidget checkbox = widgets(client).stream().filter(VersionConfigScreenGameTest::isFollowServer).findFirst()
+					.orElseThrow();
+			check(checkbox.getX() > version.getRight() && checkbox.getY() < version.getBottom()
+							&& checkbox.getBottom() > version.getY(),
+					"the checkbox should be on the right of the version button, but they are at " + checkbox.getRectangle()
+							+ " and " + version.getRectangle());
+		});
+		for (boolean follow : new boolean[] {false, true}) {
+			clickWidget(context, VersionConfigScreenGameTest::isFollowServer);
+			boolean shown = context.computeOnClient(client -> widgets(client).stream()
+					.filter(VersionConfigScreenGameTest::isFollowServer).map(widget -> ((Checkbox) widget).selected()).findFirst()
+					.orElseThrow());
+			check(shown == follow && config.followsServer(feature) == follow
+							&& VersionConfig.load(VersionConfig.defaultPath()).followsServer(feature) == follow,
+					"a click should turn following the server " + (follow ? "on" : "off") + " for " + feature.id()
+							+ " and save it");
+		}
+		parkCursor(context);
+		context.setScreen(() -> new VersionConfigScreen(null));
+		context.waitTicks(2);
+	}
+
 	/**
 	 * In OneConfig mode, the screen shows OneConfig's settings greyed out without the scene rules and links to
 	 * OneConfig's page, and the mode button's tooltip has the multiplayer warning and fits the window in both languages.
@@ -193,7 +229,10 @@ public final class VersionConfigScreenGameTest implements FabricClientGameTest {
 		context.waitTicks(2);
 	}
 
-	/** OneConfig's page offers each feature's versions by their names and stores them by their ids, in the same order. */
+	/**
+	 * OneConfig's page offers each feature's versions by their names and stores them by their ids, in the same order, and
+	 * keeps a feature's "follow server" checkbox right after its version, where it shares the row.
+	 */
 	private static void checkDropdowns(final ClientGameTestContext context) {
 		context.runOnClient(client -> {
 			for (Feature feature : Features.ALL) {
@@ -204,6 +243,11 @@ public final class VersionConfigScreenGameTest implements FabricClientGameTest {
 								&& feature.versions().stream().map(GameVersion::id).toList().equals(ids),
 						"OneConfig should offer " + feature.versions() + " for " + feature.id() + ", but offers " + names
 								+ ", stored as " + ids);
+				if (feature.kind().isSuggested()) {
+					String after = OneConfigScreens.sharesRowWith(property);
+					check(OneConfigBridge.followServerProperty(feature).equals(after), feature.id() + " should share its row on "
+							+ "OneConfig's page with its follow server checkbox, but shares it with " + after);
+				}
 			}
 		});
 	}
@@ -233,7 +277,7 @@ public final class VersionConfigScreenGameTest implements FabricClientGameTest {
 	}
 
 	/**
-	 * Every feature has a version button, every suggested one a follow server toggle next to it, and the other
+	 * Every feature has a version button, every suggested one a follow server checkbox next to it, and the other
 	 * settings are there, without the scene rules in OneConfig mode. All of them can only be edited in custom mode.
 	 */
 	private static void checkSettingWidgets(final ClientGameTestContext context, final ConfigMode mode) {
@@ -245,14 +289,13 @@ public final class VersionConfigScreenGameTest implements FabricClientGameTest {
 			List<AbstractWidget> versions = all.stream()
 					.filter(widget -> widget instanceof CycleButton<?> cycle && cycle.getValue() instanceof GameVersion)
 					.toList();
-			List<AbstractWidget> follow = all.stream().filter(widget -> hasKey(widget, SettingKeys.FOLLOW_SERVER)).toList();
+			List<AbstractWidget> follow = all.stream().filter(VersionConfigScreenGameTest::isFollowServer).toList();
 			List<AbstractWidget> others = all.stream()
 					.filter(widget -> widget instanceof CycleButton<?> cycle
-							&& (cycle.getValue() instanceof Boolean || cycle.getValue() instanceof MultiplayerMode)
-							&& !hasKey(widget, SettingKeys.FOLLOW_SERVER))
+							&& (cycle.getValue() instanceof Boolean || cycle.getValue() instanceof MultiplayerMode))
 					.toList();
 			check(versions.size() == Features.ALL.size(), "expected a version button per feature, found " + versions.size());
-			check(follow.size() == suggested, "expected " + suggested + " follow server toggles, found " + follow.size());
+			check(follow.size() == suggested, "expected " + suggested + " follow server checkboxes, found " + follow.size());
 			check(others.size() == otherSettings, "expected " + otherSettings + " other settings in " + mode + " mode, found "
 					+ others.size());
 			boolean linksToOneConfig = all.stream().anyMatch(widget -> widget instanceof Button
@@ -278,9 +321,17 @@ public final class VersionConfigScreenGameTest implements FabricClientGameTest {
 		context.setScreen(() -> new VersionConfigScreen(null));
 		parkCursor(context);
 		int count = context.computeOnClient(client -> tooltipWidgets(client).size());
+		Set<String> checked = new HashSet<>();
 		for (int index = 0; index < count; index++) {
 			int current = index;
 			if (!context.computeOnClient(client -> filter.test(tooltipWidgets(client).get(current)))) {
+				continue;
+			}
+			// The follow server checkboxes share one tooltip and one column, so the first stands for all of them.
+			if (!checked.add(context.computeOnClient(client -> {
+				AbstractWidget widget = tooltipWidgets(client).get(current);
+				return widget.getX() + "," + widget.getWidth() + "," + widget.getHeight() + "," + tooltipText(client, widget);
+			}))) {
 				continue;
 			}
 			for (int step = 0; step < MAX_SCROLL_STEPS && !context.computeOnClient(client -> inView(client, tooltipWidgets(client).get(current))); step++) {
@@ -310,6 +361,10 @@ public final class VersionConfigScreenGameTest implements FabricClientGameTest {
 			}
 		}
 		parkCursor(context);
+	}
+
+	private static boolean isFollowServer(final AbstractWidget widget) {
+		return widget instanceof Checkbox && hasKey(widget, SettingKeys.FOLLOW_SERVER);
 	}
 
 	private static boolean isModeButton(final AbstractWidget widget) {
