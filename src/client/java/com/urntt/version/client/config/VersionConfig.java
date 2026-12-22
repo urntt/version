@@ -154,6 +154,16 @@ public final class VersionConfig implements EditableSettings {
 		return setting == null || setting.followServer == null || setting.followServer;
 	}
 
+	@Override
+	public boolean swingOnClicks() {
+		return this.settings.swingOnClicks;
+	}
+
+	public void setSwingOnClicks(final boolean swingOnClicks) {
+		this.settings.swingOnClicks = swingOnClicks;
+		this.save();
+	}
+
 	public void setVersion(final Feature feature, final GameVersion version) {
 		this.setting(feature).version = version.id();
 		this.save();
@@ -250,6 +260,7 @@ public final class VersionConfig implements EditableSettings {
 		 * downgrade.
 		 */
 		private Map<String, FeatureSetting> features = new LinkedHashMap<>();
+		private boolean swingOnClicks = VersionValues.DEFAULTS.swingOnClicks();
 		private boolean singleplayerDefault = SceneRules.DEFAULTS.singleplayerDefault();
 		private boolean multiplayerDefault = SceneRules.DEFAULTS.multiplayerDefault();
 		private boolean resetOnWorldExit = SceneRules.DEFAULTS.resetOnWorldExit();

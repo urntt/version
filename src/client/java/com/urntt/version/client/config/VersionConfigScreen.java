@@ -27,9 +27,10 @@ import org.jspecify.annotations.Nullable;
 /**
  * The configuration screen, built from vanilla widgets in the style of the author's other mods. From top to bottom:
  * the mode button, the presets, the main toggle, one section per category with a version button per feature (next to
- * its "follow server" checkbox where servers suggest a version), and the defaults, reset, and multiplayer sections. The
- * settings can only be edited in custom mode; otherwise they are greyed out and show the values that apply. OneConfig
- * mode adds a button that opens OneConfig's page and has no defaults, reset, or multiplayer sections.
+ * its "follow server" checkbox where servers suggest a version, and Swing While Using Items next to the checkbox that
+ * adds swings on clicks), and the defaults, reset, and multiplayer sections. The settings can only be edited in custom
+ * mode; otherwise they are greyed out and show the values that apply. OneConfig mode adds a button that opens
+ * OneConfig's page and has no defaults, reset, or multiplayer sections.
  */
 public final class VersionConfigScreen extends OptionsSubScreen {
 	private static final Component MULTIPLAYER_WARNING = Component.translatable(SettingKeys.MULTIPLAYER_WARNING);
@@ -71,7 +72,15 @@ public final class VersionConfigScreen extends OptionsSubScreen {
 			this.list.addHeader(Component.translatable(category.nameKey()));
 			for (Feature feature : features) {
 				List<AbstractWidget> row = new ArrayList<>();
-				row.add(this.versionButton(feature, shown, suggestions, editable));
+				if (feature == Features.SWING_WHILE_USING) {
+					Checkbox swingOnClicks = this.swingOnClicksCheckbox(shown);
+					row.add(this.versionButton(feature, shown, suggestions, editable,
+							version -> setEditable(swingOnClicks, editable && version == GameVersion.V1_7_10)));
+					row.add(swingOnClicks);
+				} else {
+					row.add(this.versionButton(feature, shown, suggestions, editable, version -> {
+					}));
+				}
 				if (feature.kind().isSuggested()) {
 					row.add(this.followServerCheckbox(feature, shown, editable));
 				}
@@ -85,8 +94,9 @@ public final class VersionConfigScreen extends OptionsSubScreen {
 		}
 	}
 
+	/** A feature's version button. {@code versionListener} learns the version it shows, now and after every change. */
 	private CycleButton<GameVersion> versionButton(final Feature feature, final VersionSettings shown,
-			final Optional<Choices> suggestions, final boolean editable) {
+			final Optional<Choices> suggestions, final boolean editable, final Consumer<GameVersion> versionListener) {
 		Component description = Component.translatable(feature.descriptionKey());
 		// The kind follows the behavior without a blank line, set apart in grey, so that tooltips stay short.
 		Component kind = Component.translatable(feature.kind().descriptionKey()).withStyle(ChatFormatting.GRAY);
@@ -100,8 +110,12 @@ public final class VersionConfigScreen extends OptionsSubScreen {
 					}
 					return Tooltip.create(CommonComponents.joinLines(lines));
 				})
-				.create(Component.translatable(feature.nameKey()), (cycle, value) -> this.config.setVersion(feature, value));
+				.create(Component.translatable(feature.nameKey()), (cycle, value) -> {
+					this.config.setVersion(feature, value);
+					versionListener.accept(value);
+				});
 		button.active = editable;
+		versionListener.accept(shown.choices().get(feature));
 		return button;
 	}
 
@@ -112,10 +126,24 @@ public final class VersionConfigScreen extends OptionsSubScreen {
 				.build();
 		// The builder only keeps a tooltip for a label that is cut off.
 		checkbox.setTooltip(Tooltip.create(Component.translatable(SettingKeys.FOLLOW_SERVER + SettingKeys.DESCRIPTION)));
+		setEditable(checkbox, editable);
+		return checkbox;
+	}
+
+	/** Whether clicks swing the arm during a use, next to the feature that shows the swing. */
+	private Checkbox swingOnClicksCheckbox(final VersionSettings shown) {
+		Checkbox checkbox = Checkbox.builder(Component.translatable(SettingKeys.SWING_ON_CLICKS), this.font)
+				.selected(shown.swingOnClicks())
+				.onValueChange((box, value) -> this.config.setSwingOnClicks(value))
+				.build();
+		checkbox.setTooltip(Tooltip.create(Component.translatable(SettingKeys.SWING_ON_CLICKS + SettingKeys.DESCRIPTION)));
+		return checkbox;
+	}
+
+	private static void setEditable(final Checkbox checkbox, final boolean editable) {
 		checkbox.active = editable;
 		// Vanilla draws a checkbox that cannot be clicked like any other.
 		checkbox.setAlpha(editable ? 1.0F : GREYED_OUT);
-		return checkbox;
 	}
 
 	private Button presetButton(final GameVersion version, final boolean editable) {

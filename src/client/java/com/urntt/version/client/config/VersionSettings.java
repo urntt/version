@@ -23,4 +23,10 @@ public interface VersionSettings {
 
 	/** Whether {@code feature} follows the version a server with the mod suggests, instead of the player's own. */
 	boolean followsServer(Feature feature);
+
+	/**
+	 * Whether clicks during an item's use swing the arm, on the player's own screen only. No Minecraft version did this,
+	 * so it is not one of the features; it only applies with 1.7.10's {@code Features.SWING_WHILE_USING}.
+	 */
+	boolean swingOnClicks();
 }

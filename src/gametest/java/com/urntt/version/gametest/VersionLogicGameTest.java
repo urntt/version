@@ -97,7 +97,7 @@ public final class VersionLogicGameTest implements FabricClientGameTest {
 
 	private static void checkController() {
 		SceneRules disabled = new SceneRules(true, true, false, false, MultiplayerMode.DISABLED, List.of());
-		VersionValues old = new VersionValues(true, disabled, ALL_OLD, Set.of());
+		VersionValues old = new VersionValues(true, disabled, ALL_OLD, Set.of(), false);
 		AtomicReference<VersionSettings> settings = new AtomicReference<>(old);
 		VersionController controller = new VersionController(settings::get, Optional::empty);
 
@@ -110,12 +110,12 @@ public final class VersionLogicGameTest implements FabricClientGameTest {
 				"on a server without the mod that the multiplayer mode rules out");
 		check(controller.isLimited(), "a ruled-out server limits the features");
 
-		settings.set(new VersionValues(true, withMode(MultiplayerMode.WHITELIST, "mc.example.com"), ALL_OLD, Set.of()));
+		settings.set(new VersionValues(true, withMode(MultiplayerMode.WHITELIST, "mc.example.com"), ALL_OLD, Set.of(), false));
 		expect(controller, GameVersion.V1_8_9, GameVersion.V1_8_9, GameVersion.V1_8_9, "on a whitelisted server");
 		check(!controller.isLimited(), "a whitelisted server does not limit the features");
-		settings.set(new VersionValues(true, withMode(MultiplayerMode.BLACKLIST, "mc.example.com"), ALL_OLD, Set.of()));
+		settings.set(new VersionValues(true, withMode(MultiplayerMode.BLACKLIST, "mc.example.com"), ALL_OLD, Set.of(), false));
 		expect(controller, GameVersion.V1_8_9, GameVersion.CURRENT, GameVersion.CURRENT, "on a blacklisted server");
-		settings.set(new VersionValues(true, withMode(MultiplayerMode.BLACKLIST, "other.example.com"), ALL_OLD, Set.of()));
+		settings.set(new VersionValues(true, withMode(MultiplayerMode.BLACKLIST, "other.example.com"), ALL_OLD, Set.of(), false));
 		expect(controller, GameVersion.V1_8_9, GameVersion.V1_8_9, GameVersion.V1_8_9, "on a server not in the blacklist");
 
 		settings.set(old);
@@ -124,7 +124,7 @@ public final class VersionLogicGameTest implements FabricClientGameTest {
 				"on a server with the mod that suggests 1.8.9 for one feature only");
 		check(!controller.isLimited(), "a server with the mod is never limited by the multiplayer mode");
 
-		settings.set(new VersionValues(true, disabled, ALL_OLD, Set.of(CLIENT_FEEL)));
+		settings.set(new VersionValues(true, disabled, ALL_OLD, Set.of(CLIENT_FEEL), false));
 		expect(controller, GameVersion.V1_8_9, GameVersion.V1_8_9, GameVersion.V1_8_9,
 				"after declining the server's suggestion for the client feel feature");
 
@@ -136,6 +136,7 @@ public final class VersionLogicGameTest implements FabricClientGameTest {
 		check(controller.suggestions().isEmpty(), "leaving a server forgets its suggestions");
 
 		checkViaFabricPlus();
+		checkSwingOnClicks();
 		checkResets();
 	}
 
@@ -163,7 +164,7 @@ public final class VersionLogicGameTest implements FabricClientGameTest {
 		// The multiplayer mode rules every server out, and the player chose the current release for the movement features.
 		Choices own = Choices.of(Map.of(emulatedDisplay, GameVersion.V1_8_9, display, GameVersion.V1_8_9));
 		VersionValues followed = new VersionValues(true,
-				new SceneRules(true, true, false, false, MultiplayerMode.DISABLED, List.of()), own, Set.of());
+				new SceneRules(true, true, false, false, MultiplayerMode.DISABLED, List.of()), own, Set.of(), false);
 		AtomicReference<VersionSettings> settings = new AtomicReference<>(followed);
 		VersionController controller = new VersionController(settings::get, Optional::empty, target);
 
@@ -184,7 +185,7 @@ public final class VersionLogicGameTest implements FabricClientGameTest {
 		check(controller.version(display) == GameVersion.V1_8_9 && controller.version(Features.HURT_TILT) == GameVersion.CURRENT,
 				"the other display features follow the player's own versions");
 
-		settings.set(new VersionValues(true, followed.sceneRules(), own, Set.of(suggested)));
+		settings.set(new VersionValues(true, followed.sceneRules(), own, Set.of(suggested), false));
 		check(controller.version(suggested) == GameVersion.CURRENT, "an old server's suggestion can be declined");
 		settings.set(followed);
 
@@ -198,6 +199,22 @@ public final class VersionLogicGameTest implements FabricClientGameTest {
 				"a newer server ViaFabricPlus connects to suggests nothing, and the multiplayer mode limits it");
 		check(controller.version(emulatedDisplay) == GameVersion.CURRENT,
 				"what ViaFabricPlus emulates for a newer server is left to it too");
+	}
+
+	/** Swings on clicks only apply with 1.7.10's swing during uses, which shows them, and while the mod is on. */
+	private static void checkSwingOnClicks() {
+		AtomicReference<VersionSettings> settings = new AtomicReference<>();
+		VersionController controller = new VersionController(settings::get, Optional::empty);
+		controller.onJoin(Scene.multiplayer("mc.example.com"));
+		Choices shown = Choices.CURRENT.with(Features.SWING_WHILE_USING, GameVersion.V1_7_10);
+		settings.set(new VersionValues(true, SceneRules.DEFAULTS, shown, Set.of(), true));
+		check(controller.swingsOnClicks(), "clicks should swing the arm once chosen, on every server");
+		settings.set(new VersionValues(true, SceneRules.DEFAULTS, shown, Set.of(), false));
+		check(!controller.swingsOnClicks(), "clicks should not swing the arm unless chosen");
+		settings.set(new VersionValues(true, SceneRules.DEFAULTS, Choices.CURRENT, Set.of(), true));
+		check(!controller.swingsOnClicks(), "clicks should not swing the arm where the swing would not show");
+		settings.set(new VersionValues(false, SceneRules.DEFAULTS, shown, Set.of(), true));
+		check(!controller.swingsOnClicks(), "clicks should not swing the arm while the main toggle is off");
 	}
 
 	/** The reset rules restore the scene's default of the main toggle on join. */
@@ -228,6 +245,11 @@ public final class VersionLogicGameTest implements FabricClientGameTest {
 			@Override
 			public boolean followsServer(final Feature feature) {
 				return true;
+			}
+
+			@Override
+			public boolean swingOnClicks() {
+				return false;
 			}
 		};
 		VersionController controller = new VersionController(() -> editable, () -> Optional.of(editable));
@@ -273,6 +295,7 @@ public final class VersionLogicGameTest implements FabricClientGameTest {
 					    "velocity_cutoff": {"version": "1.8.9", "followServer": false},
 					    "no_such_feature": {"version": "1.8.9"}
 					  },
+					  "swingOnClicks": true,
 					  "multiplayerMode": "no_such_mode",
 					  "servers": [" mc.example.com ", "", null]
 					}
@@ -282,6 +305,7 @@ public final class VersionLogicGameTest implements FabricClientGameTest {
 			check(!read.enabled(), "the main toggle is read");
 			check(read.choices().get(Features.VELOCITY_CUTOFF) == GameVersion.V1_8_9, "a feature's version is read");
 			check(!read.followsServer(Features.VELOCITY_CUTOFF), "a feature's follow server setting is read");
+			check(read.swingOnClicks(), "swings on clicks are read");
 			check(read.multiplayerMode() == SceneRules.DEFAULTS.multiplayerMode(), "an unknown multiplayer mode is the default");
 			check(read.servers().equals(List.of("mc.example.com")), "the server list is tidied, was " + read.servers());
 
@@ -289,6 +313,9 @@ public final class VersionLogicGameTest implements FabricClientGameTest {
 			VersionConfig reread = VersionConfig.load(path);
 			check(reread.choices().equals(Choices.CURRENT), "a preset is saved");
 			check(!reread.followsServer(Features.VELOCITY_CUTOFF), "a preset leaves follow server alone");
+			check(reread.swingOnClicks(), "a preset leaves swings on clicks alone");
+			read.setSwingOnClicks(false);
+			check(!VersionConfig.load(path).swingOnClicks(), "swings on clicks are saved");
 			check(Files.readString(path).contains("no_such_feature"), "settings of unknown features are kept");
 
 			Files.writeString(path, """

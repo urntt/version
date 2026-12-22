@@ -6,6 +6,7 @@ import com.urntt.version.client.config.SceneRules;
 import com.urntt.version.client.config.VersionSettings;
 import com.urntt.version.feature.Choices;
 import com.urntt.version.feature.Feature;
+import com.urntt.version.feature.Features;
 import com.urntt.version.feature.GameVersion;
 import com.urntt.version.feature.Kind;
 import java.util.EnumMap;
@@ -160,6 +161,14 @@ public final class VersionController {
 				yield this.allowsServerWithoutMod(settings, multiplayer) ? own : GameVersion.CURRENT;
 			}
 		};
+	}
+
+	/**
+	 * Whether clicks during an item's use swing the arm right now: only with 1.7.10's swing during uses, without which the
+	 * player would not see it.
+	 */
+	public boolean swingsOnClicks() {
+		return this.settings.get().swingOnClicks() && this.version(Features.SWING_WHILE_USING) == GameVersion.V1_7_10;
 	}
 
 	/**

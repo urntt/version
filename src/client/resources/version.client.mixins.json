@@ -10,6 +10,7 @@
 		"animation.ItemModelResolverMixin",
 		"animation.ItemStackRenderStateAccessor",
 		"animation.LayerRenderStateAccessor",
+		"animation.LivingEntityInvoker",
 		"animation.LivingEntitySwingMixin",
 		"animation.MinecraftSwingMixin",
 		"animation.MinecraftUseMixin",

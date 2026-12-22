@@ -27,6 +27,8 @@
 	"options.version.follow_server": "跟随服务器",
 	"options.version.follow_server.description": "在装了这个模组的服务器上，旁边这项功能使用服务器的版本。关闭后使用你自己的选择，即使你的游戏会和服务器不一致。",
 	"options.version.suggested": "这个服务器使用 %s。",
+	"options.version.swing_on_clicks": "点击时也挥手",
+	"options.version.swing_on_clicks.description": "格挡、吃喝或拉弓时点击也会挥手，只显示在你自己的画面上：打不到任何东西，也不会告诉服务器。没有哪个 Minecraft 版本是这样。“使用物品时挥手”设为 1.7.10 时才有效。",
 	"options.version.section.defaults": "默认值",
 	"options.version.singleplayer_default": "单人游戏默认",
 	"options.version.singleplayer_default.description": "重置时，单人游戏世界里恢复的总开关状态。",

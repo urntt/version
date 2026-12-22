@@ -27,6 +27,8 @@
 	"options.version.follow_server": "Follow Server",
 	"options.version.follow_server.description": "On servers with this mod, use the server's version for the feature next to this. Turn it off to keep your own, even though your game and the server then disagree.",
 	"options.version.suggested": "This server uses %s.",
+	"options.version.swing_on_clicks": "Swing on Clicks",
+	"options.version.swing_on_clicks.description": "Clicks while you block, eat, or draw a bow swing your arm too, on your screen only: they hit nothing, and the server is not told. No Minecraft version did this. Needs 1.7.10's Swing While Using Items.",
 	"options.version.section.defaults": "Defaults",
 	"options.version.singleplayer_default": "Singleplayer Default",
 	"options.version.singleplayer_default.description": "The state of the main toggle restored in singleplayer worlds when a reset applies.",

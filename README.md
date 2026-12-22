@@ -118,7 +118,7 @@ Three features offer 1.7.10. Two of these behaviors changed in 1.8, so they offe
 | Swing While Using Items | Display | The first-person swing turns the item in its blocking, eating, or bow pose. | The pose stays still. |
 | Held Items in First Person | Display | Items sit further left, most of all fishing rods and swords in a block-hit; blocks are turned by 90 degrees, so furnaces, pumpkins, and chests show their backs. | 1.8.9 has its own positions, see above. |
 
-As in 1.7.10, your arm swings at blocks while you block; clicks at players or in the air do nothing until you stop blocking.
+As in 1.7.10, your arm swings at blocks while you block; clicks at players or in the air do nothing until you stop blocking. If you want to see a swing for those clicks too, check **Swing on Clicks** next to Swing While Using Items. No Minecraft version did this: the swing is only drawn on your screen, hits nothing, and is not sent to the server, so other players do not see it.
 
 Each feature has a kind, which decides where it applies:
 
@@ -154,10 +154,10 @@ The configuration screen, from top to bottom:
 - **Mode.** **Disabled**: every feature behaves like the current release, and the toggle key changes nothing. **Custom**: the settings on the screen apply. **OneConfig**, only offered when OneConfig is installed: the settings on the mod's OneConfig page apply. Until you choose a mode, OneConfig mode applies when OneConfig is installed and custom mode otherwise.
 - **Presets.** **All 26.4.1** and **All 1.8.9** set every feature at once. You can still change each one afterwards.
 - **version.** The main toggle, the same one the toggle key switches.
-- **One section per category**, with a button per feature that chooses its version. Its tooltip explains the feature, how the chosen version behaves, and its kind. Next to client feel and server rule features, the **Follow Server** checkbox decides whether a server with the mod chooses the version for you (checked by default). Clear it to keep your own choice, even though your game and the server then disagree.
+- **One section per category**, with a button per feature that chooses its version. Its tooltip explains the feature, how the chosen version behaves, and its kind. Next to client feel and server rule features, the **Follow Server** checkbox decides whether a server with the mod chooses the version for you (checked by default). Clear it to keep your own choice, even though your game and the server then disagree. Next to Swing While Using Items, the **Swing on Clicks** checkbox adds a swing no Minecraft version had; it can only be changed while that feature is on 1.7.10.
 - **Defaults**, **Reset to Default**, and **Multiplayer**, as in the author's other mods: the state of the main toggle a reset restores in singleplayer and on servers, whether every world or the first world after restarting the game starts from it, and the **Multiplayer Mode** (**Disabled** by default, **Whitelist**, or **Blacklist**) with its **Server List**, which decides on which servers without the mod the client feel and server rule features may work.
 
-In OneConfig mode, the mod's own screen shows OneConfig's values greyed out, with a button that opens the mod's OneConfig page. That page has the main toggle, the two presets, and the version and **Follow Server** settings of every feature. The main toggle is off at first, and the toggle key switches it. There are no defaults, reset rules, or multiplayer settings: once you turn the main toggle on, the features apply in singleplayer and on every server. Use OneConfig's profiles to vary them by server. If you remove OneConfig, the custom settings apply until you install it again or choose another mode.
+In OneConfig mode, the mod's own screen shows OneConfig's values greyed out, with a button that opens the mod's OneConfig page. That page has the main toggle, the two presets, the version and **Follow Server** settings of every feature, and **Swing on Clicks**. The main toggle is off at first, and the toggle key switches it. There are no defaults, reset rules, or multiplayer settings: once you turn the main toggle on, the features apply in singleplayer and on every server. Use OneConfig's profiles to vary them by server. If you remove OneConfig, the custom settings apply until you install it again or choose another mode.
 
 The mod's own settings are saved to `config/version.json` as soon as you change them, and OneConfig's to its own `version-oneconfig.json`. In singleplayer, and in worlds you open to LAN, the world follows your own choices; players who join your LAN world receive them as suggestions.
 
@@ -342,7 +342,7 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 使用物品时挥手 | 显示 | 第一人称的挥手会让物品在格挡、吃喝或拉弓的姿势里转动。 | 姿势保持不动。 |
 | 第一人称手持物品 | 显示 | 物品更靠左，钓竿和格挡挥击时的剑最明显；方块转了 90 度，所以熔炉、南瓜和箱子露出的是背面。 | 1.8.9 有自己的拿法，见上文。 |
 
-和 1.7.10 一样，格挡时对着方块才会挥手；对着玩家或空气点击，松开格挡之前没有反应。
+和 1.7.10 一样，格挡时对着方块才会挥手；对着玩家或空气点击，松开格挡之前没有反应。如果想让这些点击也显示挥手，请勾选“使用物品时挥手”旁边的**点击时也挥手**。没有哪个 Minecraft 版本是这样：它只显示在你自己的画面上，打不到任何东西，也不会告诉服务器，所以其他玩家看不到。
 
 每项功能都有一个类别，决定它在哪里生效：
 
@@ -378,10 +378,10 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 - **模式。** **禁用**：所有功能都和当前版本一样，切换键也不会改变任何设置。**自定义**：使用界面上的设置。**OneConfig**（安装了 OneConfig 才能选择）：使用该模组的 OneConfig 页面上的设置。在你选择模式之前，装了 OneConfig 就使用 OneConfig 模式，否则使用自定义模式。
 - **预设。** **全部 26.4.1** 和**全部 1.8.9** 会一次设置所有功能，之后仍可以逐项修改。
 - **version。** 总开关，就是切换键切换的那个设置。
-- **每个类别一节**，每项功能一个按钮，用来选择它的版本。按钮的提示会说明这项功能、所选版本的行为以及它的类别。客户端手感和服务端规则类功能旁边还有**跟随服务器**复选框，决定是否由装了模组的服务器替你选择版本（默认勾选）。取消勾选后会使用你自己的选择，即使你的游戏会和服务器不一致。
+- **每个类别一节**，每项功能一个按钮，用来选择它的版本。按钮的提示会说明这项功能、所选版本的行为以及它的类别。客户端手感和服务端规则类功能旁边还有**跟随服务器**复选框，决定是否由装了模组的服务器替你选择版本（默认勾选）。取消勾选后会使用你自己的选择，即使你的游戏会和服务器不一致。“使用物品时挥手”旁边的**点击时也挥手**复选框会加上一种任何 Minecraft 版本都没有的挥手，只有这项功能设为 1.7.10 时才能修改。
 - **默认值**、**重置为默认**和**多人游戏**，和作者其他模组一样：重置时在单人游戏和服务器上恢复的总开关状态；是否每个世界都从默认状态开始，或者重新启动游戏后的第一个世界从默认状态开始；以及**多人游戏模式**（默认**禁用**，可选**白名单**或**黑名单**）和**服务器列表**，决定在哪些没装模组的服务器上，客户端手感和服务端规则类功能可以生效。
 
-在 OneConfig 模式下，该模组自己的界面会变灰，显示 OneConfig 中的值，并提供一个按钮打开该模组的 OneConfig 页面。那个页面上有总开关、两个预设，以及每项功能的版本和**跟随服务器**设置。总开关默认关闭，切换键切换的就是它。那里没有默认值、重置规则和多人游戏设置：打开总开关后，各项功能在单人游戏和所有服务器上都生效，可以用 OneConfig 的配置档按服务器区分。如果卸载了 OneConfig，会使用自定义设置，直到你重新安装它或选择其他模式。
+在 OneConfig 模式下，该模组自己的界面会变灰，显示 OneConfig 中的值，并提供一个按钮打开该模组的 OneConfig 页面。那个页面上有总开关、两个预设、每项功能的版本和**跟随服务器**设置，以及**点击时也挥手**。总开关默认关闭，切换键切换的就是它。那里没有默认值、重置规则和多人游戏设置：打开总开关后，各项功能在单人游戏和所有服务器上都生效，可以用 OneConfig 的配置档按服务器区分。如果卸载了 OneConfig，会使用自定义设置，直到你重新安装它或选择其他模式。
 
 该模组自己的设置一改就会保存到 `config/version.json`，OneConfig 的设置保存在它自己的 `version-oneconfig.json`。在单人游戏和你开放到局域网的世界里，世界使用你自己的选择；加入你局域网世界的玩家会把它们当作建议收到。
 

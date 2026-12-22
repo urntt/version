@@ -25,6 +25,7 @@ public final class SettingKeys {
 
 	public static final String ENABLED = PREFIX + "enabled";
 	public static final String FOLLOW_SERVER = PREFIX + "follow_server";
+	public static final String SWING_ON_CLICKS = PREFIX + "swing_on_clicks";
 	public static final String SUGGESTED = PREFIX + "suggested";
 
 	public static final String SINGLEPLAYER_DEFAULT = PREFIX + "singleplayer_default";

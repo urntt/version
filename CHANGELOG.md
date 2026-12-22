@@ -84,6 +84,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Swing on Drop: in 1.8.9, dropping an item did not swing the arm.
 - Mining While Using Items, with a 1.7.10 version: 1.7.10 let the player mine and block, eat, or draw a bow at the same time; 1.8 stopped it.
 - Swing While Using Items, with a 1.7.10 version: 1.7.10 turned the first-person item by the swing during its use, the look of block-hitting.
+- Swing on Clicks, a setting next to Swing While Using Items: clicks while an item is in use swing the arm on the player's own screen, which no Minecraft version did. The clicks still hit nothing, and the server is not told.
 - Effect Icons on the HUD: 1.8.9's HUD showed no status effect icons.
 - Effect List in the Inventory: 1.8.9's inventory moved right and listed the effects on its left.
 - Recipe Book: 1.8.9 had no recipe book.

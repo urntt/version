@@ -33,6 +33,9 @@ public final class OneConfigBridge {
 	/** The main toggle, also the switch on the mod's card in OneConfig's mod list. */
 	public static final String ENABLED_PROPERTY = "enabled";
 
+	/** Whether clicks during an item's use swing the arm. */
+	public static final String SWING_ON_CLICKS_PROPERTY = "swing_on_clicks";
+
 	private static final String FOLLOW_SERVER_SUFFIX = "_follow_server";
 	private static final String PRESET_PREFIX = "preset_";
 	private static final String SUGGESTED_PREFIX = "suggested_";

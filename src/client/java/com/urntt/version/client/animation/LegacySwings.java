@@ -1,17 +1,26 @@
 package com.urntt.version.client.animation;
 
+import com.urntt.version.client.mixin.animation.LivingEntityInvoker;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.component.SwingAnimation;
 
 /**
  * Swings of the player's own arm that are drawn differently from what the game does, without changing what the client
- * tells the server: those that 1.8.9 did not have ({@code Features.USE_SWING} and {@code Features.DROP_SWING}). Only
- * used on the client's own thread.
+ * tells the server: those that 1.8.9 did not have ({@code Features.USE_SWING} and {@code Features.DROP_SWING}), and
+ * those of clicks during an item's use, which only this mod adds. Only used on the client's own thread.
  *
- * <p>{@code LivingEntity.swing} still runs for them, only without starting the swing, because other mods hang on to it:
- * ViaFabricPlus tells older servers of a swing there.
+ * <p>Other mods hang on to {@code LivingEntity.swing}, where ViaFabricPlus tells older servers of a swing. So it still
+ * runs for the former, only without starting the swing, and it does not run for the latter.
  */
 public final class LegacySwings {
+	/** The uses during which 1.7.10 turned the item with the swing. It had no others. */
+	public static final Set<ItemUseAnimation> USES_1_7_10 = Set.of(ItemUseAnimation.EAT, ItemUseAnimation.DRINK,
+			ItemUseAnimation.BLOCK, ItemUseAnimation.BOW);
 	/**
 	 * How long after a use the server's swing for it is expected, in ticks. A server that decides about a use on its own
 	 * sends the player the swing, without saying what it is for.
@@ -55,5 +64,16 @@ public final class LegacySwings {
 		// The tick count starts over with every new player, after a death or in another world.
 		int left = serverSwingHiddenUntil - player.tickCount;
 		return left > 0 && left <= SERVER_SWING_TICKS;
+	}
+
+	/** Swings the arm for a click that the game ignores because {@code player} is using an item, on the screen only. */
+	public static void swingOnClick(final LocalPlayer player) {
+		if (USES_1_7_10.contains(player.getUseItem().getUseAnimation())) {
+			ItemStack held = player.getMainHandItem();
+			SwingAnimation animation = held.getAttackAnimation();
+			LivingEntityInvoker entity = (LivingEntityInvoker) player;
+			entity.version$getSwingState().startIfAble(InteractionHand.MAIN_HAND, animation,
+					entity.version$getModifiedSwingDuration(animation));
+		}
 	}
 }

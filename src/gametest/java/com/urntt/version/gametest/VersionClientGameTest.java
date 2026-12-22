@@ -148,7 +148,14 @@ public final class VersionClientGameTest implements FabricClientGameTest {
 		checkSavedOneConfig(context, "the declined cutoff",
 				saved -> !saved.get(OneConfigBridge.followServerProperty(cutoff)).getAsBoolean());
 
+		context.runOnClient(client -> OneConfigScreens.set(OneConfigBridge.SWING_ON_CLICKS_PROPERTY, true));
+		check(oneConfig(context).swingOnClicks() && !VersionClient.config().swingOnClicks(),
+				"OneConfig's checkbox should turn on its own swings on clicks only");
+		checkSavedOneConfig(context, "the swings on clicks",
+				saved -> saved.get(OneConfigBridge.SWING_ON_CLICKS_PROPERTY).getAsBoolean());
+
 		context.runOnClient(client -> {
+			OneConfigScreens.set(OneConfigBridge.SWING_ON_CLICKS_PROPERTY, false);
 			OneConfigScreens.press(OneConfigBridge.presetProperty(GameVersion.CURRENT));
 			OneConfigScreens.set(OneConfigBridge.followServerProperty(cutoff), true);
 		});

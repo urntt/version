@@ -19,14 +19,18 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Scenarios for when the player's arm swings: after using items in the air, on entities, and on blocks, and after
- * dropping items.
+ * Scenarios for when the player's arm swings: after using items in the air, on entities, and on blocks, after dropping
+ * items, and after clicks during an item's use.
  */
 @SuppressWarnings("UnstableApiUsage")
 final class SwingScenarios {
 	private static final float EAST = -90.0F;
 	/** Ticks in which a swing starts, also one the server sends, and less than a lit creeper takes to explode. */
 	private static final int WATCH_TICKS = 8;
+	/** Ticks a shield takes to be raised and the first-person view to settle. */
+	private static final int SETTLE_TICKS = 10;
+	/** An item whose use has no first-person pose, because the player looks through it. */
+	static final String SPYGLASS = "minecraft:spyglass";
 	private static final String MOB = "version_swing_mob";
 
 	private SwingScenarios() {
@@ -166,5 +170,39 @@ final class SwingScenarios {
 		server.runCommand("kill @e[type=minecraft:item]");
 		CombatScenarios.holdItem(context, server, "minecraft:air");
 		return new DropSwings(key, slot);
+	}
+
+	/**
+	 * What a click of the attack key did while the player used an item.
+	 *
+	 * @param stillUsing whether the server's player still used the item afterwards
+	 * @param damage the health the husk in the crosshair lost
+	 * @param turn the largest turn of the item in first person, in radians
+	 */
+	record ClickSwing(Swing swing, boolean stillUsing, float damage, double turn) {
+	}
+
+	/** Clicks at a husk two blocks east of {@code spot} while the player there uses {@code item}. */
+	static ClickSwing clickWhileUsing(final ClientGameTestContext context, final TestServerContext server, final BlockPos spot,
+			final String item) {
+		teleport(context, server, Vec3.atBottomCenterOf(spot), EAST);
+		CombatScenarios.holdItem(context, server, item);
+		CombatScenarios.summonHusk(server, spot.east(2), CombatScenarios.TARGET);
+		context.waitFor(client -> client.hitResult instanceof EntityHitResult);
+		float health = server.computeOnServer(minecraft -> CombatScenarios.husk(minecraft, CombatScenarios.TARGET).getHealth());
+		FirstPersonPoses.clear();
+		context.getInput().holdKey(options -> options.keyUse);
+		context.waitFor(client -> client.player.isUsingItem());
+		context.waitTicks(SETTLE_TICKS);
+		Swing swing = swingAfter(context, server, () -> context.getInput().pressKey(options -> options.keyAttack));
+		boolean using = server.computeOnServer(minecraft -> CombatScenarios.player(minecraft).isUsingItem());
+		double turn = item.equals(SPYGLASS) ? 0.0 : FirstPersonPoses.largestTurn(FirstPersonPoses.poses());
+		context.getInput().releaseKey(options -> options.keyUse);
+		context.waitFor(client -> !client.player.isUsingItem());
+		float damage = health - server.computeOnServer(minecraft ->
+				CombatScenarios.husk(minecraft, CombatScenarios.TARGET).getHealth());
+		CombatScenarios.remove(server, CombatScenarios.TARGET);
+		CombatScenarios.holdItem(context, server, "minecraft:air");
+		return new ClickSwing(swing, using, damage, turn);
 	}
 }

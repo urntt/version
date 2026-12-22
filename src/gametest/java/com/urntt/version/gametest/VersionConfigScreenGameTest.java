@@ -101,6 +101,7 @@ public final class VersionConfigScreenGameTest implements FabricClientGameTest {
 		check(config.storedMode() == ConfigMode.CUSTOM, "the mode button should switch back to custom");
 		checkSettingWidgets(context, ConfigMode.CUSTOM);
 		checkFollowServer(context, config);
+		checkSwingOnClicks(context, config);
 		if (oneConfigInstalled) {
 			checkOneConfigMode(context, config);
 		} else {
@@ -176,6 +177,49 @@ public final class VersionConfigScreenGameTest implements FabricClientGameTest {
 					"a click should turn following the server " + (follow ? "on" : "off") + " for " + feature.id()
 							+ " and save it");
 		}
+		parkCursor(context);
+		context.setScreen(() -> new VersionConfigScreen(null));
+		context.waitTicks(2);
+	}
+
+	/**
+	 * The checkbox that adds swings on clicks is on the same row as Swing While Using Items, can only be changed while
+	 * that is on 1.7.10, and a click changes and saves it.
+	 */
+	private static void checkSwingOnClicks(final ClientGameTestContext context, final VersionConfig config) {
+		Feature feature = Features.SWING_WHILE_USING;
+		Predicate<AbstractWidget> isVersion = widget -> hasKey(widget, feature.nameKey());
+		for (int step = 0; step < MAX_SCROLL_STEPS * 5 && !context.computeOnClient(client -> inView(client, first(client, isVersion))); step++) {
+			context.runOnClient(client -> optionsList(client).setScrollAmount(optionsList(client).scrollAmount() + SCROLL_STEP * 2));
+			context.waitTicks(1);
+		}
+		context.waitTicks(2);
+		context.runOnClient(client -> {
+			AbstractWidget version = first(client, isVersion);
+			AbstractWidget checkbox = first(client, VersionConfigScreenGameTest::isSwingOnClicks);
+			check(checkbox.getX() > version.getRight() && checkbox.getY() < version.getBottom()
+							&& checkbox.getBottom() > version.getY(),
+					"the checkbox should be on the right of " + feature.id() + ", but they are at " + checkbox.getRectangle()
+							+ " and " + version.getRectangle());
+		});
+		clickWidget(context, VersionConfigScreenGameTest::isSwingOnClicks);
+		check(!config.swingOnClicks(), "swings on clicks should not be changed while " + feature.id() + " is on the current "
+				+ "release");
+		clickWidget(context, isVersion);
+		check(config.choices().get(feature) == GameVersion.V1_7_10
+						&& context.computeOnClient(client -> first(client, VersionConfigScreenGameTest::isSwingOnClicks).active),
+				"swings on clicks should be editable with 1.7.10's " + feature.id());
+		parkCursor(context);
+		context.takeScreenshot("version-config-swing-on-clicks");
+		for (boolean swing : new boolean[] {true, false}) {
+			clickWidget(context, VersionConfigScreenGameTest::isSwingOnClicks);
+			check(config.swingOnClicks() == swing && VersionConfig.load(VersionConfig.defaultPath()).swingOnClicks() == swing,
+					"a click should turn swings on clicks " + (swing ? "on" : "off") + " and save them");
+		}
+		clickWidget(context, isVersion);
+		check(config.choices().get(feature) == GameVersion.CURRENT
+						&& !context.computeOnClient(client -> first(client, VersionConfigScreenGameTest::isSwingOnClicks).active),
+				"swings on clicks should be greyed out again with the current " + feature.id());
 		parkCursor(context);
 		context.setScreen(() -> new VersionConfigScreen(null));
 		context.waitTicks(2);
@@ -296,6 +340,9 @@ public final class VersionConfigScreenGameTest implements FabricClientGameTest {
 					.toList();
 			check(versions.size() == Features.ALL.size(), "expected a version button per feature, found " + versions.size());
 			check(follow.size() == suggested, "expected " + suggested + " follow server checkboxes, found " + follow.size());
+			List<AbstractWidget> swing = all.stream().filter(VersionConfigScreenGameTest::isSwingOnClicks).toList();
+			check(swing.size() == 1 && !swing.getFirst().active, "one checkbox should add swings on clicks, greyed out while "
+					+ "swings during uses are on the current release, found " + swing.size());
 			check(others.size() == otherSettings, "expected " + otherSettings + " other settings in " + mode + " mode, found "
 					+ others.size());
 			boolean linksToOneConfig = all.stream().anyMatch(widget -> widget instanceof Button
@@ -365,6 +412,14 @@ public final class VersionConfigScreenGameTest implements FabricClientGameTest {
 
 	private static boolean isFollowServer(final AbstractWidget widget) {
 		return widget instanceof Checkbox && hasKey(widget, SettingKeys.FOLLOW_SERVER);
+	}
+
+	private static boolean isSwingOnClicks(final AbstractWidget widget) {
+		return widget instanceof Checkbox && hasKey(widget, SettingKeys.SWING_ON_CLICKS);
+	}
+
+	private static AbstractWidget first(final Minecraft client, final Predicate<AbstractWidget> matches) {
+		return widgets(client).stream().filter(matches).findFirst().orElseThrow();
 	}
 
 	private static boolean isModeButton(final AbstractWidget widget) {

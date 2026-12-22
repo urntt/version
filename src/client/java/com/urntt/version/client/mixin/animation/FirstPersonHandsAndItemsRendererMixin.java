@@ -6,9 +6,9 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.urntt.version.VersionRules;
+import com.urntt.version.client.animation.LegacySwings;
 import com.urntt.version.feature.Features;
 import com.urntt.version.feature.GameVersion;
-import java.util.Set;
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
@@ -16,7 +16,6 @@ import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.SwingAnimationType;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -36,8 +35,6 @@ import org.spongepowered.asm.mixin.injection.Slice;
  */
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
 public abstract class FirstPersonHandsAndItemsRendererMixin {
-	private static final Set<ItemUseAnimation> USES_1_7_10 = Set.of(ItemUseAnimation.EAT, ItemUseAnimation.DRINK,
-			ItemUseAnimation.BLOCK, ItemUseAnimation.BOW);
 	/** The turns around Y and then Z that 1.7.10 drew every flat item with, in degrees. */
 	private static final float FLAT_TURN_Y_1_7_10 = 50.0F;
 	private static final float FLAT_TURN_Z_1_7_10 = 335.0F;
@@ -58,7 +55,7 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
 		original.call(renderer, poseStack, arm, inverseArmHeight);
 		AvatarRenderState avatar = playerState.avatarRenderState;
 		if (avatar != null && avatar.isUsingItem && state.useItemRemainingTicks > 0 && avatar.useItemHand == hand
-				&& USES_1_7_10.contains(itemStack.getUseAnimation()) && avatar.currentSwing != null
+				&& LegacySwings.USES_1_7_10.contains(itemStack.getUseAnimation()) && avatar.currentSwing != null
 				&& avatar.currentSwing.animation().type() == SwingAnimationType.WHACK
 				&& VersionRules.clientIs(Features.SWING_WHILE_USING, GameVersion.V1_7_10)) {
 			this.applyItemArmAttackTransform(poseStack, arm, attack);

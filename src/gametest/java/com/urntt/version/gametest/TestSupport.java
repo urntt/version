@@ -130,6 +130,7 @@ final class TestSupport {
 		configure(context, config -> {
 			config.setMode(ConfigMode.CUSTOM);
 			config.setEnabled(true);
+			config.setSwingOnClicks(false);
 			for (Feature feature : Features.ALL) {
 				config.setVersion(feature, GameVersion.CURRENT);
 				config.setFollowServer(feature, true);

@@ -28,7 +28,8 @@ import org.polyfrost.oneconfig.api.config.v1.Visualizer;
  * toggle, a button per preset, and under each category a drop-down of its features' versions. The features a server
  * suggests versions for come first, in an expandable group, because only there OneConfig puts two settings on a row:
  * the drop-down and its "follow server" checkbox. A version is stored by its id, so saved settings keep their meaning
- * when a feature gains a version. There are no scene rules.
+ * when a feature gains a version. The one setting that is not a feature, the swing on clicks, follows the feature it
+ * belongs to. There are no scene rules.
  *
  * <p>Values are always written through their property in the config tree, then saved: OneConfig's card, menus, and
  * file only follow the property.
@@ -77,6 +78,10 @@ public final class VersionOneConfig extends Config implements EditableSettings {
 							VersionValues.ONECONFIG_DEFAULTS.followsServer(feature), Visualizer.CheckboxVisualizer.class)));
 				} else {
 					others.add(versionDropdown(feature));
+					if (feature == Features.SWING_WHILE_USING) {
+						others.add(toggle(OneConfigBridge.SWING_ON_CLICKS_PROPERTY, SettingKeys.SWING_ON_CLICKS,
+								VersionValues.ONECONFIG_DEFAULTS.swingOnClicks(), Visualizer.CheckboxVisualizer.class));
+					}
 				}
 			}
 			if (!suggested.map.isEmpty()) {
@@ -137,6 +142,11 @@ public final class VersionOneConfig extends Config implements EditableSettings {
 	public boolean followsServer(final Feature feature) {
 		return !Boolean.FALSE.equals(this.value(OneConfigBridge.suggestedGroup(feature.category()),
 				OneConfigBridge.followServerProperty(feature)));
+	}
+
+	@Override
+	public boolean swingOnClicks() {
+		return Boolean.TRUE.equals(this.value(OneConfigBridge.SWING_ON_CLICKS_PROPERTY));
 	}
 
 	/** Sets every feature to its version for {@code version}, as {@link Choices#preset} chooses it, and saves once. */
