@@ -384,7 +384,7 @@
 	"feature.version.durability_bar.current": "Now: red to green through yellow.",
 	"feature.version.tooltip_attributes": "Tooltip Attributes",
 	"feature.version.tooltip_attributes.description": "How tooltips list an item's attributes, such as its attack damage.",
-	"feature.version.tooltip_attributes.1.8.9": "1.8.9: blue \"+N\" lines, with Sharpness counted.",
+	"feature.version.tooltip_attributes.1.8.9": "1.8.9: blue \"+N\" lines with Sharpness counted, without the attack speed.",
 	"feature.version.tooltip_attributes.current": "Now: green lines under a heading, with the base values added.",
 	"feature.version.spawner_mob": "Spawner Mob",
 	"feature.version.spawner_mob.description": "How a spawner draws the mob spinning in it.",

@@ -378,8 +378,9 @@ public final class Features {
 	public static final Feature DURABILITY_BAR = Feature.of("durability_bar", Category.HUD, Kind.DISPLAY);
 
 	/**
-	 * How tooltips list an item's attributes: in 1.8.9 "+N" lines in blue, the modifier's own amount with Sharpness;
-	 * now under a heading for the slot, in dark green with the attribute's base value.
+	 * How tooltips list an item's attributes: in 1.8.9 "+N" lines in blue, the modifier's own amount with Sharpness, and
+	 * nothing about attributes it did not have, such as the attack speed; now under a heading for the slot, in dark green
+	 * with the attribute's base value.
 	 */
 	public static final Feature TOOLTIP_ATTRIBUTES = Feature.of("tooltip_attributes", Category.HUD, Kind.DISPLAY);
 

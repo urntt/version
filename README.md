@@ -105,7 +105,7 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Offhand Slot | Display | The hotbar shows no offhand slot; the offhand still works. | It is shown while you hold something in it. |
 | Air Bubbles | Display | Air bubbles show only underwater, without empty bubbles or a popping sound. | They also show while your air refills, with empty bubbles and a sound. |
 | Durability Bar | Display | A damaged item's bar goes from red to green through olive, over a dark track. | It goes from red to green through yellow. |
-| Tooltip Attributes | Display | Tooltips list attributes as blue "+N" lines, the item's own amounts with Sharpness counted; weapons show the current game's amounts. | Green lines under a heading for the slot, with the base values added. |
+| Tooltip Attributes | Display | Tooltips list attributes as blue "+N" lines, the item's own amounts with Sharpness counted, and leave out attributes 1.8.9 did not have, such as the attack speed. | Green lines under a heading for the slot, with the base values added. |
 
 Two behaviors changed in 1.8, so they offer 1.7.10 instead of 1.8.9; together they are the look of block-hitting. In 1.8.9 they behave like the current release, so the All 1.8.9 preset leaves them there:
 
@@ -120,7 +120,7 @@ Each feature has a kind, which decides where it applies:
 - **Client feel** features change your movement, timing, or hits. On servers without the mod they follow the multiplayer mode; servers with the mod suggest a version.
 - **Server rule** features are computed by the server. On a server with the mod, its setting applies to everyone.
 
-Weapon Damage applies from the next time you or a mob take the weapon in hand, and Strength and Weakness from the next time they start; item tooltips keep showing the current values.
+Weapon Damage applies from the next time you or a mob take the weapon in hand, and Strength and Weakness from the next time they start; item tooltips show the chosen weapon damage at once.
 
 With urntt's [sprint](https://github.com/urntt/sprint) mod installed, its settings win where both mods change the same rule: with its Sprint While Sneaking on, sneaking does not stop sprinting, and with its Keep Sprinting at Walls on, walls do not.
 
@@ -323,7 +323,7 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 副手栏 | 显示 | 快捷栏旁不显示副手栏，副手照常可用。 | 副手有物品时显示。 |
 | 氧气泡 | 显示 | 氧气泡只在水下显示，没有空泡，也没有破裂音效。 | 氧气恢复时也显示，有空泡和音效。 |
 | 耐久条 | 显示 | 受损物品的耐久条从红到绿，中间是橄榄色，下面有暗色底条。 | 从红到绿，中间是黄色。 |
-| 物品提示的属性 | 显示 | 物品提示用蓝色的“+N”行列出属性，是物品本身的数值并算上锋利；武器显示的是当前版本的数值。 | 绿色的行放在部位标题下，加上了基础值。 |
+| 物品提示的属性 | 显示 | 物品提示用蓝色的“+N”行列出属性，是物品本身的数值并算上锋利，不列 1.8.9 没有的属性，比如攻击速度。 | 绿色的行放在部位标题下，加上了基础值。 |
 
 有两项行为是 1.8 改的，所以它们提供的是 1.7.10 而不是 1.8.9，合起来就是格挡挥击（block-hitting）的样子。它们在 1.8.9 里和当前版本一样，所以“全部 1.8.9”预设不会改它们：
 
@@ -338,7 +338,7 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 - **客户端手感**类功能改变你的移动、时机或命中。在没装模组的服务器上受多人游戏模式限制；装了模组的服务器会给出建议的版本。
 - **服务端规则**类功能由服务器计算。在装了模组的服务器上，服务器的设置对所有人生效。
 
-武器伤害从你或生物下一次把武器拿到手上时生效，力量和虚弱从下一次获得效果时生效；物品提示里显示的仍是现在的数值。
+武器伤害从你或生物下一次把武器拿到手上时生效，力量和虚弱从下一次获得效果时生效；物品提示会马上显示所选的武器伤害。
 
 同时装了 urntt 的 [sprint](https://github.com/urntt/sprint) 模组时，两个模组改同一条规则的地方以 sprint 的设置为准：打开它的“潜行时可疾跑”后，潜行不会停止疾跑；打开“撞墙不停止疾跑”后，撞墙也不会。
 

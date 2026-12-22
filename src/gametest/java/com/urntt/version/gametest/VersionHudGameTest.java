@@ -8,13 +8,14 @@ import com.urntt.version.feature.Features;
 import com.urntt.version.feature.GameVersion;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.ChatFormatting;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
@@ -22,8 +23,13 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ARGB;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.enchantment.Enchantments;
 
 /**
@@ -255,19 +261,61 @@ public final class VersionHudGameTest implements FabricClientGameTest {
 					2);
 			return stack;
 		});
+		ItemStack chestplate = new ItemStack(Items.DIAMOND_CHESTPLATE);
+		ItemStack hoe = new ItemStack(Items.DIAMOND_HOE);
+		// An amount of its own, as servers give items, is not the damage 1.8.9's sword came with.
+		ItemStack special = new ItemStack(Items.DIAMOND_SWORD);
+		special.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.builder().add(Attributes.ATTACK_DAMAGE,
+				new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, 20.0, AttributeModifier.Operation.ADD_VALUE),
+				EquipmentSlotGroup.MAINHAND).build());
+
 		List<Component> current = HudScenarios.tooltip(context, sword);
+		setVersion(context, Features.WEAPONS, GameVersion.V1_8_9);
+		List<Component> currentStrong = HudScenarios.tooltip(context, sword);
 		setVersion(context, Features.TOOLTIP_ATTRIBUTES, GameVersion.V1_8_9);
+		List<Component> oldStrong = HudScenarios.tooltip(context, sword);
+		List<Component> oldSpecial = HudScenarios.tooltip(context, special);
+		setVersion(context, Features.WEAPONS, GameVersion.CURRENT);
 		List<Component> old = HudScenarios.tooltip(context, sword);
+		List<Component> oldChestplate = HudScenarios.tooltip(context, chestplate);
+		List<Component> oldHoe = HudScenarios.tooltip(context, hoe);
 		setVersion(context, Features.TOOLTIP_ATTRIBUTES, GameVersion.CURRENT);
-		LOGGER.info("The tooltip of a diamond sword with Sharpness II, current and 1.8.9: {} and {}",
-				current.stream().map(Component::getString).toList(), old.stream().map(Component::getString).toList());
+
+		LOGGER.info("The tooltip of a diamond sword with Sharpness II, current and 1.8.9: {} and {}; with 1.8.9's weapon damage: "
+				+ "{} and {}", strings(current), strings(old), strings(currentStrong), strings(oldStrong));
+		LOGGER.info("1.8.9's tooltips of a diamond chestplate, a diamond hoe, and a sword with 20 attack damage of its own: {}, {}, "
+				+ "and {}", strings(oldChestplate), strings(oldHoe), strings(oldSpecial));
 		check(hasLine(current, "item.modifiers.mainhand", null, ChatFormatting.GRAY)
-				&& hasLine(current, "attribute.modifier.equals.0", "7", ChatFormatting.DARK_GREEN),
-				"the current tooltip should list the attack damage of 7 under the main hand's heading");
-		check(hasNoHeading(old) && hasLine(old, "attribute.modifier.plus.0", "8.5", ChatFormatting.BLUE)
-				&& hasLine(old, "attribute.modifier.take.0", "2.4", ChatFormatting.RED),
-				"1.8.9's tooltip should list +8.5 attack damage (6 and Sharpness II's 2.5) in blue and -2.4 attack speed in red, "
-						+ "without a heading");
+				&& hasLine(current, "attribute.modifier.equals.0", "7", ChatFormatting.DARK_GREEN)
+				&& hasLine(current, "attribute.modifier.equals.0", "1.6", ChatFormatting.DARK_GREEN),
+				"the current tooltip should list the attack damage of 7 and the attack speed of 1.6 under the main hand's heading");
+		check(hasLine(currentStrong, "attribute.modifier.equals.0", "8", ChatFormatting.DARK_GREEN),
+				"with 1.8.9's weapon damage the current tooltip should list the attack damage of 8");
+		check(hasNoHeading(old) && hasLine(old, "attribute.modifier.plus.0", "8.5", ChatFormatting.BLUE),
+				"1.8.9's tooltip should list +8.5 attack damage (6 and Sharpness II's 2.5) in blue, without a heading");
+		check(hasLine(oldStrong, "attribute.modifier.plus.0", "9.5", ChatFormatting.BLUE),
+				"1.8.9's tooltip should list +9.5 attack damage with 1.8.9's weapon damage (7 and Sharpness II's 2.5)");
+		check(attributeLines(old) == 1 && attributeLines(oldStrong) == 1,
+				"1.8.9's tooltip of a sword should list nothing besides its attack damage, such as its attack speed");
+		check(attributeLines(oldSpecial) == 1 && hasLine(oldSpecial, "attribute.modifier.plus.0", "20", ChatFormatting.BLUE),
+				"1.8.9's tooltip should keep a sword's own +20 attack damage");
+		check(attributeLines(oldChestplate) == 0 && attributeLines(oldHoe) == 0 && !hasBlankLine(oldChestplate)
+				&& !hasBlankLine(oldHoe), "1.8.9's tooltips of a chestplate and a hoe should list no attributes, and leave no blank "
+				+ "line for them");
+	}
+
+	private static List<String> strings(final List<Component> lines) {
+		return lines.stream().map(Component::getString).toList();
+	}
+
+	/** How many lines tell an attribute's amount in 1.8.9's style. */
+	private static long attributeLines(final List<Component> lines) {
+		return lines.stream().filter(line -> line.getContents() instanceof TranslatableContents contents
+				&& contents.getKey().startsWith("attribute.modifier.")).count();
+	}
+
+	private static boolean hasBlankLine(final List<Component> lines) {
+		return lines.stream().anyMatch(line -> line.getString().isEmpty());
 	}
 
 	/**

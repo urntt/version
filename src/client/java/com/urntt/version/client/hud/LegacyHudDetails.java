@@ -1,9 +1,13 @@
 package com.urntt.version.client.hud;
 
+import com.urntt.version.VersionRules;
+import com.urntt.version.combat.LegacyDamage;
 import com.urntt.version.feature.Features;
+import com.urntt.version.feature.GameVersion;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.Locale;
+import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -37,6 +41,10 @@ public final class LegacyHudDetails {
 	private static final int BLACK = 0xFF000000;
 	/** 1.8.9 wrote the numbers of attribute lines with up to three decimals ({@code ItemStack.MODIFIER_FORMAT}). */
 	private static final DecimalFormat MODIFIER_FORMAT = new DecimalFormat("#.###", DecimalFormatSymbols.getInstance(Locale.ROOT));
+	/** The attributes 1.8.9 had ({@code EntityAttributes}, {@code ZombieEntity}, {@code AbstractHorseEntity}). */
+	private static final Set<Holder<Attribute>> ATTRIBUTES_1_8_9 = Set.of(Attributes.MAX_HEALTH, Attributes.FOLLOW_RANGE,
+			Attributes.KNOCKBACK_RESISTANCE, Attributes.MOVEMENT_SPEED, Attributes.ATTACK_DAMAGE,
+			Attributes.SPAWN_REINFORCEMENTS_CHANCE, Attributes.JUMP_STRENGTH);
 	/** The attack damage 1.8.9's Sharpness added per level, which its tooltip counted ({@code DamageEnchantment}). */
 	private static final double SHARPNESS_PER_LEVEL = 1.25;
 
@@ -62,23 +70,27 @@ public final class LegacyHudDetails {
 	/**
 	 * Adds an item's attribute modifiers to its tooltip as 1.8.9 did: one blank line, then a line for each modifier,
 	 * "+N" in blue or "-N" in red, without a heading for the slot, the modifier's own amount without the attribute's
-	 * base value, and the attack damage with Sharpness's 1.25 per level.
+	 * base value, and the attack damage with Sharpness's 1.25 per level. Attributes that 1.8.9 did not have, such as the
+	 * attack speed of weapons and the armor of armor, are left out.
 	 */
 	public static void attributeLines(final ItemStack stack, final Consumer<Component> consumer, final @Nullable Player player) {
 		MutableBoolean first = new MutableBoolean(true);
 		int sharpness = player == null ? 0 : player.level().registryAccess().lookup(Registries.ENCHANTMENT)
 				.flatMap(enchantments -> enchantments.get(Enchantments.SHARPNESS))
 				.map(holder -> EnchantmentHelper.getItemEnchantmentLevel(holder, stack)).orElse(0);
+		boolean legacyDamage = VersionRules.clientIs(Features.WEAPONS, GameVersion.V1_8_9);
 		for (EquipmentSlotGroup slot : EquipmentSlotGroup.values()) {
 			stack.forEachModifier(slot, (attribute, modifier, display) -> {
-				if (display == ItemAttributeModifiers.Display.hidden()) {
+				// A hoe's attack damage of 0 gets no line, and 1.8.9's hoes had no modifier, so not even a blank one.
+				if (display == ItemAttributeModifiers.Display.hidden() || !ATTRIBUTES_1_8_9.contains(attribute)
+						|| modifier.amount() == 0.0) {
 					return;
 				}
 				if (first.isTrue()) {
 					consumer.accept(CommonComponents.EMPTY);
 					first.setFalse();
 				}
-				line(consumer, attribute, modifier, sharpness);
+				line(consumer, attribute, legacyDamage ? LegacyDamage.withWeaponDamage1_8_9(stack, modifier) : modifier, sharpness);
 			});
 		}
 	}

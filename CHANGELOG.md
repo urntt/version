@@ -48,7 +48,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Critical Hits: in 1.8.9, a falling hit was critical while sprinting too.
 - Knockback: in 1.8.9, hits also pushed targets up in the air, knockback resistance was a chance to ignore a push completely, and the extra knockback of sprinting and the Knockback enchantment was added on top with a little lift, at any attack strength.
 - Attack Exhaustion: in 1.8.9, a hit cost 0.3 exhaustion instead of 0.1.
-- Weapon Damage: 1.8.9's swords added 4, axes 3, pickaxes 2 and shovels 1, plus 0 to 3 for the material.
+- Weapon Damage: 1.8.9's swords added 4, axes 3, pickaxes 2 and shovels 1, plus 0 to 3 for the material. Item tooltips show the chosen damage.
 - Sharpness: 1.8.9's Sharpness added 1.25 damage per level.
 - Strength and Weakness: in 1.8.9, Strength multiplied the attack damage by 1 + 1.3 per level, and Weakness took 0.5.
 - Armor: in 1.8.9, each armor point took 4% of any hit, without toughness.
@@ -87,7 +87,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Offhand Slot: 1.8.9's hotbar had no offhand slot.
 - Air Bubbles: 1.8.9 showed air bubbles only underwater, without empty bubbles or a popping sound.
 - Durability Bar: 1.8.9 colored durability bars from red to green through olive, over a dark track.
-- Tooltip Attributes: 1.8.9 listed an item's attributes as blue "+N" lines without a heading, counting Sharpness.
+- Tooltip Attributes: 1.8.9 listed an item's attributes as blue "+N" lines without a heading, counting Sharpness, and had no attack speed to list.
 - Spawner Mob: 1.8.9's spawners drew every mob at the same size, lower in the cage.
 - Beacon Beam: 1.8.9's beacon beams had a wider glow, turned a little slower, kept their width from afar, and ended at the top of the world.
 - End Portal Surface: 1.8.9's end portals drew sixteen layers on their top only, whose texture shifted with the camera as if they lay deep below.
