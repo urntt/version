@@ -91,6 +91,12 @@ final class BlockScenarios {
 		return new Shapes(client[0], onServer, client[1]);
 	}
 
+	/** The collision of the block at {@code pos} on the client, with the player as the context. */
+	static VoxelShape clientCollision(final ClientGameTestContext context, final BlockPos pos) {
+		return context.computeOnClient(client -> client.level.getBlockState(pos).getCollisionShape(client.level, pos,
+				CollisionContext.of(client.player)));
+	}
+
 	/** The collision of the block at {@code pos} for a boat summoned beside it on the server. */
 	static VoxelShape forBoat(final TestServerContext server, final BlockPos pos) {
 		server.runCommand(String.format(Locale.ROOT, "summon minecraft:oak_boat %d %d %d", pos.getX() + 3, pos.getY() + 2,

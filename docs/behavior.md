@@ -154,6 +154,47 @@ A shape is a server rule: the server applies its own version to every entity, an
 | Attack indicator | — | None. | The attack strength's indicator below the crosshair or next to the hotbar, which the "Attack Indicator" option can turn off. | Not a feature: vanilla's option already turns it off. |
 | Debug screen | — | 1.8.9's F3 screen. | Different text and layout. | Not built, as the user decided. |
 
+## ViaFabricPlus
+
+ViaFabricPlus reproduces behaviors of the version of the server it connects to. While its target version is one it reproduces a feature's 1.8.9 behavior for, the mod leaves the feature to it and applies the current release, whatever the player chose, so that nothing is applied twice. This was read in the decompiled code of ViaFabricPlus 5.2.1 (`injection.mixin.features`); the list is `ViaFabricPlusTarget`, and has to be checked again with each new version of ViaFabricPlus. While its target is 1.8.x or older, the mod also takes the 1.8.9 preset as the server's suggestion.
+
+| Features left to ViaFabricPlus | Up to target | Its code |
+| --- | --- | --- |
+| Small velocity cutoff, position packet threshold, entity hitbox margin | 1.8.x | `v1_8.movement`: `MixinLivingEntity`, `MixinLocalPlayer`, `MixinEntity` |
+| Collision axis order | 1.13.2 | `v1_13_2.movement.MixinEntity` |
+| Step-up | 1.20.6 | `v1_20_5.movement.MixinEntity` |
+| Sneaking at edges | 1.10.x | `v1_10.MixinPlayer` |
+| Block that sets ground friction, soul sand | 1.14.4 | `v1_19_4.MixinEntity`, `v1_14_4.movement.MixinSoulSandBlock` |
+| Climbing ladders by jumping, ladders in water | 1.13.2 | `v1_13_2.movement.MixinLivingEntity` |
+| Sprint: walls | 1.17.1 | `v1_17_1.MixinLocalPlayer` |
+| Sprint: slow input | 1.14.1 | `v1_21_9.movement.MixinLocalPlayer` |
+| Sprint: blindness and water, sprint: double tap | 1.21.4 | `v1_21_9.movement.MixinLocalPlayer`, `v1_21_4.movement.MixinLocalPlayer` |
+| Blocks along a move | 1.21.4 | `v1_21_5.entity.MixinEntity` |
+| Fall damage | 1.21.4 | `v1_21_4.movement.MixinLivingEntity` |
+| Sneaking eye height, sneaking hitbox | 1.8.x | `v1_13_2.movement.MixinAvatar` |
+| Swimming and crawling poses | 1.13.2 | `v1_13_2.movement.MixinAvatar`, `v1_12_2.movement` |
+| Sneaking camera | while its "sneak instantly" setting is active for the target | `v1_12_2.MixinCamera` |
+| Attack cooldown, hand after a swing | 1.8.x | `v1_8.entity.MixinPlayer` |
+| Sword blocking | 1.8.x | ViaVersion, which gives swords a blocking component |
+| Sinking in water, sprinting in water, water currents, fluid box, jumping in fluids | 1.12.2 | `v1_12_2.movement` |
+| Movement in shallow lava, lava currents | 1.15.2 | `v1_15_2.movement` |
+| Ladder, lily pad, pane and bars shape | 1.8.x | `v1_8.block`, `v1_12_2.block.MixinIronBarsBlock` |
+| Farmland shape | 1.9.4 | `v1_9_3.MixinFarmlandBlock` |
+| End portal frame, brewing stand, cauldron, hopper, and anvil shape | 1.12.2 | `v1_12_2.block` |
+| Own sneaking body, recipe book | 1.11.2 | `v1_11_1.MixinAvatarRenderer`, `v1_11_1.screen.MixinScreen` |
+| Mining fatigue, mining while using items | 1.7.10 | `v1_7_6` |
+
+Some of it differs a little from 1.8.9 and from the mod's own version. The mod still leaves these to ViaFabricPlus, because applying both would be further off:
+
+- Its velocity cutoff only changes the vertical limit to 0.005. The horizontal one stays the current release's circle of 0.003.
+- Its step-up is the algorithm of 1.20.6, not 1.8.9's.
+- Blindness stops sprinting.
+- It draws every sneaking player at full height, not only the player's own body.
+
+A test with ViaFabricPlus connects to Mojang's 1.8.9 server and measures a sample of them with the mod's own features left out: the highest jump (1.24919), the sneaking box and eyes (1.8 and 1.54), the offset of the player's own sneaking body (0, not 0.125 as when both raise it), the nine block shapes, the hand after a swing, and blocking with a sword. It also measures one feature that ViaFabricPlus does not reproduce, the creative reach, which follows the server's suggestion until the player declines it.
+
+ViaFabricPlus and the mod change the shapes of some of the same blocks. A block whose class inherits the method that returns its shape is therefore changed in the class that declares the method (`LegacyShapeBlock`): two mods that both add an override to the block's class crash the game or lose one of the two, depending on the load order.
+
 ## 1.7.10
 
 These two behaviors changed in 1.8, so 1.8.9 behaves like the current release, and the features offer 1.7.10 instead, as the user asked. Together they are the look of "block-hitting": mining while blocking with a sword, with the sword swinging in its blocking pose.

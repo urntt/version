@@ -1,5 +1,6 @@
 package com.urntt.version.client;
 
+import com.urntt.version.client.compat.ViaFabricPlusBridge;
 import com.urntt.version.client.config.EditableSettings;
 import com.urntt.version.client.config.SceneRules;
 import com.urntt.version.client.config.VersionSettings;
@@ -7,7 +8,9 @@ import com.urntt.version.feature.Choices;
 import com.urntt.version.feature.Feature;
 import com.urntt.version.feature.GameVersion;
 import com.urntt.version.feature.Kind;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
@@ -15,7 +18,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * Decides which version each feature follows on the client right now. It is the only place that combines the
  * settings of the configuration mode, the current {@link Scene}, the multiplayer mode, and the suggestions of a server
- * with the mod. Settings without scene rules allow every scene and reset nothing.
+ * with the mod or of an old server ViaFabricPlus connects to. Settings without scene rules allow every scene and reset
+ * nothing.
  *
  * <ul>
  *   <li>While the main toggle is off, or in disabled mode, every feature follows the current release.</li>
@@ -23,6 +27,9 @@ import org.jspecify.annotations.Nullable;
  *   <li>The other features follow the player's own version in singleplayer, the server's suggestion on a server with
  *       the mod unless the player declined it, and on a server without the mod the player's own version only where
  *       the multiplayer mode allows that server.</li>
+ *   <li>While ViaFabricPlus connects to a server older than or equal to 1.8.x, that server suggests the 1.8.9
+ *       preset, and on any server ViaFabricPlus connects to, the features it already emulates follow the current
+ *       release, of every kind, so they are not applied twice.</li>
  * </ul>
  */
 public final class VersionController {
@@ -34,8 +41,24 @@ public final class VersionController {
 		UNAVAILABLE
 	}
 
+	/** No ViaFabricPlus: no server counts as an old one, and nothing is left to it. */
+	private static final ViaFabricPlusBridge.Target NO_VIA_FABRIC_PLUS = new ViaFabricPlusBridge.Target() {
+		@Override
+		public Optional<GameVersion> legacyVersion() {
+			return Optional.empty();
+		}
+
+		@Override
+		public boolean emulates(final Feature feature) {
+			return false;
+		}
+	};
+
 	private final Supplier<VersionSettings> settings;
 	private final Supplier<Optional<EditableSettings>> editable;
+	private final ViaFabricPlusBridge.Target viaFabricPlus;
+	/** The presets that stand for the suggestions of old servers, by version, computed once. */
+	private final Map<GameVersion, Choices> legacySuggestions = new EnumMap<>(GameVersion.class);
 	private Scene scene = Scene.NONE;
 	/** The versions the server suggested, or {@code null} while the server has not shown that it has the mod. */
 	private @Nullable Choices suggestions;
@@ -47,8 +70,20 @@ public final class VersionController {
 	 *                 them
 	 */
 	public VersionController(final Supplier<VersionSettings> settings, final Supplier<Optional<EditableSettings>> editable) {
+		this(settings, editable, NO_VIA_FABRIC_PLUS);
+	}
+
+	/**
+	 * @param settings the settings that apply right now
+	 * @param editable the settings the toggle key and the reset rules change right now, or none if nothing may change
+	 *                 them
+	 * @param viaFabricPlus what ViaFabricPlus does for the server it connects to
+	 */
+	public VersionController(final Supplier<VersionSettings> settings, final Supplier<Optional<EditableSettings>> editable,
+			final ViaFabricPlusBridge.Target viaFabricPlus) {
 		this.settings = settings;
 		this.editable = editable;
+		this.viaFabricPlus = viaFabricPlus;
 	}
 
 	public Scene scene() {
@@ -92,15 +127,22 @@ public final class VersionController {
 		this.suggestions = suggestions;
 	}
 
-	/** The versions the server suggested, if it has the mod. */
+	/**
+	 * The versions the server suggests: those a server with the mod sent, or, while ViaFabricPlus connects to a server
+	 * older than or equal to 1.8.x, the preset of the version that server expects.
+	 */
 	public Optional<Choices> suggestions() {
-		return Optional.ofNullable(this.suggestions);
+		return Optional.ofNullable(this.effectiveSuggestions());
 	}
 
 	/** The version {@code feature} follows on the client right now. */
 	public GameVersion version(final Feature feature) {
 		VersionSettings settings = this.settings.get();
 		if (!settings.enabled()) {
+			return GameVersion.CURRENT;
+		}
+		if (this.scene instanceof Scene.Multiplayer && this.viaFabricPlus.emulates(feature)) {
+			// ViaFabricPlus already reproduces this for the server it connects to, so it is not applied twice.
 			return GameVersion.CURRENT;
 		}
 		GameVersion own = settings.choices().get(feature);
@@ -111,8 +153,9 @@ public final class VersionController {
 			case Scene.None none -> own;
 			case Scene.Singleplayer singleplayer -> own;
 			case Scene.Multiplayer multiplayer -> {
-				if (this.suggestions != null) {
-					yield settings.followsServer(feature) ? this.suggestions.get(feature) : own;
+				Choices suggested = this.effectiveSuggestions();
+				if (suggested != null) {
+					yield settings.followsServer(feature) ? suggested.get(feature) : own;
 				}
 				yield this.allowsServerWithoutMod(settings, multiplayer) ? own : GameVersion.CURRENT;
 			}
@@ -121,11 +164,21 @@ public final class VersionController {
 
 	/**
 	 * Whether the multiplayer mode rules out the current server for the movement, timing, and server-rule features:
-	 * the player is on a server that has not shown that it has the mod, and the multiplayer mode does not allow it.
+	 * the player is on a server that suggests no versions, and the multiplayer mode does not allow it.
 	 */
 	public boolean isLimited() {
-		return this.scene instanceof Scene.Multiplayer multiplayer && this.suggestions == null
+		return this.scene instanceof Scene.Multiplayer multiplayer && this.effectiveSuggestions() == null
 				&& !this.allowsServerWithoutMod(this.settings.get(), multiplayer);
+	}
+
+	/** The suggestions of a server with the mod, else those an old server stands for, else none. */
+	private @Nullable Choices effectiveSuggestions() {
+		if (this.suggestions != null || !(this.scene instanceof Scene.Multiplayer)) {
+			return this.suggestions;
+		}
+		return this.viaFabricPlus.legacyVersion()
+				.map(version -> this.legacySuggestions.computeIfAbsent(version, Choices::preset))
+				.orElse(null);
 	}
 
 	/**

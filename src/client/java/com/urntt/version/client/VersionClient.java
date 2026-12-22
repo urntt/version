@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.urntt.version.VersionMod;
 import com.urntt.version.VersionRules;
 import com.urntt.version.client.compat.OneConfigBridge;
+import com.urntt.version.client.compat.ViaFabricPlusBridge;
 import com.urntt.version.client.config.SettingKeys;
 import com.urntt.version.client.config.VersionConfig;
 import com.urntt.version.client.config.VersionConfigScreen;
@@ -46,7 +47,7 @@ public final class VersionClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		config = VersionConfig.load(VersionConfig.defaultPath());
-		controller = new VersionController(config::effective, config::editable);
+		controller = new VersionController(config::effective, config::editable, ViaFabricPlusBridge.TARGET);
 		VersionRules.setClient(controller::version);
 		ServerRules.setHost(() -> hostChoices);
 		config.setChangeListener(VersionClient::settingsChanged);

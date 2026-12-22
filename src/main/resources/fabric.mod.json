@@ -27,6 +27,9 @@
 		],
 		"oneconfig:config": [
 			"com.urntt.version.client.compat.oneconfig.OneConfigIntegration"
+		],
+		"viafabricplus": [
+			"com.urntt.version.client.compat.viafabricplus.ViaFabricPlusIntegration"
 		]
 	},
 	"mixins": [
@@ -44,6 +47,7 @@
 	},
 	"suggests": {
 		"modmenu": "*",
-		"oneconfig": "*"
+		"oneconfig": "*",
+		"viafabricplus": "*"
 	}
 }

@@ -1,0 +1,84 @@
+package com.urntt.version.client.compat.viafabricplus;
+
+import static java.util.Map.entry;
+
+import com.urntt.version.client.compat.ViaFabricPlusBridge;
+import com.urntt.version.feature.Feature;
+import com.urntt.version.feature.Features;
+import com.urntt.version.feature.GameVersion;
+import com.viaversion.viafabricplus.ViaFabricPlus;
+import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * Reads ViaFabricPlus's target version, and knows which features ViaFabricPlus 5.2.1 already emulates for it. Each
+ * entry is the newest target ViaFabricPlus emulates the feature's 1.8.9 behavior for, as its version checks in
+ * {@code injection.mixin.features} show; {@code docs/behavior.md} lists the mixins.
+ */
+final class ViaFabricPlusTarget implements ViaFabricPlusBridge.Target {
+	/** The newest target that still expects 1.8.9's behavior. */
+	private static final ProtocolVersion LEGACY = ProtocolVersion.v1_8;
+
+	private static final Map<Feature, ProtocolVersion> EMULATED = Map.ofEntries(
+			entry(Features.VELOCITY_CUTOFF, ProtocolVersion.v1_8),
+			entry(Features.COLLISION_ORDER, ProtocolVersion.v1_13_2),
+			entry(Features.STEP_UP, ProtocolVersion.v1_20_5),
+			entry(Features.SNEAK_EDGE, ProtocolVersion.v1_10),
+			entry(Features.MOVEMENT_BLOCK, ProtocolVersion.v1_14_4),
+			entry(Features.LADDER_JUMP, ProtocolVersion.v1_13_2),
+			entry(Features.POSITION_PACKETS, ProtocolVersion.v1_8),
+			entry(Features.SPRINT_WALLS, ProtocolVersion.v1_17_1),
+			entry(Features.SPRINT_SLOW_INPUT, ProtocolVersion.v1_14_1),
+			entry(Features.SPRINT_BLIND_WATER, ProtocolVersion.v1_21_4),
+			entry(Features.SPRINT_START, ProtocolVersion.v1_21_4),
+			entry(Features.SNEAK_EYE, ProtocolVersion.v1_8),
+			entry(Features.SNEAK_BOX, ProtocolVersion.v1_8),
+			entry(Features.POSES, ProtocolVersion.v1_13_2),
+			entry(Features.TARGET_MARGIN, ProtocolVersion.v1_8),
+			entry(Features.ATTACK_COOLDOWN, ProtocolVersion.v1_8),
+			entry(Features.HAND_DIP, ProtocolVersion.v1_8),
+			// ViaVersion gives swords a blocking component for these servers, which ViaFabricPlus enables down to b1.8.
+			entry(Features.SWORD_BLOCK, ProtocolVersion.v1_8),
+			entry(Features.WATER_SINKING, ProtocolVersion.v1_12_2),
+			entry(Features.WATER_SPRINT_DRAG, ProtocolVersion.v1_12_2),
+			entry(Features.WATER_CURRENT, ProtocolVersion.v1_12_2),
+			entry(Features.WATER_LADDER, ProtocolVersion.v1_13_2),
+			entry(Features.FLUID_BOX, ProtocolVersion.v1_12_2),
+			entry(Features.FLUID_JUMP, ProtocolVersion.v1_12_2),
+			entry(Features.LAVA_MOVEMENT, ProtocolVersion.v1_15_2),
+			entry(Features.LAVA_CURRENT, ProtocolVersion.v1_15_2),
+			entry(Features.SOUL_SAND, ProtocolVersion.v1_14_4),
+			entry(Features.BLOCK_PATH, ProtocolVersion.v1_21_4),
+			entry(Features.FALL_DAMAGE, ProtocolVersion.v1_21_4),
+			entry(Features.LADDER_SHAPE, ProtocolVersion.v1_8),
+			entry(Features.LILY_PAD_SHAPE, ProtocolVersion.v1_8),
+			entry(Features.FARMLAND_SHAPE, ProtocolVersion.v1_9_3),
+			entry(Features.PANE_SHAPE, ProtocolVersion.v1_8),
+			entry(Features.END_PORTAL_FRAME_SHAPE, ProtocolVersion.v1_12_2),
+			entry(Features.BREWING_STAND_SHAPE, ProtocolVersion.v1_12_2),
+			entry(Features.CAULDRON_SHAPE, ProtocolVersion.v1_12_2),
+			entry(Features.HOPPER_SHAPE, ProtocolVersion.v1_12_2),
+			entry(Features.ANVIL_SHAPE, ProtocolVersion.v1_12_2),
+			entry(Features.OWN_SNEAK_OFFSET, ProtocolVersion.v1_11_1),
+			entry(Features.RECIPE_BOOK, ProtocolVersion.v1_11_1),
+			// For servers older than 1.8, ViaFabricPlus emulates those versions' own rules here.
+			entry(Features.MINING_FATIGUE, ProtocolVersion.v1_7_6),
+			entry(Features.MINING_WHILE_USING, ProtocolVersion.v1_7_6));
+
+	@Override
+	public Optional<GameVersion> legacyVersion() {
+		return ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(LEGACY) ? Optional.of(GameVersion.V1_8_9)
+				: Optional.empty();
+	}
+
+	@Override
+	public boolean emulates(final Feature feature) {
+		if (feature == Features.SNEAK_CAMERA) {
+			// The camera drops at once only while ViaFabricPlus's "sneak instantly" setting applies to the target.
+			return ViaFabricPlus.api().settings().visual().sneakInstantly().isActive();
+		}
+		ProtocolVersion newest = EMULATED.get(feature);
+		return newest != null && ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(newest);
+	}
+}

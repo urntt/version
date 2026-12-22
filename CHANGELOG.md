@@ -95,6 +95,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Key bindings to toggle the mod and to open its settings, both unbound by default.
 - Mod Menu integration.
 - OneConfig integration: with OneConfig installed, the OneConfig mode lets it manage the main toggle, which is off at first there, the presets, and the version and "follow server" setting of every feature.
+- ViaFabricPlus support: while it connects to a server of 1.8.x or older, that server counts as suggesting 1.8.9 for every feature, and the behaviors ViaFabricPlus already reproduces are left to it.
 - Server support: a server with the mod applies its versions (`config/version-server.json`) and suggests them to players with the mod, who can decline each suggestion. Singleplayer and LAN worlds follow the host's settings.
 - `/version rules`, `/version set`, `/version preset`, and `/version reload`, added to vanilla's `/version`.
 - Mod icon: a rewind clock.

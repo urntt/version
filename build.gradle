@@ -20,6 +20,13 @@ repositories {
 		}
 	}
 	maven {
+		name = 'ViaVersion'
+		url = 'https://repo.viaversion.com/'
+		content {
+			includeGroup 'com.viaversion'
+		}
+	}
+	maven {
 		name = 'Modrinth'
 		url = 'https://api.modrinth.com/maven'
 		content {
@@ -57,6 +64,8 @@ loom.runs.matching { it.name == "clientGameTest" }.configureEach {
 	vmArg "-Drenderpearl.vulkan.allowcpudevice=true"
 }
 
+def viaFabricPlusRuntime = providers.gradleProperty("viaFabricPlusRuntime").map { it.toBoolean() }.getOrElse(false)
+
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
@@ -81,11 +90,55 @@ dependencies {
 		}
 	}
 
+	// ViaFabricPlus is optional: compile against its API and the protocol versions of ViaVersion, which it bundles.
+	["com.viaversion:viafabricplus-api:${project.viafabricplus_version}",
+			"com.viaversion:viaversion-common:${project.viaversion_version}"].each { module ->
+		clientCompileOnly(module) {
+			transitive = false
+		}
+		gametestCompileOnly(module) {
+			transitive = false
+		}
+	}
+
 	// With -PoneConfigRuntime=true, the development client and the client game tests run with OneConfig installed.
 	if (providers.gradleProperty("oneConfigRuntime").map { it.toBoolean() }.getOrElse(false)) {
 		localRuntime "maven.modrinth:oneconfig:${project.oneconfig_modrinth_id}"
 		localRuntime "maven.modrinth:fabric-language-kotlin:${project.fabric_language_kotlin_modrinth_id}"
 		localRuntime "maven.modrinth:polycompose:${project.polycompose_modrinth_id}"
+	}
+	// With -PviaFabricPlusRuntime=true, they run with ViaFabricPlus installed, and the client game tests connect to a
+	// local 1.8.9 server through it.
+	if (viaFabricPlusRuntime) {
+		localRuntime "maven.modrinth:viafabricplus:${project.viafabricplus_modrinth_id}"
+	}
+}
+
+// The 1.8.9 server for the ViaFabricPlus game test, downloaded from Mojang and checked against its SHA-1.
+def legacyServerJar = layout.buildDirectory.file("legacy-server/server-1.8.9.jar")
+def downloadLegacyServer = tasks.register("downloadLegacyServer") {
+	def url = project.legacy_server_url
+	def sha1 = project.legacy_server_sha1
+	def target = legacyServerJar
+	inputs.property("sha1", sha1)
+	outputs.file(target)
+	doLast {
+		def file = target.get().asFile
+		file.parentFile.mkdirs()
+		URI.create(url).toURL().withInputStream { input -> file.withOutputStream { output -> output << input } }
+		def digest = java.security.MessageDigest.getInstance("SHA-1").digest(file.bytes).encodeHex().toString()
+		if (digest != sha1) {
+			file.delete()
+			throw new GradleException("The 1.8.9 server from ${url} has the SHA-1 ${digest}, expected ${sha1}")
+		}
+	}
+}
+if (viaFabricPlusRuntime) {
+	loom.runs.matching { it.name == "clientGameTest" }.configureEach {
+		vmArg "-Dversion.gametest.legacyServer=${legacyServerJar.get().asFile.absolutePath}"
+	}
+	tasks.matching { it.name == "runClientGameTest" }.configureEach {
+		dependsOn downloadLegacyServer
 	}
 }
 

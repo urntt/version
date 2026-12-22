@@ -17,7 +17,7 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 **Read this before using the mod in multiplayer.**
 
 - **Anti-cheat.** Many features change how your player moves, when your attacks happen, which entities your hits reach, or how you collide with blocks. Servers that run anti-cheat systems may detect this and set your movement back, kick you, or ban you, and using these features may break a server's rules. The mod does not try to hide itself from or bypass any anti-cheat. Check each server's rules first, and use it in multiplayer at your own risk.
-- **Disabled on servers by default.** On servers without the mod, every feature that changes movement, timing, hit detection, or server-side rules stays off until you allow the server in the multiplayer settings. Features that only change what you see or hear are not limited. The exception is OneConfig mode, where the mod is off until you turn it on there, and then applies on every server.
+- **Disabled on servers by default.** On servers without the mod, every feature that changes movement, timing, hit detection, or server-side rules stays off until you allow the server in the multiplayer settings. Features that only change what you see or hear are not limited. There are two exceptions. In OneConfig mode, the mod is off until you turn it on there, and then applies on every server. While [ViaFabricPlus](https://modrinth.com/mod/viafabricplus) connects you to a server of 1.8.x or older, the features follow 1.8.9 there, as that server expects; turn off **Follow Server** for a feature to keep your own choice.
 - **Disagreeing with the server.** If you choose a different version than the server uses, or decline a server's suggestion, your game and the server work by different rules. Expect rubber-banding, blocks that reappear, hits that do not count, or getting stuck.
 - **Server-side rules affect everyone.** On a server or in a world where the server-side features are on, they change the rules for every player and every mob, for example combat balance, armor, regeneration, and golden apples.
 - **Not the old game.** The old behavior is reproduced inside the current game, not by running old code, so some details cannot be identical. [docs/behavior.md](docs/behavior.md) describes each one.
@@ -134,6 +134,7 @@ These mods are optional:
 
 - [Mod Menu](https://modrinth.com/mod/modmenu) opens the mod's configuration screen from its mod list.
 - [OneConfig](https://modrinth.com/mod/oneconfig) can manage the mod's settings; see the OneConfig mode under [Usage](#usage).
+- [ViaFabricPlus](https://modrinth.com/mod/viafabricplus) connects you to servers of older versions; see [Old servers with ViaFabricPlus](#old-servers-with-viafabricplus).
 
 ## Usage
 
@@ -169,6 +170,12 @@ The mod adds subcommands to vanilla's `/version`, which keeps its own output whe
 
 In singleplayer and LAN worlds, the world follows the host's settings screen instead, and the commands that change settings say so.
 
+### Old servers with ViaFabricPlus
+
+While ViaFabricPlus connects you to a server of 1.8.x or older, the mod treats that server as one that suggests 1.8.9 for every client feel and server rule feature, so the multiplayer mode does not apply there. You can still decline each suggestion with **Follow Server**.
+
+ViaFabricPlus already reproduces many of these behaviors itself, such as the velocity cutoff, sneaking, water movement, sword blocking, and most block shapes. The mod leaves those to it on the servers ViaFabricPlus applies them to, so nothing is applied twice, and your own choice for them has no effect there. [docs/behavior.md](docs/behavior.md#viafabricplus) lists them. Everything else, such as the camera, the animations, and the HUD, keeps following the mod.
+
 ## Development
 
 Building requires the JDK version set by `java_version` in `gradle.properties`.
@@ -201,6 +208,12 @@ To run them with OneConfig installed, which also checks OneConfig mode, add `-Po
 ./gradlew runClientGameTest -PoneConfigRuntime=true
 ```
 
+To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The build then also downloads Mojang's 1.8.9 server, checks its SHA-1, and the tests start it on your computer, accept the Minecraft EULA for it, and connect to it through ViaFabricPlus:
+
+```bash
+./gradlew runClientGameTest -PviaFabricPlusRuntime=true
+```
+
 ## License
 
 [MIT](LICENSE)
@@ -222,7 +235,7 @@ To run them with OneConfig installed, which also checks OneConfig mode, add `-Po
 **在多人游戏中使用前请先阅读。**
 
 - **反作弊。** 许多功能会改变你的移动方式、攻击时机、攻击能打到哪些实体，以及你和方块的碰撞。运行反作弊系统的服务器可能会检测到这些改动，导致你的移动被拉回、被踢出或被封禁，使用这些功能也可能违反服务器规则。该模组不会尝试隐藏自己或绕过任何反作弊系统。请先查看各服务器的规则，并自行承担在多人游戏中使用的风险。
-- **在服务器上默认禁用。** 在没装该模组的服务器上，所有会改变移动、时机、命中判定或服务端规则的功能都保持关闭，直到你在多人游戏设置中允许该服务器。只改变画面或声音的功能不受限制。例外是 OneConfig 模式：模组默认关闭，你在 OneConfig 里打开后会在所有服务器上生效。
+- **在服务器上默认禁用。** 在没装该模组的服务器上，所有会改变移动、时机、命中判定或服务端规则的功能都保持关闭，直到你在多人游戏设置中允许该服务器。只改变画面或声音的功能不受限制。有两种例外：在 OneConfig 模式下，模组默认关闭，你在 OneConfig 里打开后会在所有服务器上生效；用 [ViaFabricPlus](https://modrinth.com/mod/viafabricplus) 连接 1.8.x 或更早版本的服务器时，各项功能会按该服务器所期望的 1.8.9 生效，如果想保留自己的选择，请关闭对应功能的**跟随服务器**。
 - **与服务器不一致。** 如果你选择了和服务器不同的版本，或者不接受服务器的建议，你的游戏和服务器会按不同的规则运行，可能出现被拉回、方块重新出现、攻击不生效或被卡住等问题。
 - **服务端规则影响所有人。** 在开启了服务端功能的服务器或世界里，规则会对所有玩家和生物生效，例如战斗平衡、护甲、生命恢复和金苹果。
 - **不是旧版游戏本身。** 旧版行为是在当前版本的游戏里复刻的，并不是运行旧代码，所以有些细节无法完全相同。[docs/behavior.md](docs/behavior.md) 逐项说明了这些细节。
@@ -339,6 +352,7 @@ To run them with OneConfig installed, which also checks OneConfig mode, add `-Po
 
 - [Mod Menu](https://modrinth.com/mod/modmenu)：可以从它的模组列表中打开该模组的配置界面。
 - [OneConfig](https://modrinth.com/mod/oneconfig)：可以用它管理该模组的设置，见[使用](#使用)中的 OneConfig 模式。
+- [ViaFabricPlus](https://modrinth.com/mod/viafabricplus)：可以用它连接旧版本的服务器，见[用 ViaFabricPlus 连接旧版服务器](#用-viafabricplus-连接旧版服务器)。
 
 ## 使用
 
@@ -374,6 +388,12 @@ To run them with OneConfig installed, which also checks OneConfig mode, add `-Po
 
 在单人游戏和局域网世界里，世界跟随房主的设置界面，修改设置的命令会提示这一点。
 
+### 用 ViaFabricPlus 连接旧版服务器
+
+用 ViaFabricPlus 连接 1.8.x 或更早版本的服务器时，该模组会把它当作一个建议所有客户端手感和服务端规则类功能都使用 1.8.9 的服务器，所以多人游戏模式在那里不起作用。你仍然可以用**跟随服务器**逐项拒绝建议。
+
+ViaFabricPlus 自己已经复刻了其中许多行为，例如小速度归零、潜行、水中的移动、剑格挡和大部分方块的碰撞箱。在 ViaFabricPlus 会应用这些行为的服务器上，该模组会把它们交给 ViaFabricPlus，避免重复生效，你对这些功能的选择在那里也不起作用。[docs/behavior.md](docs/behavior.md#viafabricplus) 列出了这些功能。其余功能（例如视角、动画和 HUD）仍然由该模组控制。
+
 ## 开发
 
 构建需要 `gradle.properties` 中 `java_version` 指定的 JDK 版本。
@@ -404,6 +424,12 @@ xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClientGameTest
 
 ```bash
 ./gradlew runClientGameTest -PoneConfigRuntime=true
+```
+
+要在安装了 ViaFabricPlus 的情况下运行测试，请添加 `-PviaFabricPlusRuntime=true`。构建会另外下载 Mojang 的 1.8.9 服务端并校验它的 SHA-1，测试会在你的电脑上启动它、为它接受 Minecraft EULA，再通过 ViaFabricPlus 连接上去：
+
+```bash
+./gradlew runClientGameTest -PviaFabricPlusRuntime=true
 ```
 
 ## 许可证

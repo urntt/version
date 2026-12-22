@@ -6,6 +6,7 @@ import com.urntt.version.client.Scene;
 import com.urntt.version.client.ServerAddresses;
 import com.urntt.version.client.VersionController;
 import com.urntt.version.client.compat.OneConfigBridge;
+import com.urntt.version.client.compat.ViaFabricPlusBridge;
 import com.urntt.version.client.config.ConfigMode;
 import com.urntt.version.client.config.EditableSettings;
 import com.urntt.version.client.config.MultiplayerMode;
@@ -134,7 +135,69 @@ public final class VersionLogicGameTest implements FabricClientGameTest {
 		controller.onDisconnect();
 		check(controller.suggestions().isEmpty(), "leaving a server forgets its suggestions");
 
+		checkViaFabricPlus();
 		checkResets();
+	}
+
+	/**
+	 * While ViaFabricPlus connects to an old server, that server suggests the 1.8.9 preset, and what ViaFabricPlus
+	 * emulates itself follows the current release.
+	 */
+	private static void checkViaFabricPlus() {
+		Feature emulated = Features.VELOCITY_CUTOFF;
+		Feature emulatedDisplay = Features.OWN_SNEAK_OFFSET;
+		Feature suggested = Features.CREATIVE_REACH;
+		Feature display = Features.BOB_PITCH;
+		AtomicReference<Optional<GameVersion>> legacy = new AtomicReference<>(Optional.of(GameVersion.V1_8_9));
+		ViaFabricPlusBridge.Target target = new ViaFabricPlusBridge.Target() {
+			@Override
+			public Optional<GameVersion> legacyVersion() {
+				return legacy.get();
+			}
+
+			@Override
+			public boolean emulates(final Feature feature) {
+				return feature == emulated || feature == emulatedDisplay;
+			}
+		};
+		// The multiplayer mode rules every server out, and the player chose the current release for the movement features.
+		Choices own = Choices.of(Map.of(emulatedDisplay, GameVersion.V1_8_9, display, GameVersion.V1_8_9));
+		VersionValues followed = new VersionValues(true,
+				new SceneRules(true, true, false, false, MultiplayerMode.DISABLED, List.of()), own, Set.of());
+		AtomicReference<VersionSettings> settings = new AtomicReference<>(followed);
+		VersionController controller = new VersionController(settings::get, Optional::empty, target);
+
+		controller.onJoin(Scene.SINGLEPLAYER);
+		check(controller.suggestions().isEmpty(), "ViaFabricPlus's target suggests nothing in singleplayer");
+		check(controller.version(emulatedDisplay) == GameVersion.V1_8_9,
+				"ViaFabricPlus emulates nothing in singleplayer, so the player's own version applies");
+
+		controller.onJoin(Scene.multiplayer("mc.example.com"));
+		check(controller.suggestions().equals(Optional.of(Choices.preset(GameVersion.V1_8_9))),
+				"an old server suggests the 1.8.9 preset, was " + controller.suggestions());
+		check(!controller.isLimited(), "the multiplayer mode does not limit an old server, which suggests its version");
+		check(controller.version(suggested) == GameVersion.V1_8_9, "an old server's suggestion applies");
+		check(controller.version(emulated) == GameVersion.CURRENT,
+				"a suggested feature ViaFabricPlus emulates is left to it");
+		check(controller.version(emulatedDisplay) == GameVersion.CURRENT,
+				"a display feature ViaFabricPlus emulates is left to it");
+		check(controller.version(display) == GameVersion.V1_8_9 && controller.version(Features.HURT_TILT) == GameVersion.CURRENT,
+				"the other display features follow the player's own versions");
+
+		settings.set(new VersionValues(true, followed.sceneRules(), own, Set.of(suggested)));
+		check(controller.version(suggested) == GameVersion.CURRENT, "an old server's suggestion can be declined");
+		settings.set(followed);
+
+		controller.setSuggestions(Choices.CURRENT);
+		check(controller.version(suggested) == GameVersion.CURRENT,
+				"the suggestions of a server with the mod come before those ViaFabricPlus's target stands for");
+
+		controller.onJoin(Scene.multiplayer("mc.example.com"));
+		legacy.set(Optional.empty());
+		check(controller.suggestions().isEmpty() && controller.isLimited(),
+				"a newer server ViaFabricPlus connects to suggests nothing, and the multiplayer mode limits it");
+		check(controller.version(emulatedDisplay) == GameVersion.CURRENT,
+				"what ViaFabricPlus emulates for a newer server is left to it too");
 	}
 
 	/** The reset rules restore the scene's default of the main toggle on join. */

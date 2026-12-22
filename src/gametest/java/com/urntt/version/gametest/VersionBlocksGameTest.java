@@ -34,6 +34,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class VersionBlocksGameTest implements FabricClientGameTest {
+	/** 1.8.9's collision of blocks made of several boxes, also checked on a real 1.8.9 server. */
+	static final VoxelShape LONE_PANE_1_8_9 = Shapes.or(Block.box(0.0, 0.0, 7.0, 16.0, 16.0, 9.0),
+			Block.box(7.0, 0.0, 0.0, 9.0, 16.0, 16.0));
+	static final VoxelShape BREWING_STAND_1_8_9 = Shapes.or(Block.column(16.0, 0.0, 2.0), Block.column(2.0, 0.0, 14.0));
+	static final VoxelShape CAULDRON_1_8_9 = walledBox(5.0);
+	static final VoxelShape HOPPER_1_8_9 = walledBox(10.0);
 	/** 1.8.9's factors of the breaking speed for Mining Fatigue I to IV. */
 	private static final float[] FATIGUE_1_8_9 = {0.3F, 0.09F, 0.0027F, 8.1E-4F};
 	/** Where the sounds of attacking and putting on armor start, as the game names them. */
@@ -127,9 +133,9 @@ public final class VersionBlocksGameTest implements FabricClientGameTest {
 	private static void checkPane(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
 		BlockPos pane = BlockScenarios.spot(server, base, 3);
 		VoxelShape post = Block.column(2.0, 0.0, 16.0);
-		VoxelShape cross = Shapes.or(Block.box(0.0, 0.0, 7.0, 16.0, 16.0, 9.0), Block.box(7.0, 0.0, 0.0, 9.0, 16.0, 16.0));
 		measure(context, server, Features.PANE_SHAPE, "a glass pane that connects to nothing",
-				() -> BlockScenarios.place(context, server, pane, "minecraft:glass_pane"), post, post, cross, Shapes.block());
+				() -> BlockScenarios.place(context, server, pane, "minecraft:glass_pane"), post, post, LONE_PANE_1_8_9,
+				Shapes.block());
 
 		double current = BlockScenarios.pastLonePane(context, server, pane);
 		setVersion(context, Features.PANE_SHAPE, GameVersion.V1_8_9);
@@ -155,9 +161,8 @@ public final class VersionBlocksGameTest implements FabricClientGameTest {
 		String block = "minecraft:brewing_stand";
 		BlockPos stand = BlockScenarios.spot(server, base, 5);
 		VoxelShape current = BlockScenarios.currentShape(context, block);
-		VoxelShape plate = Block.column(16.0, 0.0, 2.0);
 		measure(context, server, Features.BREWING_STAND_SHAPE, "a brewing stand", () -> BlockScenarios.place(context, server,
-				stand, block), current, current, Shapes.or(plate, Block.column(2.0, 0.0, 14.0)), plate);
+				stand, block), current, current, BREWING_STAND_1_8_9, Block.column(16.0, 0.0, 2.0));
 	}
 
 	private static void checkCauldron(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
@@ -165,7 +170,7 @@ public final class VersionBlocksGameTest implements FabricClientGameTest {
 		BlockPos cauldron = BlockScenarios.spot(server, base, 6);
 		VoxelShape current = BlockScenarios.currentShape(context, block);
 		measure(context, server, Features.CAULDRON_SHAPE, "a cauldron", () -> BlockScenarios.place(context, server, cauldron,
-				block), current, current, walledBox(5.0), Shapes.block());
+				block), current, current, CAULDRON_1_8_9, Shapes.block());
 		checkStanding(context, server, cauldron, Features.CAULDRON_SHAPE, "inside a cauldron", 4.0 / 16.0, 5.0 / 16.0);
 	}
 
@@ -174,7 +179,7 @@ public final class VersionBlocksGameTest implements FabricClientGameTest {
 		BlockPos hopper = BlockScenarios.spot(server, base, 7);
 		VoxelShape current = BlockScenarios.currentShape(context, block);
 		measure(context, server, Features.HOPPER_SHAPE, "a hopper", () -> BlockScenarios.place(context, server, hopper, block),
-				current, current, walledBox(10.0), Shapes.block());
+				current, current, HOPPER_1_8_9, Shapes.block());
 		checkStanding(context, server, hopper, Features.HOPPER_SHAPE, "inside a hopper", 11.0 / 16.0, 10.0 / 16.0);
 	}
 

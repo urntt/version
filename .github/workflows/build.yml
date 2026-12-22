@@ -20,6 +20,8 @@ jobs:
             arguments: ''
           - variant: with OneConfig
             arguments: -PoneConfigRuntime=true
+          - variant: with ViaFabricPlus
+            arguments: -PviaFabricPlusRuntime=true
     steps:
       - name: checkout repository
         uses: actions/checkout@v6
