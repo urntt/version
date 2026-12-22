@@ -95,7 +95,7 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Spawner Mob | Display | A spawner draws every mob at the same size, lower in the cage. | Large mobs are shrunk to fit. |
 | Beacon Beam | Display | A beacon's glow is wider, the beam turns a little slower, keeps its width from afar, and ends at the top of the world. | It widens from afar and reaches far into the sky. |
 | End Portal Surface | Display | Sixteen layers on the portal's top only, whose texture shifts as you move, as if they lay deep below. | A pattern fixed on the screen, on the top and the bottom. |
-| Held Items in First Person | Display | Fishing rods are held like other items, a little higher; trapdoors and daylight detectors a little lower. | Fishing rods are held lower and further in. |
+| Held Items in First Person | Display | Fishing rods are held like other items, a little higher; trapdoors and daylight detectors a little lower. It also offers 1.7.10, see below. | Fishing rods are held lower and further in. |
 | Held Items in Third Person | Display | Flat items in other players' and mobs' hands face the other way, bows are larger, and fishing rods, fences, fence gates, buttons, anvils, and carpets sit differently. | The positions since 1.9. |
 | Sneaking Held Item | Display | A sneaking player's item slides along the arm, about half a pixel out of the hand. | It stays in the hand. |
 | Own Sneaking Body | Display | Your sneaking body is not drawn lower in third person and in the inventory; only other players are. | You are drawn 2/16 lower too. |
@@ -108,12 +108,15 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Durability Bar | Display | A damaged item's bar goes from red to green through olive, over a dark track. | It goes from red to green through yellow. |
 | Tooltip Attributes | Display | Tooltips list attributes as blue "+N" lines, the item's own amounts with Sharpness counted, and leave out attributes 1.8.9 did not have, such as the attack speed. | Green lines under a heading for the slot, with the base values added. |
 
-Two behaviors changed in 1.8, so they offer 1.7.10 instead of 1.8.9; together they are the look of block-hitting. In 1.8.9 they behave like the current release, so the All 1.8.9 preset leaves them there. To block-hit, choose the All 1.8.9 preset, which makes swords block and keeps your hand from dipping, and then set both to 1.7.10. As in 1.7.10, your arm swings at blocks while you block; clicks at players or in the air still do nothing until you stop blocking:
+Three features offer 1.7.10. Two of these behaviors changed in 1.8, so they offer 1.7.10 instead of 1.8.9: in 1.8.9 they behave like the current release, and the All 1.8.9 preset leaves them there. To block-hit as in 1.7.10, choose the All 1.8.9 preset, which makes swords block and keeps your hand from dipping, and then set all three to 1.7.10:
 
 | Feature | Kind | 1.7.10 | Current release and 1.8.9 |
 | --- | --- | --- | --- |
 | Mining While Using Items | Client feel | Holding attack keeps breaking blocks while you block, eat, or draw a bow, swinging your arm, and you can start to use an item while mining. | Mining stops while you use an item, and you cannot use one while mining. |
 | Swing While Using Items | Display | The first-person swing turns the item in its blocking, eating, or bow pose. | The pose stays still. |
+| Held Items in First Person | Display | Items sit further left, most of all fishing rods and swords in a block-hit; blocks are turned by 90 degrees, so furnaces, pumpkins, and chests show their backs. | 1.8.9 has its own positions, see above. |
+
+As in 1.7.10, your arm swings at blocks while you block; clicks at players or in the air do nothing until you stop blocking.
 
 Each feature has a kind, which decides where it applies:
 
@@ -314,7 +317,7 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 刷怪笼里的生物 | 显示 | 刷怪笼里所有生物一样大，位置更低。 | 大生物会缩小到放得下。 |
 | 信标光柱 | 显示 | 信标的外层光晕更宽，光柱转得稍慢，远看不变宽，到世界顶部为止。 | 远处会变宽，一直延伸到很高的天上。 |
 | 末地传送门表面 | 显示 | 只在顶面画 16 层，图案随视角移动，像在很深的下面。 | 图案固定在屏幕上，顶面和底面都画。 |
-| 第一人称手持物品 | 显示 | 钓竿和其他物品拿法一样，稍高一些；活板门和阳光探测器稍低。 | 钓竿拿得更低、更靠里。 |
+| 第一人称手持物品 | 显示 | 钓竿和其他物品拿法一样，稍高一些；活板门和阳光探测器稍低。它还提供 1.7.10，见下文。 | 钓竿拿得更低、更靠里。 |
 | 第三人称手持物品 | 显示 | 别的玩家和生物手里的平面物品朝向相反，弓更大，钓竿、栅栏、栅栏门、按钮、铁砧和地毯的拿法不同。 | 1.9 以来的拿法。 |
 | 潜行时的手持物品 | 显示 | 潜行玩家手里的物品沿手臂滑开，偏离手约半个像素。 | 物品留在手里。 |
 | 自己潜行时的身体 | 显示 | 第三人称和物品栏里，自己潜行时的身体不会画得更低，只有别的玩家会。 | 你自己也往下画 2/16 格。 |
@@ -327,12 +330,15 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 耐久条 | 显示 | 受损物品的耐久条从红到绿，中间是橄榄色，下面有暗色底条。 | 从红到绿，中间是黄色。 |
 | 物品提示的属性 | 显示 | 物品提示用蓝色的“+N”行列出属性，是物品本身的数值并算上锋利，不列 1.8.9 没有的属性，比如攻击速度。 | 绿色的行放在部位标题下，加上了基础值。 |
 
-有两项行为是 1.8 改的，所以它们提供的是 1.7.10 而不是 1.8.9，合起来就是格挡挥击（block-hitting）的样子。它们在 1.8.9 里和当前版本一样，所以“全部 1.8.9”预设不会改它们。想要格挡挥击，先选“全部 1.8.9”预设（剑能格挡，手也不会下沉），再把这两项都设为 1.7.10。和 1.7.10 一样，格挡时对着方块才会挥手；对着玩家或空气点击，松开格挡之前没有反应：
+有三项功能提供 1.7.10。其中两项行为是 1.8 改的，所以它们提供的是 1.7.10 而不是 1.8.9：它们在 1.8.9 里和当前版本一样，“全部 1.8.9”预设不会改它们。想要 1.7.10 的格挡挥击（block-hitting），先选“全部 1.8.9”预设（剑能格挡，手也不会下沉），再把这三项都设为 1.7.10：
 
 | 功能 | 类别 | 1.7.10 | 当前版本和 1.8.9 |
 | --- | --- | --- | --- |
 | 使用物品时挖掘 | 客户端手感 | 格挡、吃喝或拉弓时按住攻击键会继续挖掘，同时挥手；挖掘时也能开始使用物品。 | 使用物品时不挖掘，挖掘时也不能使用物品。 |
 | 使用物品时挥手 | 显示 | 第一人称的挥手会让物品在格挡、吃喝或拉弓的姿势里转动。 | 姿势保持不动。 |
+| 第一人称手持物品 | 显示 | 物品更靠左，钓竿和格挡挥击时的剑最明显；方块转了 90 度，所以熔炉、南瓜和箱子露出的是背面。 | 1.8.9 有自己的拿法，见上文。 |
+
+和 1.7.10 一样，格挡时对着方块才会挥手；对着玩家或空气点击，松开格挡之前没有反应。
 
 每项功能都有一个类别，决定它在哪里生效：
 

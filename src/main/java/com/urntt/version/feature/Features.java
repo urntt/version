@@ -310,9 +310,12 @@ public final class Features {
 
 	/**
 	 * How items sit in the hand in first person: as now in 1.8.9, except fishing rods and the like, which 1.8.9 held
-	 * like other items, 0.1 blocks higher, and trapdoors and daylight detectors, 0.0125 blocks lower.
+	 * like other items, 0.1 blocks higher, and trapdoors and daylight detectors, 0.0125 blocks lower. 1.7.10 held flat
+	 * items at a slightly different place, size, and angle, a sword's handle 0.15 blocks away, turned blocks by 90
+	 * degrees, so that furnaces, pumpkins, and chests showed their backs, and stretched a drawn bow another way.
 	 */
-	public static final Feature FIRST_PERSON_ITEMS = Feature.of("first_person_items", Category.ANIMATIONS, Kind.DISPLAY);
+	public static final Feature FIRST_PERSON_ITEMS = new Feature("first_person_items", Category.ANIMATIONS, Kind.DISPLAY,
+			List.of(GameVersion.V1_7_10, GameVersion.V1_8_9, GameVersion.CURRENT));
 
 	/**
 	 * How items sit in the hand in third person: in 1.8.9 flat items faced the other way, bows were larger, and fishing

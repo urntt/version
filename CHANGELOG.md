@@ -75,7 +75,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Click Precision: 1.8.9 sent where a block was clicked in sixteenths, rounded down, which decided for example the half a slab went to.
 - Attack Sounds: 1.8.9 played no sound of its own for attacks.
 - Armor Sounds: 1.8.9 played no sound for putting on armor.
-- Held Items in First Person: 1.8.9 held fishing rods like other items, a little higher, and trapdoors and daylight detectors a little lower.
+- Held Items in First Person: 1.8.9 held fishing rods like other items, a little higher, and trapdoors and daylight detectors a little lower. It also has a 1.7.10 version: 1.7.10 held items further left, most visibly fishing rods and swords in a block-hit, showed the backs of furnaces, pumpkins, and chests, and stretched a drawn bow another way.
 - Held Items in Third Person: in 1.8.9, flat items faced the other way in third person, bows were larger, and fishing rods, fences, fence gates, buttons, anvils, carpets, and blaze rods sat differently; slim arms held items half a pixel further out.
 - Sneaking Held Item: 1.8.9 slid a sneaking player's held item along the arm instead of keeping it in the hand.
 - Own Sneaking Body: 1.8.9 did not draw the player's own sneaking body lower in third person and in the inventory.

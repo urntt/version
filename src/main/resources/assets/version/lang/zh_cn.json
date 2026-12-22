@@ -336,6 +336,7 @@
 	"feature.version.armor_sounds.current": "现在：每种材料各有音效。",
 	"feature.version.first_person_items": "第一人称手持物品",
 	"feature.version.first_person_items.description": "部分物品在第一人称中的拿法。",
+	"feature.version.first_person_items.1.7.10": "1.7.10：物品更靠左，钓竿和格挡挥击时的剑最明显；方块转了方向，熔炉露出背面。",
 	"feature.version.first_person_items.1.8.9": "1.8.9：钓竿和其他物品拿法一样，稍高一些；活板门稍低。",
 	"feature.version.first_person_items.current": "现在：钓竿拿得更低、更靠里。",
 	"feature.version.third_person_items": "第三人称手持物品",

@@ -5,25 +5,31 @@ import static com.urntt.version.gametest.TestSupport.check;
 import static com.urntt.version.gametest.TestSupport.checkClose;
 import static com.urntt.version.gametest.TestSupport.setVersion;
 
+import com.urntt.version.feature.Feature;
 import com.urntt.version.feature.Features;
 import com.urntt.version.feature.GameVersion;
 import java.util.List;
+import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.resources.model.cuboid.ItemTransform;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
+import org.joml.Matrix3f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Measures the animation features in a singleplayer world, each in both of its versions: the display transforms the
- * game resolves for held items in both hands, in first and in third person; where mannequins' held items are drawn
- * from, relative to their hands; the offset the player's own sneaking body is drawn at; how the first-person item turns
- * while the arm swings during its use; and whether the first-person hand dips when an item is used.
+ * Measures the animation features in a singleplayer world, each in all of its versions: the display transforms the
+ * game resolves for held items in both hands, in first and in third person; how a drawn bow is stretched; where
+ * mannequins' held items are drawn from, relative to their hands; the offset the player's own sneaking body is drawn at;
+ * how the first-person item turns while the arm swings during its use; and whether the first-person hand dips when an
+ * item is used.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class VersionAnimationGameTest implements FabricClientGameTest {
@@ -43,6 +49,9 @@ public final class VersionAnimationGameTest implements FabricClientGameTest {
 	private static final double TURN_TOLERANCE = 2.0E-3;
 	/** Ticks of holding attack on dirt during the shield's use, a little less than it takes to break it. */
 	private static final int SWING_TICKS = 10;
+	/** How much longer a fully drawn bow is, and how far an entry of the stretched pose may be from the expected one. */
+	private static final float BOW_STRETCH = 1.2F;
+	private static final float STRETCH_TOLERANCE = 1.0E-4F;
 	/** The drop vanilla draws a crouching player with. */
 	private static final double CROUCH_DROP = 2.0 / 16.0;
 
@@ -59,10 +68,18 @@ public final class VersionAnimationGameTest implements FabricClientGameTest {
 	private static final ItemTransform ROD_FIRST_LEFT = AnimationScenarios.transform(0, -90, -25, 0, 1.6F, 0.8F, 0.68F);
 	private static final ItemTransform ROD_FIRST_1_8_9 = AnimationScenarios.transform(25, 90, 0, 1.1314F, 3.2F, 1.1314F, 0.68F);
 	private static final ItemTransform ROD_FIRST_LEFT_1_8_9 = AnimationScenarios.transform(25, -90, 0, 1.1314F, 3.2F, 1.1314F, 0.68F);
+	private static final ItemTransform ROD_FIRST_1_7_10 = AnimationScenarios.transform(180, 85, -155, 0.1218F, 3.6615F, -2.0499F, 0.6F);
+	private static final ItemTransform ROD_FIRST_LEFT_1_7_10 = AnimationScenarios.transform(0, -85, -25, 0.1218F, 3.6615F, -2.0499F, 0.6F);
 	private static final ItemTransform THIN_FIRST = AnimationScenarios.transform(0, 45, 0, 0, 4.2F, 0, 0.4F);
 	private static final ItemTransform THIN_FIRST_1_8_9 = AnimationScenarios.transform(0, 45, 0, 0, 4, 0, 0.4F);
 	private static final ItemTransform GENERATED_FIRST = AnimationScenarios.transform(0, -90, 25, 1.13F, 3.2F, 1.13F, 0.68F);
+	private static final ItemTransform HANDHELD_FIRST_LEFT = AnimationScenarios.transform(0, 90, -25, 1.13F, 3.2F, 1.13F, 0.68F);
+	private static final ItemTransform FLAT_FIRST_1_7_10 = AnimationScenarios.transform(0, -85, 25, -0.1218F, 3.6615F, 2.0499F, 0.6F);
+	private static final ItemTransform HANDHELD_FIRST_LEFT_1_7_10 = AnimationScenarios.transform(180, 85, 155, -0.1218F, 3.6615F, 2.0499F, 0.6F);
 	private static final ItemTransform BLOCK_FIRST = AnimationScenarios.transform(0, 45, 0, 0, 0, 0, 0.4F);
+	private static final ItemTransform BLOCK_FIRST_LEFT = AnimationScenarios.transform(0, 225, 0, 0, 0, 0, 0.4F);
+	private static final ItemTransform FRONT_FIRST = AnimationScenarios.transform(0, 135, 0, 0, 0, 0, 0.4F);
+	private static final ItemTransform CHEST_FIRST = AnimationScenarios.transform(0, 315, 0, 0, 0, 0, 0.4F);
 	private static final ItemTransform GENERATED_THIRD = AnimationScenarios.transform(0, 0, 0, 0, 3, 1, 0.55F);
 	private static final ItemTransform ROD_THIRD = AnimationScenarios.transform(0, 90, 55, 0, 4, 2.5F, 0.85F);
 	private static final ItemTransform ROD_THIRD_LEFT = AnimationScenarios.transform(0, -90, -55, 0, 4, 2.5F, 0.85F);
@@ -73,7 +90,7 @@ public final class VersionAnimationGameTest implements FabricClientGameTest {
 	private static final ItemTransform THIN_THIRD = AnimationScenarios.transform(75, 45, 0, 0, 2.5F, 2, 0.375F);
 	private static final ItemTransform CARPET_THIRD_1_8_9 = legacyBlockThird(0, 2.5F, 2.5F);
 
-	private static final List<Case> CASES = List.of(
+	private static final List<Case> CASES_1_8_9 = List.of(
 			new Case("fishing_rod", FIRST_RIGHT, ROD_FIRST, ROD_FIRST_1_8_9),
 			new Case("fishing_rod", FIRST_LEFT, ROD_FIRST_LEFT, ROD_FIRST_LEFT_1_8_9),
 			new Case("oak_trapdoor", FIRST_RIGHT, THIN_FIRST, THIN_FIRST_1_8_9),
@@ -105,6 +122,35 @@ public final class VersionAnimationGameTest implements FabricClientGameTest {
 			new Case("diamond_sword", THIRD_RIGHT, HANDHELD_THIRD, HANDHELD_THIRD),
 			new Case("stone", THIRD_RIGHT, BLOCK_THIRD, BLOCK_THIRD));
 
+	/** The same with 1.7.10's first-person transforms, checked against 1.7.10's own sequence in the same way. */
+	private static final List<Case> CASES_1_7_10 = List.of(
+			new Case("diamond_sword", FIRST_RIGHT, GENERATED_FIRST, FLAT_FIRST_1_7_10),
+			new Case("diamond_sword", FIRST_LEFT, HANDHELD_FIRST_LEFT, HANDHELD_FIRST_LEFT_1_7_10),
+			new Case("bow", FIRST_RIGHT, GENERATED_FIRST, FLAT_FIRST_1_7_10),
+			new Case("apple", FIRST_RIGHT, GENERATED_FIRST, FLAT_FIRST_1_7_10),
+			new Case("apple", FIRST_LEFT, GENERATED_FIRST, FLAT_FIRST_1_7_10),
+			new Case("fishing_rod", FIRST_RIGHT, ROD_FIRST, ROD_FIRST_1_7_10),
+			new Case("fishing_rod", FIRST_LEFT, ROD_FIRST_LEFT, ROD_FIRST_LEFT_1_7_10),
+			new Case("stone", FIRST_RIGHT, BLOCK_FIRST, blockFirst1_7_10(135, 0)),
+			new Case("stone", FIRST_LEFT, BLOCK_FIRST_LEFT, blockFirst1_7_10(315, 0)),
+			new Case("oak_stairs", FIRST_RIGHT, AnimationScenarios.transform(0, 45, 0, 0, 0, 0, 0.4F), blockFirst1_7_10(135, 0)),
+			new Case("oak_fence", FIRST_RIGHT, BLOCK_FIRST, BLOCK_FIRST),
+			new Case("anvil", FIRST_RIGHT, BLOCK_FIRST, BLOCK_FIRST),
+			new Case("furnace", FIRST_RIGHT, FRONT_FIRST, blockFirst1_7_10(315, 0)),
+			new Case("furnace", FIRST_LEFT, FRONT_FIRST, blockFirst1_7_10(315, 0)),
+			new Case("chest", FIRST_RIGHT, CHEST_FIRST, blockFirst1_7_10(135, 0)),
+			new Case("chest", FIRST_LEFT, CHEST_FIRST, blockFirst1_7_10(135, 0)),
+			new Case("oak_trapdoor", FIRST_RIGHT, THIN_FIRST, blockFirst1_7_10(135, 2.6F)),
+			new Case("stone_pressure_plate", FIRST_RIGHT, THIN_FIRST, blockFirst1_7_10(135, 3)),
+			new Case("light_weighted_pressure_plate", FIRST_RIGHT, THIN_FIRST, blockFirst1_7_10(135, 3)),
+			new Case("white_carpet", FIRST_RIGHT, THIN_FIRST, blockFirst1_7_10(135, 0)),
+			new Case("daylight_detector", FIRST_RIGHT, THIN_FIRST, blockFirst1_7_10(135, 0)),
+			new Case("diamond_sword", THIRD_RIGHT, HANDHELD_THIRD, HANDHELD_THIRD),
+			new Case("apple", THIRD_RIGHT, GENERATED_THIRD, GENERATED_THIRD));
+
+	/** Flat items whose models have a left-hand transform of their own, so both hands hold them as mirror images. */
+	private static final List<String> MIRRORED = List.of("diamond_sword", "fishing_rod", "bow", "blaze_rod");
+
 	@Override
 	public void runTest(final ClientGameTestContext context) {
 		TestSupport.resetConfig(context);
@@ -114,7 +160,11 @@ public final class VersionAnimationGameTest implements FabricClientGameTest {
 			server.runCommand("gamemode survival @a");
 			BlockPos base = TestSupport.feet(context);
 
-			checkHeldItems(context);
+			checkHeldItems(context, CASES_1_8_9, GameVersion.V1_8_9, List.of(Features.FIRST_PERSON_ITEMS, Features.THIRD_PERSON_ITEMS));
+			checkHeldItems(context, CASES_1_7_10, GameVersion.V1_7_10, List.of(Features.FIRST_PERSON_ITEMS));
+			checkBothHands(context);
+			checkEveryItem(context);
+			checkBowStretch(context, server, base.offset(0, 0, 4));
 			checkSwingWhileUsing(context, server, base.offset(0, 0, 4));
 			checkUseDip(context, server, base.offset(0, 0, 4));
 			AnimationScenarios.Mannequins mannequins = AnimationScenarios.summonMannequins(context, server, base);
@@ -128,33 +178,110 @@ public final class VersionAnimationGameTest implements FabricClientGameTest {
 		TestSupport.resetConfig(context);
 	}
 
-	private static void checkHeldItems(final ClientGameTestContext context) {
-		Vector3f[][] current = new Vector3f[CASES.size()][];
-		for (int index = 0; index < CASES.size(); index++) {
-			current[index] = AnimationScenarios.heldPoints(context, CASES.get(index).item(), CASES.get(index).display());
-		}
-		setVersion(context, Features.FIRST_PERSON_ITEMS, GameVersion.V1_8_9);
-		setVersion(context, Features.THIRD_PERSON_ITEMS, GameVersion.V1_8_9);
-		Vector3f[][] old = new Vector3f[CASES.size()][];
-		for (int index = 0; index < CASES.size(); index++) {
-			old[index] = AnimationScenarios.heldPoints(context, CASES.get(index).item(), CASES.get(index).display());
-		}
-		setVersion(context, Features.FIRST_PERSON_ITEMS, GameVersion.CURRENT);
-		setVersion(context, Features.THIRD_PERSON_ITEMS, GameVersion.CURRENT);
+	/** The transforms of {@code cases} now, and with {@code features} at {@code version}. */
+	private static void checkHeldItems(final ClientGameTestContext context, final List<Case> cases, final GameVersion version,
+			final List<Feature> features) {
+		Vector3f[][] current = heldPoints(context, cases);
+		features.forEach(feature -> setVersion(context, feature, version));
+		Vector3f[][] old = heldPoints(context, cases);
+		features.forEach(feature -> setVersion(context, feature, GameVersion.CURRENT));
 
-		for (int index = 0; index < CASES.size(); index++) {
-			Case held = CASES.get(index);
+		for (int index = 0; index < cases.size(); index++) {
+			Case held = cases.get(index);
 			boolean left = held.display().leftHand();
 			String situation = held.item() + " in " + held.display().getSerializedName();
-			LOGGER.info("Model center of {} after its display transform, current and 1.8.9: {} and {}", situation,
-					AnimationScenarios.center(current[index]), AnimationScenarios.center(old[index]));
+			LOGGER.info("Model center of {} after its display transform, current and {}: {} and {}", situation,
+					version.displayName(), AnimationScenarios.center(current[index]), AnimationScenarios.center(old[index]));
 			double currentError = AnimationScenarios.distance(current[index], AnimationScenarios.points(held.current(), left));
 			double oldError = AnimationScenarios.distance(old[index], AnimationScenarios.points(held.legacy(), left));
 			check(currentError < POINT_TOLERANCE, "the current transform of " + situation + " should place the model as the "
 					+ "current game's model does, but it is off by " + currentError);
-			check(oldError < POINT_TOLERANCE, "1.8.9's transform of " + situation + " should place the model as 1.8.9 did, "
-					+ "but it is off by " + oldError);
+			check(oldError < POINT_TOLERANCE, version.displayName() + "'s transform of " + situation + " should place the "
+					+ "model as that version did, but it is off by " + oldError);
 		}
+	}
+
+	private static Vector3f[][] heldPoints(final ClientGameTestContext context, final List<Case> cases) {
+		return cases.stream().map(held -> AnimationScenarios.heldPoints(context, List.of(held.item()), held.display()).getFirst())
+				.toArray(Vector3f[][]::new);
+	}
+
+	/** In every version, the left hand holds these items as the mirror image of the right hand. */
+	private static void checkBothHands(final ClientGameTestContext context) {
+		for (GameVersion version : List.of(GameVersion.CURRENT, GameVersion.V1_8_9, GameVersion.V1_7_10)) {
+			setVersion(context, Features.FIRST_PERSON_ITEMS, version);
+			setVersion(context, Features.THIRD_PERSON_ITEMS,
+					Features.THIRD_PERSON_ITEMS.supports(version) ? version : GameVersion.CURRENT);
+			for (String item : MIRRORED) {
+				double first = AnimationScenarios.mirrorError(context, item, FIRST_RIGHT, FIRST_LEFT);
+				double third = AnimationScenarios.mirrorError(context, item, THIRD_RIGHT, THIRD_LEFT);
+				LOGGER.info("How far {} in the left hand is from the mirror image of the right hand's with {}, in first and "
+						+ "third person: {} and {}", item, version.displayName(), first, third);
+				check(first < POINT_TOLERANCE && third < POINT_TOLERANCE, "with " + version.displayName() + " the left hand "
+						+ "should hold " + item + " as the mirror image of the right hand, but it is off by " + first + " and "
+						+ third);
+			}
+		}
+		setVersion(context, Features.FIRST_PERSON_ITEMS, GameVersion.CURRENT);
+		setVersion(context, Features.THIRD_PERSON_ITEMS, GameVersion.CURRENT);
+	}
+
+	/** An old version that holds an item another way does so in both hands, for every item of the game. */
+	private static void checkEveryItem(final ClientGameTestContext context) {
+		List<String> items = BuiltInRegistries.ITEM.keySet().stream().map(Identifier::getPath).toList();
+		for (GameVersion version : List.of(GameVersion.V1_8_9, GameVersion.V1_7_10)) {
+			for (Feature feature : List.of(Features.FIRST_PERSON_ITEMS, Features.THIRD_PERSON_ITEMS)) {
+				if (!feature.supports(version)) {
+					continue;
+				}
+				boolean first = feature == Features.FIRST_PERSON_ITEMS;
+				List<String> right = changedItems(context, items, first ? FIRST_RIGHT : THIRD_RIGHT, feature, version);
+				List<String> left = changedItems(context, items, first ? FIRST_LEFT : THIRD_LEFT, feature, version);
+				LOGGER.info("{} of {} items are held another way with {} of {}", right.size(), items.size(), feature.id(),
+						version.displayName());
+				check(!right.isEmpty() && right.equals(left), feature.id() + " of " + version.displayName() + " should change "
+						+ "the same items in both hands, but changes only in the right hand "
+						+ right.stream().filter(item -> !left.contains(item)).toList() + " and only in the left hand "
+						+ left.stream().filter(item -> !right.contains(item)).toList());
+			}
+		}
+	}
+
+	private static List<String> changedItems(final ClientGameTestContext context, final List<String> items,
+			final ItemDisplayContext display, final Feature feature, final GameVersion version) {
+		List<Vector3f[]> current = AnimationScenarios.heldPoints(context, items, display);
+		setVersion(context, feature, version);
+		List<Vector3f[]> old = AnimationScenarios.heldPoints(context, items, display);
+		setVersion(context, feature, GameVersion.CURRENT);
+		return IntStream.range(0, items.size())
+				.filter(index -> AnimationScenarios.distance(current.get(index), old.get(index)) > POINT_TOLERANCE)
+				.mapToObj(items::get).toList();
+	}
+
+	/** How a fully drawn bow is stretched, from the first-person pose it is drawn from. */
+	private static void checkBowStretch(final ClientGameTestContext context, final TestServerContext server,
+			final BlockPos spot) {
+		Matrix3f current = AnimationScenarios.drawnBowPose(context, server, spot);
+		setVersion(context, Features.FIRST_PERSON_ITEMS, GameVersion.V1_8_9);
+		Matrix3f old = AnimationScenarios.drawnBowPose(context, server, spot);
+		setVersion(context, Features.FIRST_PERSON_ITEMS, GameVersion.V1_7_10);
+		Matrix3f older = AnimationScenarios.drawnBowPose(context, server, spot);
+		setVersion(context, Features.FIRST_PERSON_ITEMS, GameVersion.CURRENT);
+
+		// The pose before the stretch and the arm's turn undone after it are the same, so what is left between them is one
+		// stretch undone and the other applied.
+		Matrix3f stretch = new Matrix3f().scaling(1.0F, 1.0F, BOW_STRETCH);
+		Matrix3f turns = new Matrix3f().rotateY(50.0F * Mth.DEG_TO_RAD).rotateZ(335.0F * Mth.DEG_TO_RAD);
+		Matrix3f armTurnUndone = new Matrix3f().rotateY(-45.0F * Mth.DEG_TO_RAD);
+		Matrix3f expected = new Matrix3f(armTurnUndone).invert().mul(new Matrix3f(stretch).invert())
+				.mul(new Matrix3f(turns).invert()).mul(stretch).mul(turns).mul(armTurnUndone);
+		Matrix3f actual = new Matrix3f(current).invert().mul(older);
+		LOGGER.info("What 1.7.10's stretch of a drawn bow adds to the current one: {}, expected {}", actual, expected);
+		check(old.equals(current, STRETCH_TOLERANCE), "1.8.9's bow should be stretched as now, but its pose is " + old
+				+ " instead of " + current);
+		check(!older.equals(current, 0.01F), "1.7.10's bow should be stretched another way than now");
+		check(actual.equals(expected, STRETCH_TOLERANCE), "1.7.10's bow should be stretched by " + expected
+				+ " from the current one, but was by " + actual);
 	}
 
 	private static void checkSwingWhileUsing(final ClientGameTestContext context, final TestServerContext server,
@@ -169,19 +296,19 @@ public final class VersionAnimationGameTest implements FabricClientGameTest {
 		setVersion(context, Features.SWING_WHILE_USING, GameVersion.CURRENT);
 		setVersion(context, Features.MINING_WHILE_USING, GameVersion.CURRENT);
 		setVersion(context, Features.HAND_DIP, GameVersion.CURRENT);
-		double currentLargest = largestTurn(current);
-		double oldLargest = largestTurn(old);
+		double currentLargest = FirstPersonPoses.largestTurn(current);
+		double oldLargest = FirstPersonPoses.largestTurn(old);
 		double oldError = 0.0;
 		double oldMoved = 0.0;
-		FirstPersonPoses.Pose oldRest = rest(old);
-		for (FirstPersonPoses.Pose pose : swinging(old)) {
+		FirstPersonPoses.Pose oldRest = FirstPersonPoses.rest(old);
+		for (FirstPersonPoses.Pose pose : FirstPersonPoses.swinging(old)) {
 			oldError = Math.max(oldError, Math.abs(pose.angleFrom(oldRest) - swingTurn(pose.swing())));
 			oldMoved = Math.max(oldMoved, pose.origin().distance(oldRest.origin()));
 		}
 		LOGGER.info("Largest turn of the shield's first-person pose from its pose at rest while swinging during its use, "
 				+ "current and 1.7.10, over {} and {} frames: {} and {} radians; 1.7.10's largest difference from the swing's "
-				+ "own turn: {}", swinging(current).size(), swinging(old).size(), currentLargest, oldLargest, oldError);
-		check(!swinging(current).isEmpty() && !swinging(old).isEmpty(), "the arm should swing during the shield's use");
+				+ "own turn: {}", FirstPersonPoses.swinging(current).size(), FirstPersonPoses.swinging(old).size(), currentLargest, oldLargest, oldError);
+		check(!FirstPersonPoses.swinging(current).isEmpty() && !FirstPersonPoses.swinging(old).isEmpty(), "the arm should swing during the shield's use");
 		check(currentLargest < TURN_TOLERANCE, "with the current pose the swing should not turn the shield during its use, "
 				+ "but it turned it by " + currentLargest);
 		check(oldLargest > 0.3, "with 1.7.10's pose the swing should turn the shield during its use, but only by " + oldLargest);
@@ -197,31 +324,6 @@ public final class VersionAnimationGameTest implements FabricClientGameTest {
 		FirstPersonPoses.clear();
 		BlockScenarios.useAndMine(context, server, spot, SWING_TICKS);
 		return FirstPersonPoses.poses();
-	}
-
-	/** The last pose of the shield in use before the arm first swings, when it has been raised fully. */
-	private static FirstPersonPoses.Pose rest(final List<FirstPersonPoses.Pose> poses) {
-		FirstPersonPoses.Pose rest = null;
-		for (FirstPersonPoses.Pose pose : poses) {
-			if (pose.swing() > 0.0F) {
-				break;
-			}
-			if (pose.using()) {
-				rest = pose;
-			}
-		}
-		check(rest != null, "the shield should have been drawn in use before the arm swung");
-		return rest;
-	}
-
-	/** The poses of the shield in use in the middle of a swing. */
-	private static List<FirstPersonPoses.Pose> swinging(final List<FirstPersonPoses.Pose> poses) {
-		return poses.stream().filter(pose -> pose.using() && pose.swing() > 0.05F && pose.swing() < 0.95F).toList();
-	}
-
-	private static double largestTurn(final List<FirstPersonPoses.Pose> poses) {
-		FirstPersonPoses.Pose rest = rest(poses);
-		return swinging(poses).stream().mapToDouble(pose -> pose.angleFrom(rest)).max().orElse(0.0);
 	}
 
 	/**
@@ -312,6 +414,11 @@ public final class VersionAnimationGameTest implements FabricClientGameTest {
 		checkClose(oldOther, -CROUCH_DROP, "1.8.9's offset of a crouching mannequin, which is not the player");
 	}
 
+	/** 1.7.10's transform of a block in first person, converted, at {@code up} sixteenths up. */
+	private static ItemTransform blockFirst1_7_10(final float turn, final float up) {
+		return AnimationScenarios.transform(0, turn, 0, 0, up, 0, 0.4F);
+	}
+
 	/** 1.8.9's transform of a flat item in third person, converted: turned around, at {@code up} sixteenths up. */
 	private static ItemTransform generatedThird(final float up) {
 		return AnimationScenarios.transform(180, 0, 180, 0, up, 1, 0.55F);
@@ -322,7 +429,7 @@ public final class VersionAnimationGameTest implements FabricClientGameTest {
 		return AnimationScenarios.transform(75.9981F, 44.136F, -0.1489F, x, y, z, 0.375F);
 	}
 
-	/** An item, the hand and view it is held in, and its expected transforms with the current version and with 1.8.9's. */
+	/** An item, the hand and view it is held in, and its expected transforms with the current and with the old version. */
 	private record Case(String item, ItemDisplayContext display, ItemTransform current, ItemTransform legacy) {
 	}
 }

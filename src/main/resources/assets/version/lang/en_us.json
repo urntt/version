@@ -336,6 +336,7 @@
 	"feature.version.armor_sounds.current": "Now: one for each material.",
 	"feature.version.first_person_items": "Held Items in First Person",
 	"feature.version.first_person_items.description": "How some items sit in your hand in first person.",
+	"feature.version.first_person_items.1.7.10": "1.7.10: items sit further left, most of all fishing rods and swords in a block-hit; blocks are turned, so furnaces show their backs.",
 	"feature.version.first_person_items.1.8.9": "1.8.9: fishing rods are held like other items, a little higher; trapdoors a little lower.",
 	"feature.version.first_person_items.current": "Now: fishing rods are held lower and further in.",
 	"feature.version.third_person_items": "Held Items in Third Person",

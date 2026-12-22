@@ -6,6 +6,7 @@ import static com.urntt.version.gametest.TestSupport.teleport;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.urntt.version.client.mixin.animation.ItemStackRenderStateAccessor;
 import com.urntt.version.client.mixin.animation.LayerRenderStateAccessor;
+import java.util.List;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -20,9 +21,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix3f;
 import org.joml.Vector3f;
 
 /**
@@ -42,6 +45,9 @@ final class AnimationScenarios {
 	private static final int DRAW_TICKS = 3;
 	/** Ticks in which a lowered hand is back up, less than it takes until a held use key uses an item again. */
 	private static final int DIP_TICKS = 3;
+
+	/** Ticks after which a bow is drawn fully and the first-person view has settled. */
+	private static final int BOW_TICKS = 40;
 
 	private AnimationScenarios() {
 	}
@@ -64,15 +70,33 @@ final class AnimationScenarios {
 		return points;
 	}
 
-	/** Where the display transform the game resolves for {@code item} in {@code display} puts the probe points. */
-	static Vector3f[] heldPoints(final ClientGameTestContext context, final String item, final ItemDisplayContext display) {
-		return context.computeOnClient(client -> {
+	/** Where the display transforms the game resolves for each of {@code items} in {@code display} put the probe points. */
+	static List<Vector3f[]> heldPoints(final ClientGameTestContext context, final List<String> items,
+			final ItemDisplayContext display) {
+		return context.computeOnClient(client -> items.stream().map(item -> {
 			ItemStackRenderState state = new ItemStackRenderState();
 			ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(item)));
 			client.getItemModelResolver().updateForTopItem(state, stack, display, client.level, client.player, 0);
 			ItemStackRenderState.LayerRenderState layer = ((ItemStackRenderStateAccessor) state).version$getLayers()[0];
 			return points(((LayerRenderStateAccessor) layer).version$getItemTransform(), display.leftHand());
-		});
+		}).toList());
+	}
+
+	/**
+	 * How far {@code item} in the left hand is from the mirror image of the right hand's, at the probe points in the
+	 * middle of its thickness.
+	 */
+	static double mirrorError(final ClientGameTestContext context, final String item, final ItemDisplayContext right,
+			final ItemDisplayContext left) {
+		Vector3f[] rightPoints = heldPoints(context, List.of(item), right).getFirst();
+		Vector3f[] leftPoints = heldPoints(context, List.of(item), left).getFirst();
+		double largest = 0.0;
+		for (int index = 0; index < PROBES.length; index++) {
+			if (PROBES[index].z() == 0.5F) {
+				largest = Math.max(largest, new Vector3f(rightPoints[index]).mul(-1.0F, 1.0F, 1.0F).distance(leftPoints[index]));
+			}
+		}
+		return largest;
 	}
 
 	/** The largest distance between matching points, in blocks. */
@@ -169,6 +193,29 @@ final class AnimationScenarios {
 		server.runCommand("clear @p");
 		context.waitFor(client -> !client.player.hasInfiniteMaterials() && client.player.getInventory().isEmpty());
 		return new UseDips(sword, bow, rod, snowball, stick);
+	}
+
+	/** The turn, scale, and stretch of the first-person pose of a bow the player at {@code spot} has drawn fully. */
+	static Matrix3f drawnBowPose(final ClientGameTestContext context, final TestServerContext server, final BlockPos spot) {
+		teleport(context, server, Vec3.atBottomCenterOf(spot), EAST);
+		// The arrow would go to the empty hand, so the bow comes first.
+		CombatScenarios.holdItem(context, server, "minecraft:bow");
+		server.runCommand("give @p minecraft:arrow");
+		context.waitFor(client -> client.player.getInventory().contains(new ItemStack(Items.ARROW))
+				&& CombatScenarios.mainHandHeight(client) == 1.0F);
+		context.getInput().holdKey(options -> options.keyUse);
+		context.waitFor(client -> client.player.isUsingItem());
+		context.waitTicks(BOW_TICKS);
+		FirstPersonPoses.clear();
+		context.waitTicks(DRAW_TICKS);
+		FirstPersonPoses.Pose drawn = FirstPersonPoses.poses().getLast();
+		check(drawn.using() && drawn.swing() == 0.0F, "the bow should be drawn in use and without a swing");
+		// Another item in the hand stops the use without shooting the arrow.
+		server.runCommand("clear @p");
+		context.waitFor(client -> !client.player.isUsingItem() && client.player.getInventory().isEmpty());
+		context.getInput().releaseKey(options -> options.keyUse);
+		context.waitTicks(DIP_TICKS);
+		return drawn.stretched();
 	}
 
 	private static float useDip(final ClientGameTestContext context, final TestServerContext server, final String item) {

@@ -4,7 +4,6 @@ import com.urntt.version.VersionRules;
 import com.urntt.version.client.mixin.animation.ItemStackRenderStateAccessor;
 import com.urntt.version.client.mixin.animation.LayerRenderStateAccessor;
 import com.urntt.version.client.mixin.animation.PlayerModelAccessor;
-import com.urntt.version.feature.Feature;
 import com.urntt.version.feature.Features;
 import com.urntt.version.feature.GameVersion;
 import java.util.List;
@@ -20,11 +19,13 @@ import net.minecraft.client.resources.model.cuboid.ItemTransform;
 import net.minecraft.tags.BlockItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.BasePressurePlateBlock;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -33,7 +34,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * How Minecraft 1.8.9 placed held items, for {@link Features#FIRST_PERSON_ITEMS}, {@link Features#THIRD_PERSON_ITEMS},
- * and {@link Features#SNEAK_HELD_ITEM}. See {@code docs/behavior.md}.
+ * and {@link Features#SNEAK_HELD_ITEM}, and how 1.7.10 placed them in first person. See {@code docs/behavior.md}.
  *
  * <p>Both versions place an item with its model's display transform after the arm's own transform. 1.8.9 applied
  * the transform as translation, then rotations around Y, X, and Z, then scale, between a scale of 2 and one of 0.5;
@@ -44,7 +45,10 @@ import org.jspecify.annotations.Nullable;
  * item's model still has the vanilla one, so that resource packs that change it keep their change. With those
  * transforms every first-person pose (swinging, eating, drawing a bow, blocking) comes out as 1.8.9's.
  *
- * <p>1.8.9 had no left hand. In the left hand the converted transform is mirrored as the current game mirrors the
+ * <p>1.7.10 had no display transforms: its code drew flat items and blocks at fixed places after the same turn and
+ * scale of the arm, which are converted in the same way.
+ *
+ * <p>Neither had a left hand. In the left hand the converted transform is mirrored as the current game mirrors the
  * model's own ({@link Rule#of}).
  */
 public final class LegacyHeldItems {
@@ -63,12 +67,18 @@ public final class LegacyHeldItems {
 	private static final ItemTransform HANDHELD_THIRD_LEFT = vanilla(0, 90, -55, 0, 4, 0.5F, 0.85F);
 	private static final ItemTransform ROD_THIRD_RIGHT = vanilla(0, 90, 55, 0, 4, 2.5F, 0.85F);
 	private static final ItemTransform ROD_THIRD_LEFT = vanilla(0, -90, -55, 0, 4, 2.5F, 0.85F);
+	private static final ItemTransform FLAT_FIRST_RIGHT = vanilla(0, -90, 25, 1.13F, 3.2F, 1.13F, 0.68F);
+	private static final ItemTransform FLAT_FIRST_LEFT = vanilla(0, 90, -25, 1.13F, 3.2F, 1.13F, 0.68F);
 	private static final ItemTransform ROD_FIRST_RIGHT = vanilla(0, 90, 25, 0, 1.6F, 0.8F, 0.68F);
 	private static final ItemTransform ROD_FIRST_LEFT = vanilla(0, -90, -25, 0, 1.6F, 0.8F, 0.68F);
 	private static final ItemTransform BOW_THIRD_RIGHT = vanilla(-80, 260, -40, -1, -2, 2.5F, 0.9F);
 	private static final ItemTransform BOW_THIRD_LEFT = vanilla(-80, -280, 40, -1, -2, 2.5F, 0.9F);
 	private static final ItemTransform BLOCK_THIRD = vanilla(75, 45, 0, 0, 2.5F, 0, 0.375F);
 	private static final ItemTransform THIN_BLOCK_THIRD = vanilla(75, 45, 0, 0, 2.5F, 2, 0.375F);
+	private static final ItemTransform BLOCK_FIRST_RIGHT = vanilla(0, 45, 0, 0, 0, 0, 0.4F);
+	private static final ItemTransform BLOCK_FIRST_LEFT = vanilla(0, 225, 0, 0, 0, 0, 0.4F);
+	private static final ItemTransform FRONT_BLOCK_FIRST = vanilla(0, 135, 0, 0, 0, 0, 0.4F);
+	private static final ItemTransform CHEST_FIRST = vanilla(0, 315, 0, 0, 0, 0, 0.4F);
 	private static final ItemTransform THIN_BLOCK_FIRST_RIGHT = vanilla(0, 45, 0, 0, 4.2F, 0, 0.4F);
 	private static final ItemTransform THIN_BLOCK_FIRST_LEFT = vanilla(0, 225, 0, 0, 4.2F, 0, 0.4F);
 
@@ -81,12 +91,37 @@ public final class LegacyHeldItems {
 	private static final Set<Item> BACK_2_25 = Set.of(Items.CHAINMAIL_HELMET, Items.DIAMOND_HELMET, Items.GOLDEN_HELMET,
 			Items.IRON_HELMET, Items.LEATHER_HELMET, Items.GHAST_TEAR, Items.RABBIT_FOOT);
 
-	private static final List<Rule> FIRST_PERSON = List.of(
+	/**
+	 * 1.7.10 drew most blocks turned by another 90 degrees ({@code BlockRenderer.renderAsItem}). It did not turn stairs,
+	 * fence gates, and walls, but built them at 90 degrees to the current models, which comes to the same. These were
+	 * neither turned nor built differently.
+	 */
+	private static final Predicate<ItemStack> NOT_TURNED_1_7_10 = stack -> stack.is(BlockItemTags.FENCES.item())
+			|| stack.is(BlockItemTags.ANVIL.item()) || stack.is(Items.CACTUS) || stack.is(Items.BEACON)
+			|| stack.is(Items.DRAGON_EGG);
+
+	/** Thin blocks sat at the bottom of their block's space, except trapdoors and pressure plates, in its middle. */
+	private static final List<Rule> FIRST_PERSON_1_7_10 = List.of(
+			// A brush has a place of its own in the left hand only, so it stays where it is now in both.
+			Rule.of(stack -> !stack.is(Items.BRUSH), FLAT_FIRST_RIGHT, FLAT_FIRST_LEFT, flatFirstPerson1_7_10(0)),
+			Rule.of(stack -> !stack.is(Items.BRUSH), FLAT_FIRST_RIGHT, FLAT_FIRST_RIGHT, flatFirstPerson1_7_10(0)),
+			Rule.of(stack -> true, ROD_FIRST_RIGHT, ROD_FIRST_LEFT, flatFirstPerson1_7_10(180)),
+			Rule.of(NOT_TURNED_1_7_10.negate(), BLOCK_FIRST_RIGHT, BLOCK_FIRST_LEFT, blockFirstPerson1_7_10(90, 0)),
+			// Blocks with a front and chests faced away from the player. Now both face the player.
+			Rule.of(stack -> true, FRONT_BLOCK_FIRST, FRONT_BLOCK_FIRST, blockFirstPerson1_7_10(-90, 0)),
+			Rule.of(stack -> true, CHEST_FIRST, CHEST_FIRST, blockFirstPerson1_7_10(90, 0)),
+			Rule.of(stack -> stack.is(BlockItemTags.TRAPDOORS.item()), THIN_BLOCK_FIRST_RIGHT, THIN_BLOCK_FIRST_LEFT,
+					blockFirstPerson1_7_10(90, 6.5F)),
+			Rule.of(LegacyHeldItems::isPressurePlate, THIN_BLOCK_FIRST_RIGHT, THIN_BLOCK_FIRST_LEFT,
+					blockFirstPerson1_7_10(90, 7.5F)),
+			Rule.of(stack -> true, THIN_BLOCK_FIRST_RIGHT, THIN_BLOCK_FIRST_LEFT, blockFirstPerson1_7_10(90, 0)));
+
+	private static final List<Rule> FIRST_PERSON_1_8_9 = List.of(
 			Rule.of(stack -> true, ROD_FIRST_RIGHT, ROD_FIRST_LEFT, firstPerson(0, 45, 25, 0, 4, 2, 1.7F)),
 			Rule.of(stack -> stack.is(BlockItemTags.TRAPDOORS.item()) || stack.is(Items.DAYLIGHT_DETECTOR),
 					THIN_BLOCK_FIRST_RIGHT, THIN_BLOCK_FIRST_LEFT, firstPerson(0, 0, 0, 0, 5, 0, 1)));
 
-	private static final List<Rule> THIRD_PERSON = List.of(
+	private static final List<Rule> THIRD_PERSON_1_8_9 = List.of(
 			Rule.of(stack -> BACK_2_5.contains(stack.getItem()), GENERATED_THIRD, GENERATED_THIRD,
 					thirdPerson(-90, 0, 0, 0, 1, -2.5F, 0.55F)),
 			Rule.of(stack -> BACK_2_25.contains(stack.getItem()), GENERATED_THIRD, GENERATED_THIRD,
@@ -117,25 +152,20 @@ public final class LegacyHeldItems {
 
 	/**
 	 * Replaces the display transforms of the layers of {@code state}, just resolved for {@code stack} in {@code context},
-	 * with 1.8.9's where its features apply.
+	 * with those of the version its feature follows.
 	 */
 	public static void apply(final ItemStackRenderState state, final ItemStack stack, final ItemDisplayContext context) {
-		List<Rule> rules;
-		Feature feature;
-		switch (context) {
-			case FIRST_PERSON_RIGHT_HAND, FIRST_PERSON_LEFT_HAND -> {
-				rules = FIRST_PERSON;
-				feature = Features.FIRST_PERSON_ITEMS;
-			}
-			case THIRD_PERSON_RIGHT_HAND, THIRD_PERSON_LEFT_HAND -> {
-				rules = THIRD_PERSON;
-				feature = Features.THIRD_PERSON_ITEMS;
-			}
-			default -> {
-				return;
-			}
-		}
-		if (!VersionRules.clientIs(feature, GameVersion.V1_8_9)) {
+		List<Rule> rules = switch (context) {
+			case FIRST_PERSON_RIGHT_HAND, FIRST_PERSON_LEFT_HAND -> switch (VersionRules.client(Features.FIRST_PERSON_ITEMS)) {
+				case V1_7_10 -> FIRST_PERSON_1_7_10;
+				case V1_8_9 -> FIRST_PERSON_1_8_9;
+				case CURRENT -> List.of();
+			};
+			case THIRD_PERSON_RIGHT_HAND, THIRD_PERSON_LEFT_HAND ->
+					VersionRules.clientIs(Features.THIRD_PERSON_ITEMS, GameVersion.V1_8_9) ? THIRD_PERSON_1_8_9 : List.of();
+			default -> List.of();
+		};
+		if (rules.isEmpty()) {
 			return;
 		}
 		boolean leftHand = context.leftHand();
@@ -183,6 +213,10 @@ public final class LegacyHeldItems {
 		return new Quaternionf().rotationY(-Mth.PI).rotateX(Mth.HALF_PI).transform(offset);
 	}
 
+	private static boolean isPressurePlate(final ItemStack stack) {
+		return stack.getItem() instanceof BlockItem item && item.getBlock() instanceof BasePressurePlateBlock;
+	}
+
 	/** A vanilla model's display transform: rotation in degrees, translation in sixteenths, and scale. */
 	private static ItemTransform vanilla(final float rotationX, final float rotationY, final float rotationZ,
 			final float translationX, final float translationY, final float translationZ, final float scale) {
@@ -198,6 +232,30 @@ public final class LegacyHeldItems {
 			final float translationX, final float translationY, final float translationZ, final float scale) {
 		Matrix4f transform = new Matrix4f().rotateY(45.0F * Mth.DEG_TO_RAD).scale(0.4F * 2.0F);
 		return legacy(transform, rotationX, rotationY, rotationZ, translationX, translationY, translationZ, scale);
+	}
+
+	/**
+	 * Where 1.7.10 drew a flat item in first person ({@code ItemInHandRenderer.render}), in the current frame: the arm's
+	 * turn and scale, the item's own turn (fishing rods were turned around), the place of its sprite, and the way from the
+	 * current model to that sprite, which was drawn from the right, with its front at -1/16.
+	 */
+	private static Matrix4f flatFirstPerson1_7_10(final float turn) {
+		return arm1_7_10().rotateY(turn * Mth.DEG_TO_RAD).translate(0.0F, -0.3F, 0.0F).scale(1.5F)
+				.rotateY(50.0F * Mth.DEG_TO_RAD).rotateZ(335.0F * Mth.DEG_TO_RAD).translate(-0.9375F, -PIXEL, 0.0F)
+				.translate(1.0F, 0.0F, 7.5F * PIXEL).rotateY(Mth.PI).translate(0.5F, 0.5F, 0.5F);
+	}
+
+	/**
+	 * Where 1.7.10 drew a block in first person ({@code BlockRenderer.renderAsItem}), in the current frame: the arm's turn
+	 * and scale, and then {@code turn} degrees and {@code up} sixteenths from where the current model starts.
+	 */
+	private static Matrix4f blockFirstPerson1_7_10(final float turn, final float up) {
+		return arm1_7_10().rotateY(turn * Mth.DEG_TO_RAD).translate(0.0F, up * PIXEL, 0.0F);
+	}
+
+	/** The turn and scale of 1.7.10's arm that the current one leaves out, the same as 1.8.9's. */
+	private static Matrix4f arm1_7_10() {
+		return new Matrix4f().rotateY(45.0F * Mth.DEG_TO_RAD).scale(0.4F);
 	}
 
 	/**
