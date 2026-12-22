@@ -3,8 +3,8 @@ package com.urntt.version.mixin.combat;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.urntt.version.VersionRules;
+import com.urntt.version.combat.LegacyMotion;
 import com.urntt.version.feature.Features;
-import com.urntt.version.feature.GameVersion;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -27,7 +27,7 @@ import org.spongepowered.asm.mixin.Unique;
  */
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityKnockbackMixin {
-	/** 1.8.9's highest upward speed after a knockback, and the lift of an extra knockback. */
+	/** The older versions' highest upward speed after a knockback, and the lift of an extra knockback. */
 	@Unique
 	private static final double MAX_LIFT_1_8_9 = 0.4F;
 	@Unique
@@ -40,9 +40,12 @@ public abstract class LivingEntityKnockbackMixin {
 	private void version$knockback(final double power, final double xd, final double zd, final DamageSource source,
 			final float damage, final boolean comesFromEffect, final Operation<Void> original) {
 		LivingEntity entity = (LivingEntity) (Object) this;
-		if (!VersionRules.is(Features.KNOCKBACK, GameVersion.V1_8_9, entity)) {
+		if (!VersionRules.isOlder(Features.KNOCKBACK, entity)) {
 			original.call(power, xd, zd, source, damage, comesFromEffect);
 			return;
+		}
+		if (entity instanceof LegacyMotion.Holder holder) {
+			holder.version$setSpeedToSend(null);
 		}
 		double x = xd;
 		double z = zd;

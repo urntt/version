@@ -17,13 +17,11 @@ public final class Choices {
 		this.versions = Map.copyOf(versions);
 	}
 
-	/** Every feature that supports {@code version} set to it, the others to the current release. */
+	/** Every feature set to how {@code version} behaved, see {@link Feature#behaviorOf}. */
 	public static Choices preset(final GameVersion version) {
 		Map<Feature, GameVersion> versions = new LinkedHashMap<>();
 		for (Feature feature : Features.ALL) {
-			if (feature.supports(version)) {
-				versions.put(feature, version);
-			}
+			versions.put(feature, feature.behaviorOf(version));
 		}
 		return of(versions);
 	}

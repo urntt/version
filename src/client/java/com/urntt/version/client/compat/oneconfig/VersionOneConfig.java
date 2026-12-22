@@ -35,8 +35,6 @@ import org.polyfrost.oneconfig.api.config.v1.Visualizer;
  * file only follow the property.
  */
 public final class VersionOneConfig extends Config implements EditableSettings {
-	/** The presets the page offers, as the mod's own screen does. */
-	private static final List<GameVersion> PRESETS = List.of(GameVersion.CURRENT, GameVersion.V1_8_9);
 	/** Metadata of a drop-down: the values stored for its options, in their order. */
 	private static final String OPTION_VALUES = "optionValues";
 	/**
@@ -60,7 +58,7 @@ public final class VersionOneConfig extends Config implements EditableSettings {
 		// Left without the master toggle's metadata, so the page keeps its settings editable while it is off.
 		tree.put(toggle(OneConfigBridge.ENABLED_PROPERTY, SettingKeys.ENABLED, VersionValues.ONECONFIG_DEFAULTS.enabled(),
 				Visualizer.SwitchVisualizer.class));
-		for (GameVersion version : PRESETS) {
+		for (GameVersion version : GameVersion.NEWEST_FIRST) {
 			tree.put(this.presetButton(version));
 		}
 		// OneConfig's Config has a Category of its own, which hides the mod's.

@@ -1,6 +1,7 @@
 package com.urntt.version.feature;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
@@ -16,6 +17,9 @@ public enum GameVersion {
 	V1_7_10("1.7.10"),
 	V1_8_9("1.8.9"),
 	CURRENT("current");
+
+	/** Every version, the current release first, as the presets are listed. */
+	public static final List<GameVersion> NEWEST_FIRST = List.of(values()).reversed();
 
 	private final String id;
 

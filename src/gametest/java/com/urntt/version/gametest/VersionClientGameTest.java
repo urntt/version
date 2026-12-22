@@ -132,6 +132,9 @@ public final class VersionClientGameTest implements FabricClientGameTest {
 		check(oneConfig(context).choices().equals(Choices.CURRENT), "OneConfig's current preset should set every feature to "
 				+ "the current release, was " + oneConfig(context).choices());
 		checkApex(context, APEX_CURRENT, "after OneConfig's current preset");
+		context.runOnClient(client -> OneConfigScreens.press(OneConfigBridge.presetProperty(GameVersion.V1_7_10)));
+		check(oneConfig(context).choices().equals(Choices.preset(GameVersion.V1_7_10)), "OneConfig's 1.7.10 preset should "
+				+ "set every feature to how 1.7.10 behaved, was " + oneConfig(context).choices());
 		context.runOnClient(client -> OneConfigScreens.press(OneConfigBridge.presetProperty(GameVersion.V1_8_9)));
 		check(oneConfig(context).choices().equals(Choices.preset(GameVersion.V1_8_9)), "OneConfig's 1.8.9 preset should "
 				+ "set every feature that offers 1.8.9 to it, was " + oneConfig(context).choices());

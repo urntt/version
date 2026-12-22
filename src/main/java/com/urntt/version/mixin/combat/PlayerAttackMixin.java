@@ -4,13 +4,16 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.urntt.version.VersionRules;
+import com.urntt.version.combat.LegacyMotion;
 import com.urntt.version.feature.Feature;
 import com.urntt.version.feature.Features;
 import com.urntt.version.feature.GameVersion;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -71,11 +74,23 @@ public abstract class PlayerAttackMixin {
 	private void version$extraKnockback(final Player player, final Entity target, final float strength, final Vec3 oldMovement,
 			final DamageSource source, final float damage, final boolean comesFromEffect, final Operation<Void> original) {
 		float applied = strength;
-		if (this.version$is(Features.KNOCKBACK)) {
+		if (VersionRules.isOlder(Features.KNOCKBACK, player)) {
 			applied = ((LivingEntityAccessor) player).version$getKnockback(target, source)
 					+ (player.isSprinting() ? SPRINT_KNOCKBACK : 0.0F);
 		}
 		original.call(player, target, applied, oldMovement, source, damage, comesFromEffect);
+	}
+
+	/** 1.7.10 sent a hit's speed with the server's next tick and kept it, so that the next hit adds to it. */
+	@ModifyExpressionValue(method = "causeExtraKnockback",
+			at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/Entity;syncVelocity:Z", opcode = Opcodes.GETFIELD))
+	private boolean version$sendSpeedNow(final boolean sync, final Entity target) {
+		if (!sync || !(target instanceof ServerPlayer player)
+				|| !VersionRules.is(Features.KNOCKBACK, GameVersion.V1_7_10, target)) {
+			return sync;
+		}
+		LegacyMotion.hit((Player) (Object) this, player);
+		return false;
 	}
 
 	@ModifyArg(method = "attack",

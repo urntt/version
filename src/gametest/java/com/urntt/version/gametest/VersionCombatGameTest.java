@@ -29,6 +29,10 @@ public final class VersionCombatGameTest implements FabricClientGameTest {
 	/** Knockback strength of being hit, and the extra knockback of a sprinting hit or Knockback I. */
 	private static final double PUSH = 0.4;
 	private static final double SPRINT_PUSH_1_8_9 = 0.5;
+	/** The vertical speed on the server of a player standing on the ground: one tick of gravity. */
+	private static final double STANDING_SPEED = -0.08 * 0.98;
+	/** Speeds are sent with a precision of about 1/16000 of their largest axis. */
+	private static final double SENT_TOLERANCE = 2.0E-4;
 	private static final int RESISTANCE_HITS = 8;
 	private static final int PROTECTION_HITS = 12;
 
@@ -48,6 +52,8 @@ public final class VersionCombatGameTest implements FabricClientGameTest {
 			checkSweep(context, server, base);
 			checkCrits(context, server);
 			checkKnockback(context, server, base);
+			checkPlayerKnockback(context, server, base.north(6));
+			CombatScenarios.setUpPlayer(context, server, base);
 			checkAttackExhaustion(context, server);
 			checkWeapons(context, server);
 			checkSharpness(context, server);
@@ -125,25 +131,72 @@ public final class VersionCombatGameTest implements FabricClientGameTest {
 		check(resisted.stream().allMatch(push -> Math.abs(push - PUSH / 2.0) < TOLERANCE),
 				"with the current knockback, resistance 0.5 should halve every push, but they were " + resisted);
 
-		setVersion(context, Features.KNOCKBACK, GameVersion.V1_8_9);
-		CombatScenarios.Hit oldAir = CombatScenarios.hitInTheAir(context, server);
-		CombatScenarios.Hit oldSprint = CombatScenarios.sprintingHit(context, server);
-		Vec3 oldEnchanted = knockbackSwordHit(context, server);
-		Vec3 oldMob = CombatScenarios.mobHit(context, server, base, CombatScenarios.KNOCKBACK_SWORD);
-		CombatScenarios.Hit oldQuickSprint = CombatScenarios.quickSprintingHit(context, server);
-		List<Double> oldResisted = CombatScenarios.pushesWithResistance(context, server, 0.5, RESISTANCE_HITS);
-		LOGGER.info("Knockback with 1.8.9's rules: in the air {}, sprinting {}, Knockback I {}, a husk's Knockback I {}, "
-				+ "a quick sprinting hit {}, with resistance 0.5 {}", oldAir.speed(), oldSprint.speed(), oldEnchanted, oldMob,
-				oldQuickSprint.speed(), oldResisted);
-		checkSpeed(oldAir.speed(), new Vec3(PUSH, -0.25 + PUSH, 0.0), "a target falling at 0.5 with 1.8.9's knockback");
-		checkSpeed(oldSprint.speed(), new Vec3(PUSH + SPRINT_PUSH_1_8_9, PUSH + 0.1, 0.0), "a sprinting hit with 1.8.9's knockback");
-		checkSpeed(oldEnchanted, new Vec3(PUSH + SPRINT_PUSH_1_8_9, PUSH + 0.1, 0.0), "a Knockback I hit with 1.8.9's knockback");
-		checkSpeed(oldMob, new Vec3(PUSH + SPRINT_PUSH_1_8_9, PUSH + 0.1, 0.0), "a husk's Knockback I hit with 1.8.9's knockback");
-		checkSpeed(oldQuickSprint.speed(), new Vec3(PUSH + SPRINT_PUSH_1_8_9, PUSH + 0.1, 0.0),
-				"a quick sprinting hit with 1.8.9's knockback (the extra push at any strength)");
-		check(oldResisted.stream().allMatch(push -> Math.abs(push) < TOLERANCE || Math.abs(push - PUSH) < TOLERANCE),
-				"with 1.8.9's knockback, resistance 0.5 should either stop a push or leave it whole, but they were " + oldResisted);
+		// On a mob, 1.7.10's knockback is the same as 1.8.9's.
+		for (GameVersion version : List.of(GameVersion.V1_8_9, GameVersion.V1_7_10)) {
+			String rules = version.displayName() + "'s knockback";
+			setVersion(context, Features.KNOCKBACK, version);
+			CombatScenarios.Hit oldAir = CombatScenarios.hitInTheAir(context, server);
+			CombatScenarios.Hit oldSprint = CombatScenarios.sprintingHit(context, server);
+			Vec3 oldEnchanted = knockbackSwordHit(context, server);
+			Vec3 oldMob = CombatScenarios.mobHit(context, server, base, CombatScenarios.KNOCKBACK_SWORD);
+			CombatScenarios.Hit oldQuickSprint = CombatScenarios.quickSprintingHit(context, server);
+			List<Double> oldResisted = CombatScenarios.pushesWithResistance(context, server, 0.5, RESISTANCE_HITS);
+			LOGGER.info("Knockback with {}'s rules: in the air {}, sprinting {}, Knockback I {}, a husk's Knockback I {}, "
+					+ "a quick sprinting hit {}, with resistance 0.5 {}", version.displayName(), oldAir.speed(), oldSprint.speed(), oldEnchanted, oldMob,
+					oldQuickSprint.speed(), oldResisted);
+			checkSpeed(oldAir.speed(), new Vec3(PUSH, -0.25 + PUSH, 0.0), "a target falling at 0.5 with " + rules);
+			checkSpeed(oldSprint.speed(), new Vec3(PUSH + SPRINT_PUSH_1_8_9, PUSH + 0.1, 0.0), "a sprinting hit with " + rules);
+			checkSpeed(oldEnchanted, new Vec3(PUSH + SPRINT_PUSH_1_8_9, PUSH + 0.1, 0.0), "a Knockback I hit with " + rules);
+			checkSpeed(oldMob, new Vec3(PUSH + SPRINT_PUSH_1_8_9, PUSH + 0.1, 0.0), "a husk's Knockback I hit with " + rules);
+			checkSpeed(oldQuickSprint.speed(), new Vec3(PUSH + SPRINT_PUSH_1_8_9, PUSH + 0.1, 0.0),
+					"a quick sprinting hit with " + rules + " (the extra push at any strength)");
+			check(oldResisted.stream().allMatch(push -> Math.abs(push) < TOLERANCE || Math.abs(push - PUSH) < TOLERANCE),
+					"with " + rules + ", resistance 0.5 should either stop a push or leave it whole, but they were " + oldResisted);
+		}
 		setVersion(context, Features.KNOCKBACK, GameVersion.CURRENT);
+	}
+
+	/**
+	 * Sprinting hits on a player, who keeps the speed on the server after a hit only in 1.7.10.
+	 */
+	private static void checkPlayerKnockback(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		for (GameVersion version : List.of(GameVersion.CURRENT, GameVersion.V1_8_9, GameVersion.V1_7_10)) {
+			setVersion(context, Features.KNOCKBACK, version);
+			boolean older = version != GameVersion.CURRENT;
+			for (PlayerKnockbackScenarios.Joined joined : PlayerKnockbackScenarios.Joined.values()) {
+				PlayerKnockbackScenarios.Combo combo = PlayerKnockbackScenarios.combo(context, server, base, joined);
+				String situation = "with " + version.displayName() + "'s knockback, the attacker having joined " + joined;
+				LOGGER.info("Two sprinting hits on a player {}: {}", situation, combo);
+				// 1.7.10 handled the target's packet of the same tick after the hit if the target had joined later.
+				boolean movedOn = version == GameVersion.V1_7_10 && joined == PlayerKnockbackScenarios.Joined.BEFORE_TARGET;
+				checkSentSpeed(combo.beforeFirst(), new Vec3(0.0, STANDING_SPEED, 0.0), "the player's speed before the first hit " + situation);
+				checkSentSpeed(combo.first(), sprintingHitOnPlayer(combo.beforeFirst(), older, true, movedOn), "the first hit " + situation);
+				checkSentSpeed(combo.second(), sprintingHitOnPlayer(combo.beforeSecond(), older, false, movedOn), "the second hit " + situation);
+				check(combo.beforeSecond().y < -0.1, "10 ticks after a hit, the player should be falling on the server " + situation
+						+ ", but the speed was " + combo.beforeSecond());
+				check(version == GameVersion.V1_7_10 ? combo.beforeSecond().x > 0.1 : Math.abs(combo.beforeSecond().x) < TOLERANCE,
+						"only 1.7.10 should keep the first hit's speed, but " + situation + " it was " + combo.beforeSecond());
+			}
+		}
+		setVersion(context, Features.KNOCKBACK, GameVersion.CURRENT);
+	}
+
+	/**
+	 * The speed a sprinting hit from the west should send a player who had {@code before} on the server.
+	 *
+	 * @param movedOn whether the player's own movement ran once more before the speed was sent
+	 */
+	private static Vec3 sprintingHitOnPlayer(final Vec3 before, final boolean older, final boolean onGround, final boolean movedOn) {
+		if (!older) {
+			double lifted = onGround ? Math.min(PUSH, before.y / 2.0 + PUSH) : before.y;
+			return new Vec3((before.x / 2.0 + PUSH) / 2.0 + 0.5, onGround ? Math.min(PUSH, lifted / 2.0 + 0.5) : lifted, 0.0);
+		}
+		Vec3 sent = new Vec3(before.x / 2.0 + PUSH + SPRINT_PUSH_1_8_9, Math.min(before.y / 2.0 + PUSH, PUSH) + 0.1, 0.0);
+		return movedOn ? new Vec3(sent.x * (onGround ? 0.6 * 0.91 : 0.91), (sent.y - 0.08) * 0.98, 0.0) : sent;
+	}
+
+	private static void checkSentSpeed(final Vec3 speed, final Vec3 expected, final String situation) {
+		check(speed.distanceTo(expected) < SENT_TOLERANCE, situation + " should be " + expected + ", but was " + speed);
 	}
 
 	/** A full-strength hit with a Knockback I iron sword, not sprinting; the player gets the plain sword back afterwards. */

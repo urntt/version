@@ -57,9 +57,8 @@ public final class VersionConfigScreen extends OptionsSubScreen {
 			this.list.addBig(Button.builder(Component.translatable(SettingKeys.OPEN_ONECONFIG),
 					button -> OneConfigBridge.openOneConfig()).build());
 		}
-		this.addGroup(SettingKeys.SECTION_PRESETS, List.of(
-				this.presetButton(GameVersion.CURRENT, editable),
-				this.presetButton(GameVersion.V1_8_9, editable)));
+		this.addGroup(SettingKeys.SECTION_PRESETS, GameVersion.NEWEST_FIRST.stream()
+				.<AbstractWidget>map(version -> this.presetButton(version, editable)).toList());
 		this.addGroup(SettingKeys.SECTION_CURRENT, List.of(
 				toggle(SettingKeys.ENABLED, shown.enabled(), editable, this.config::setEnabled)));
 

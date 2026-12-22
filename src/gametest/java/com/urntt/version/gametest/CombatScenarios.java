@@ -56,8 +56,13 @@ final class CombatScenarios {
 
 	/** Puts the player at {@code base} facing east with an iron sword, and the target husk two blocks east. */
 	static void setUp(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
-		teleport(context, server, Vec3.atBottomCenterOf(base), EAST);
+		setUpPlayer(context, server, base);
 		summonHusk(server, base.east(2), TARGET);
+	}
+
+	/** Puts the player at {@code base} facing east with an iron sword. */
+	static void setUpPlayer(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		teleport(context, server, Vec3.atBottomCenterOf(base), EAST);
 		holdItem(context, server, "minecraft:iron_sword");
 	}
 

@@ -72,12 +72,18 @@ public final class VersionLogicGameTest implements FabricClientGameTest {
 			// A feature without a 1.8.9 version behaves in 1.8.9 like the current release, so the preset leaves it there.
 			GameVersion expected = feature.supports(GameVersion.V1_8_9) ? GameVersion.V1_8_9 : GameVersion.CURRENT;
 			check(preset.get(feature) == expected, "the 1.8.9 preset should set " + feature.id() + " to " + expected.id());
-			check(older.get(feature) == (feature.supports(GameVersion.V1_7_10) ? GameVersion.V1_7_10 : GameVersion.CURRENT),
-					"the 1.7.10 preset should only set the features that offer 1.7.10, but set " + feature.id());
+			// Without a 1.7.10 version, 1.7.10 behaves like 1.8.9, except where 1.8.9 changed something for a while.
+			GameVersion expectedOlder = feature.supports(GameVersion.V1_7_10) ? GameVersion.V1_7_10
+					: feature.likeCurrent().contains(GameVersion.V1_7_10) ? GameVersion.CURRENT : expected;
+			check(older.get(feature) == expectedOlder, "the 1.7.10 preset should set " + feature.id() + " to " + expectedOlder.id()
+					+ ", but set it to " + older.get(feature).id());
 			check(Choices.CURRENT.get(feature) == GameVersion.CURRENT, "no choice means the current release");
 		}
 		check(Features.ALL.stream().anyMatch(feature -> !feature.supports(GameVersion.V1_8_9)),
 				"some features should offer 1.7.10 and not 1.8.9");
+		check(older.get(Features.KNOCKBACK) == GameVersion.V1_7_10 && older.get(Features.SWEEP) == GameVersion.V1_8_9
+				&& older.get(Features.TARGET_LAG) == GameVersion.CURRENT,
+				"the 1.7.10 preset should combine all three versions, was " + older);
 		check(Choices.of(Map.of(Features.MINING_WHILE_USING, GameVersion.V1_8_9)).equals(Choices.CURRENT),
 				"a version a feature does not offer is left out");
 		check(Choices.preset(GameVersion.CURRENT).equals(Choices.CURRENT), "the current preset is vanilla");

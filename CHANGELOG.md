@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- All 1.7.10 preset: sets every feature to how 1.7.10 behaved.
+- Knockback, with a 1.7.10 version: 1.7.10 worked like 1.8.9, but the server kept the speed of a player who was hit, so the hits of a combo add up and push further.
+
 ## [1.0.0+26.4.1] - 2026-12-22
 
 ### Added

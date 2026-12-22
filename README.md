@@ -8,7 +8,7 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 
 [docs/behavior.md](docs/behavior.md) lists every difference verified in the code of both versions.
 
-- Every feature can be set on its own to the behavior of 1.8.9 or of the current release, and presets set all of them at once.
+- Every feature can be set on its own to the behavior of 1.8.9 or of the current release, some also to that of 1.7.10, and presets set all of them at once.
 - Everything starts on the current release's behavior, so installing the mod changes nothing until you choose.
 - The mod works on its own in singleplayer and on servers. Servers can install it too: they then apply the server-side rules to every player and suggest their settings to players who have the mod, who can follow or decline each suggestion.
 
@@ -110,15 +110,18 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Durability Bar | Display | A damaged item's bar goes from red to green through olive, over a dark track. | It goes from red to green through yellow. |
 | Tooltip Attributes | Display | Tooltips list attributes as blue "+N" lines, the item's own amounts with Sharpness counted, and leave out attributes 1.8.9 did not have, such as the attack speed. | Green lines under a heading for the slot, with the base values added. |
 
-Three features offer 1.7.10. Two of these behaviors changed in 1.8, so they offer 1.7.10 instead of 1.8.9: in 1.8.9 they behave like the current release, and the All 1.8.9 preset leaves them there. To block-hit as in 1.7.10, choose the All 1.8.9 preset, which makes swords block and keeps your hand from dipping, and then set all three to 1.7.10:
+### 1.7.10
 
-| Feature | Kind | 1.7.10 | Current release and 1.8.9 |
+Most features behaved the same in 1.7.10 as in 1.8.9. The **All 1.7.10** preset sets every feature to how 1.7.10 behaved: to 1.7.10 where a feature offers it, and otherwise to 1.8.9 or the current release, whichever 1.7.10 was like. These features differ in 1.7.10. Where 1.8.9 behaved like the current release, they offer no 1.8.9, and the All 1.8.9 preset leaves them on the current release:
+
+| Feature | Kind | 1.7.10 | 1.8.9 |
 | --- | --- | --- | --- |
-| Mining While Using Items | Client feel | Holding attack keeps breaking blocks while you block, eat, or draw a bow, swinging your arm, and you can start to use an item while mining. | Mining stops while you use an item, and you cannot use one while mining. |
-| Swing While Using Items | Display | The first-person swing turns the item in its blocking, eating, or bow pose. | The pose stays still. |
-| Held Items in First Person | Display | Items sit further left, most of all fishing rods and swords in a block-hit; blocks are turned by 90 degrees, so furnaces, pumpkins, and chests show their backs. | 1.8.9 has its own positions, see above. |
+| Knockback | Server rule | As in 1.8.9, but a player who is hit keeps the speed on the server, so the hits of a combo add up and push further. | The server takes a player's speed back after each hit. |
+| Mining While Using Items | Client feel | Holding attack keeps breaking blocks while you block, eat, or draw a bow, swinging your arm, and you can start to use an item while mining. | As now: mining stops while you use an item, and you cannot use one while mining. |
+| Swing While Using Items | Display | The first-person swing turns the item in its blocking, eating, or bow pose. | As now: the pose stays still. |
+| Held Items in First Person | Display | Items sit further left, most of all fishing rods and swords in a block-hit; blocks are turned by 90 degrees, so furnaces, pumpkins, and chests show their backs. | See above. |
 
-As in 1.7.10, your arm swings at blocks while you block; clicks at players or in the air do nothing until you stop blocking. If you want to see a swing for those clicks too, check **Swing on Clicks** next to Swing While Using Items. No Minecraft version did this: the swing is only drawn on your screen, hits nothing, and is not sent to the server, so other players do not see it.
+To block-hit as in 1.7.10, choose the All 1.7.10 preset, or set the last three of these to 1.7.10 and Sword Blocking, Hand Dip, and Hand Dip on Use to 1.8.9. As in 1.7.10, your arm swings at blocks while you block; clicks at players or in the air do nothing until you stop blocking. If you want to see a swing for those clicks too, check **Swing on Clicks** next to Swing While Using Items. No Minecraft version did this: the swing is only drawn on your screen, hits nothing, and is not sent to the server, so other players do not see it.
 
 Each feature has a kind, which decides where it applies:
 
@@ -152,12 +155,12 @@ The mod adds two key bindings in **Options → Controls → Key Binds**, both un
 The configuration screen, from top to bottom:
 
 - **Mode.** **Disabled**: every feature behaves like the current release, and the toggle key changes nothing. **Custom**: the settings on the screen apply. **OneConfig**, only offered when OneConfig is installed: the settings on the mod's OneConfig page apply. Until you choose a mode, OneConfig mode applies when OneConfig is installed and custom mode otherwise.
-- **Presets.** **All 26.4.1** and **All 1.8.9** set every feature at once. You can still change each one afterwards.
+- **Presets.** **All 26.4.1**, **All 1.8.9**, and **All 1.7.10** set every feature at once. You can still change each one afterwards.
 - **version.** The main toggle, the same one the toggle key switches.
 - **One section per category**, with a button per feature that chooses its version. Its tooltip explains the feature, how the chosen version behaves, and its kind. Next to client feel and server rule features, the **Follow Server** checkbox decides whether a server with the mod chooses the version for you (checked by default). Clear it to keep your own choice, even though your game and the server then disagree. Next to Swing While Using Items, the **Swing on Clicks** checkbox adds a swing no Minecraft version had; it can only be changed while that feature is on 1.7.10.
 - **Defaults**, **Reset to Default**, and **Multiplayer**, as in the author's other mods: the state of the main toggle a reset restores in singleplayer and on servers, whether every world or the first world after restarting the game starts from it, and the **Multiplayer Mode** (**Disabled** by default, **Whitelist**, or **Blacklist**) with its **Server List**, which decides on which servers without the mod the client feel and server rule features may work.
 
-In OneConfig mode, the mod's own screen shows OneConfig's values greyed out, with a button that opens the mod's OneConfig page. That page has the main toggle, the two presets, the version and **Follow Server** settings of every feature, and **Swing on Clicks**. The main toggle is off at first, and the toggle key switches it. There are no defaults, reset rules, or multiplayer settings: once you turn the main toggle on, the features apply in singleplayer and on every server. Use OneConfig's profiles to vary them by server. If you remove OneConfig, the custom settings apply until you install it again or choose another mode.
+In OneConfig mode, the mod's own screen shows OneConfig's values greyed out, with a button that opens the mod's OneConfig page. That page has the main toggle, the presets, the version and **Follow Server** settings of every feature, and **Swing on Clicks**. The main toggle is off at first, and the toggle key switches it. There are no defaults, reset rules, or multiplayer settings: once you turn the main toggle on, the features apply in singleplayer and on every server. Use OneConfig's profiles to vary them by server. If you remove OneConfig, the custom settings apply until you install it again or choose another mode.
 
 The mod's own settings are saved to `config/version.json` as soon as you change them, and OneConfig's to its own `version-oneconfig.json`. In singleplayer, and in worlds you open to LAN, the world follows your own choices; players who join your LAN world receive them as suggestions.
 
@@ -334,15 +337,18 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 耐久条 | 显示 | 受损物品的耐久条从红到绿，中间是橄榄色，下面有暗色底条。 | 从红到绿，中间是黄色。 |
 | 物品提示的属性 | 显示 | 物品提示用蓝色的“+N”行列出属性，是物品本身的数值并算上锋利，不列 1.8.9 没有的属性，比如攻击速度。 | 绿色的行放在部位标题下，加上了基础值。 |
 
-有三项功能提供 1.7.10。其中两项行为是 1.8 改的，所以它们提供的是 1.7.10 而不是 1.8.9：它们在 1.8.9 里和当前版本一样，“全部 1.8.9”预设不会改它们。想要 1.7.10 的格挡挥击（block-hitting），先选“全部 1.8.9”预设（剑能格挡，手也不会下沉），再把这三项都设为 1.7.10：
+### 1.7.10（中文）
 
-| 功能 | 类别 | 1.7.10 | 当前版本和 1.8.9 |
+大多数功能在 1.7.10 里和 1.8.9 一样。**全部 1.7.10** 预设把每项功能都设成 1.7.10 的样子：提供 1.7.10 的功能设为 1.7.10，其余的设为 1.8.9 或当前版本，哪个和 1.7.10 一样就用哪个。下面这些功能在 1.7.10 里不一样。其中在 1.8.9 里和当前版本相同的，不提供 1.8.9，“全部 1.8.9”预设会让它们保持当前版本：
+
+| 功能 | 类别 | 1.7.10 | 1.8.9 |
 | --- | --- | --- | --- |
-| 使用物品时挖掘 | 客户端手感 | 格挡、吃喝或拉弓时按住攻击键会继续挖掘，同时挥手；挖掘时也能开始使用物品。 | 使用物品时不挖掘，挖掘时也不能使用物品。 |
-| 使用物品时挥手 | 显示 | 第一人称的挥手会让物品在格挡、吃喝或拉弓的姿势里转动。 | 姿势保持不动。 |
-| 第一人称手持物品 | 显示 | 物品更靠左，钓竿和格挡挥击时的剑最明显；方块转了 90 度，所以熔炉、南瓜和箱子露出的是背面。 | 1.8.9 有自己的拿法，见上文。 |
+| 击退 | 服务端规则 | 和 1.8.9 一样，但被击中的玩家在服务器上会保留速度，所以连击的几下会叠加，推得更远。 | 每次击中后，服务器都会把玩家的速度还原。 |
+| 使用物品时挖掘 | 客户端手感 | 格挡、吃喝或拉弓时按住攻击键会继续挖掘，同时挥手；挖掘时也能开始使用物品。 | 和现在一样：使用物品时不挖掘，挖掘时也不能使用物品。 |
+| 使用物品时挥手 | 显示 | 第一人称的挥手会让物品在格挡、吃喝或拉弓的姿势里转动。 | 和现在一样：姿势保持不动。 |
+| 第一人称手持物品 | 显示 | 物品更靠左，钓竿和格挡挥击时的剑最明显；方块转了 90 度，所以熔炉、南瓜和箱子露出的是背面。 | 见上文。 |
 
-和 1.7.10 一样，格挡时对着方块才会挥手；对着玩家或空气点击，松开格挡之前没有反应。如果想让这些点击也显示挥手，请勾选“使用物品时挥手”旁边的**点击时也挥手**。没有哪个 Minecraft 版本是这样：它只显示在你自己的画面上，打不到任何东西，也不会告诉服务器，所以其他玩家看不到。
+想要 1.7.10 的格挡挥击（block-hitting），选“全部 1.7.10”预设，或者把这里的最后三项设为 1.7.10，再把剑格挡、挥手后手臂下沉和使用物品时手下沉设为 1.8.9。和 1.7.10 一样，格挡时对着方块才会挥手；对着玩家或空气点击，松开格挡之前没有反应。如果想让这些点击也显示挥手，请勾选“使用物品时挥手”旁边的**点击时也挥手**。没有哪个 Minecraft 版本是这样：它只显示在你自己的画面上，打不到任何东西，也不会告诉服务器，所以其他玩家看不到。
 
 每项功能都有一个类别，决定它在哪里生效：
 
@@ -376,12 +382,12 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 配置界面从上到下依次是：
 
 - **模式。** **禁用**：所有功能都和当前版本一样，切换键也不会改变任何设置。**自定义**：使用界面上的设置。**OneConfig**（安装了 OneConfig 才能选择）：使用该模组的 OneConfig 页面上的设置。在你选择模式之前，装了 OneConfig 就使用 OneConfig 模式，否则使用自定义模式。
-- **预设。** **全部 26.4.1** 和**全部 1.8.9** 会一次设置所有功能，之后仍可以逐项修改。
+- **预设。** **全部 26.4.1**、**全部 1.8.9** 和**全部 1.7.10** 会一次设置所有功能，之后仍可以逐项修改。
 - **version。** 总开关，就是切换键切换的那个设置。
 - **每个类别一节**，每项功能一个按钮，用来选择它的版本。按钮的提示会说明这项功能、所选版本的行为以及它的类别。客户端手感和服务端规则类功能旁边还有**跟随服务器**复选框，决定是否由装了模组的服务器替你选择版本（默认勾选）。取消勾选后会使用你自己的选择，即使你的游戏会和服务器不一致。“使用物品时挥手”旁边的**点击时也挥手**复选框会加上一种任何 Minecraft 版本都没有的挥手，只有这项功能设为 1.7.10 时才能修改。
 - **默认值**、**重置为默认**和**多人游戏**，和作者其他模组一样：重置时在单人游戏和服务器上恢复的总开关状态；是否每个世界都从默认状态开始，或者重新启动游戏后的第一个世界从默认状态开始；以及**多人游戏模式**（默认**禁用**，可选**白名单**或**黑名单**）和**服务器列表**，决定在哪些没装模组的服务器上，客户端手感和服务端规则类功能可以生效。
 
-在 OneConfig 模式下，该模组自己的界面会变灰，显示 OneConfig 中的值，并提供一个按钮打开该模组的 OneConfig 页面。那个页面上有总开关、两个预设、每项功能的版本和**跟随服务器**设置，以及**点击时也挥手**。总开关默认关闭，切换键切换的就是它。那里没有默认值、重置规则和多人游戏设置：打开总开关后，各项功能在单人游戏和所有服务器上都生效，可以用 OneConfig 的配置档按服务器区分。如果卸载了 OneConfig，会使用自定义设置，直到你重新安装它或选择其他模式。
+在 OneConfig 模式下，该模组自己的界面会变灰，显示 OneConfig 中的值，并提供一个按钮打开该模组的 OneConfig 页面。那个页面上有总开关、预设、每项功能的版本和**跟随服务器**设置，以及**点击时也挥手**。总开关默认关闭，切换键切换的就是它。那里没有默认值、重置规则和多人游戏设置：打开总开关后，各项功能在单人游戏和所有服务器上都生效，可以用 OneConfig 的配置档按服务器区分。如果卸载了 OneConfig，会使用自定义设置，直到你重新安装它或选择其他模式。
 
 该模组自己的设置一改就会保存到 `config/version.json`，OneConfig 的设置保存在它自己的 `version-oneconfig.json`。在单人游戏和你开放到局域网的世界里，世界使用你自己的选择；加入你局域网世界的玩家会把它们当作建议收到。
 

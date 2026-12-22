@@ -14,6 +14,7 @@ import com.urntt.version.client.config.SettingKeys;
 import com.urntt.version.client.config.VersionConfig;
 import com.urntt.version.client.config.VersionConfigScreen;
 import com.urntt.version.client.config.VersionValues;
+import com.urntt.version.feature.Choices;
 import com.urntt.version.feature.Feature;
 import com.urntt.version.feature.Features;
 import com.urntt.version.feature.GameVersion;
@@ -128,6 +129,11 @@ public final class VersionConfigScreenGameTest implements FabricClientGameTest {
 				"after the preset as many version buttons should show 1.8.9 as features offer it"));
 		parkCursor(context);
 		context.takeScreenshot("version-config-preset-1.8.9");
+		clickWidget(context, widget -> isPreset(widget, GameVersion.V1_7_10));
+		context.waitForScreen(VersionConfigScreen.class);
+		context.waitTicks(2);
+		check(config.choices().equals(Choices.preset(GameVersion.V1_7_10)),
+				"the 1.7.10 preset should set every feature to how 1.7.10 behaved, was " + config.choices());
 		clickWidget(context, widget -> isPreset(widget, GameVersion.CURRENT));
 		context.waitForScreen(VersionConfigScreen.class);
 		// The option list positions its widgets while rendering, so let the new screen render before the next click.

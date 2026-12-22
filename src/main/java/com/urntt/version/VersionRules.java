@@ -50,6 +50,11 @@ public final class VersionRules {
 		return (clientSide ? client(feature) : server(feature)) == version;
 	}
 
+	/** Whether {@code feature} follows a version before the current release for {@code entity}, on its side. */
+	public static boolean isOlder(final Feature feature, final Entity entity) {
+		return version(feature, entity) != GameVersion.CURRENT;
+	}
+
 	/** Whether {@code feature} follows {@code version} for {@code entity}, on the side the entity lives on. */
 	public static boolean is(final Feature feature, final GameVersion version, final Entity entity) {
 		return version(feature, entity) == version;

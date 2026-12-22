@@ -1,6 +1,7 @@
 package com.urntt.version.feature;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * One low-level behavior that differs between Minecraft versions and can be chosen on its own.
@@ -10,13 +11,24 @@ import java.util.List;
  * @param kind     where the feature applies and who decides which version it follows
  * @param versions the versions whose behavior the feature can reproduce, in release order, ending with
  *                 {@link GameVersion#CURRENT}
+ * @param likeCurrent the versions that are not offered because they behaved like the current release, although a newer
+ *                 one that is offered did not
  */
-public record Feature(String id, Category category, Kind kind, List<GameVersion> versions) {
+public record Feature(String id, Category category, Kind kind, List<GameVersion> versions, Set<GameVersion> likeCurrent) {
 	public Feature {
 		versions = List.copyOf(versions);
+		likeCurrent = Set.copyOf(likeCurrent);
 		if (versions.isEmpty() || versions.getLast() != GameVersion.CURRENT) {
 			throw new IllegalArgumentException("Feature " + id + " must end with the current version: " + versions);
 		}
+		if (versions.stream().anyMatch(likeCurrent::contains)) {
+			throw new IllegalArgumentException("Feature " + id + " offers a version that behaves like the current one: " + likeCurrent);
+		}
+	}
+
+	/** A feature whose versions each behave like the next newer one it offers; see {@link #behaviorOf}. */
+	public Feature(final String id, final Category category, final Kind kind, final List<GameVersion> versions) {
+		this(id, category, kind, versions, Set.of());
 	}
 
 	/** A feature with the two versions the first releases offer: 1.8.9 and the current release. */
@@ -26,10 +38,34 @@ public record Feature(String id, Category category, Kind kind, List<GameVersion>
 
 	/**
 	 * A feature with an older version and the current release, for a behavior that changed before 1.8.9: 1.8.9 behaves
-	 * like the current release, so the 1.8.9 preset leaves the feature at the current release.
+	 * like the current release, so the 1.8.9 preset leaves the feature at the current release (see {@link #behaviorOf}).
 	 */
 	static Feature of(final String id, final Category category, final Kind kind, final GameVersion older) {
 		return new Feature(id, category, kind, List.of(older, GameVersion.CURRENT));
+	}
+
+	/** A feature that changed between 1.7.10 and 1.8.9 and again since, so that all three versions differ. */
+	static Feature ofAll(final String id, final Category category, final Kind kind) {
+		return new Feature(id, category, kind, List.of(GameVersion.V1_7_10, GameVersion.V1_8_9, GameVersion.CURRENT));
+	}
+
+	/**
+	 * This feature, for a behavior that came after {@code version} and is gone again: {@code version} behaved like the
+	 * current release.
+	 */
+	Feature likeCurrentIn(final GameVersion version) {
+		return new Feature(this.id, this.category, this.kind, this.versions, Set.of(version));
+	}
+
+	/**
+	 * The version to choose to get how {@code version} behaved: the version itself if the feature offers it, and
+	 * otherwise the next newer one it offers, because a version is only offered where the behavior changed after it.
+	 */
+	public GameVersion behaviorOf(final GameVersion version) {
+		if (this.likeCurrent.contains(version)) {
+			return GameVersion.CURRENT;
+		}
+		return this.versions.stream().filter(offered -> offered.compareTo(version) >= 0).findFirst().orElse(GameVersion.CURRENT);
 	}
 
 	public boolean supports(final GameVersion version) {

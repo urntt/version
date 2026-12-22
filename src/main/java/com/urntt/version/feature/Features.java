@@ -106,7 +106,8 @@ public final class Features {
 	 * The direction the client picks the targeted block or entity in: in 1.8.9 the head's yaw, which only follows the
 	 * camera once per tick, so a click right after turning still aims where the player looked before; now the camera's.
 	 */
-	public static final Feature TARGET_LAG = Feature.of("target_lag", Category.CAMERA, Kind.CLIENT_FEEL);
+	public static final Feature TARGET_LAG = Feature.of("target_lag", Category.CAMERA, Kind.CLIENT_FEEL)
+			.likeCurrentIn(GameVersion.V1_7_10);
 
 	/**
 	 * How the game reads the mouse while it is grabbed: in 1.8.9 (LWJGL 2 on Windows) from the cursor's position, moved
@@ -133,8 +134,9 @@ public final class Features {
 	/**
 	 * How hits push their target: in 1.8.9 also upwards in the air, with knockback resistance as a chance to ignore it,
 	 * and the extra knockback of sprinting and the Knockback enchantment added with a little lift on top.
+	 * 1.7.10 did the same, but the server kept a hit player's new speed, so that the next hit added to it.
 	 */
-	public static final Feature KNOCKBACK = Feature.of("knockback", Category.SERVER_RULES, Kind.SERVER_RULE);
+	public static final Feature KNOCKBACK = Feature.ofAll("knockback", Category.SERVER_RULES, Kind.SERVER_RULE);
 
 	/** The exhaustion a hit costs the attacker: 0.3 in 1.8.9, 0.1 now. */
 	public static final Feature ATTACK_EXHAUSTION = Feature.of("attack_exhaustion", Category.SERVER_RULES, Kind.SERVER_RULE);
@@ -314,8 +316,7 @@ public final class Features {
 	 * items at a slightly different place, size, and angle, a sword's handle 0.15 blocks away, turned blocks by 90
 	 * degrees, so that furnaces, pumpkins, and chests showed their backs, and stretched a drawn bow another way.
 	 */
-	public static final Feature FIRST_PERSON_ITEMS = new Feature("first_person_items", Category.ANIMATIONS, Kind.DISPLAY,
-			List.of(GameVersion.V1_7_10, GameVersion.V1_8_9, GameVersion.CURRENT));
+	public static final Feature FIRST_PERSON_ITEMS = Feature.ofAll("first_person_items", Category.ANIMATIONS, Kind.DISPLAY);
 
 	/**
 	 * How items sit in the hand in third person: in 1.8.9 flat items faced the other way, bows were larger, and fishing
@@ -328,7 +329,8 @@ public final class Features {
 	 * Where a sneaking player's item sits in third person: in 1.8.9 it did not move down with the arm but 0.2 blocks
 	 * along it, about half a pixel from the hand; now it stays in the hand.
 	 */
-	public static final Feature SNEAK_HELD_ITEM = Feature.of("sneak_held_item", Category.ANIMATIONS, Kind.DISPLAY);
+	public static final Feature SNEAK_HELD_ITEM = Feature.of("sneak_held_item", Category.ANIMATIONS, Kind.DISPLAY)
+			.likeCurrentIn(GameVersion.V1_7_10);
 
 	/**
 	 * Whether the player's own sneaking body is drawn 2/16 lower, in third person and in the inventory: 1.8.9 only
