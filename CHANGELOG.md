@@ -43,6 +43,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - Held Items in Third Person: with 1.8.9, arms that block with a sword no longer follow the head.
+- With ViaFabricPlus, servers older than 1.8 now suggest how 1.7.10 behaved instead of 1.8.9.
 
 ## [1.0.0+26.4.1] - 2026-12-22
 

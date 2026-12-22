@@ -16,6 +16,7 @@ import com.urntt.version.feature.Choices;
 import com.urntt.version.feature.Feature;
 import com.urntt.version.feature.Features;
 import com.urntt.version.feature.GameVersion;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -37,7 +38,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * With ViaFabricPlus installed, connects to Mojang's 1.8.9 server through it: the server suggests the 1.8.9 preset, the
  * features ViaFabricPlus emulates are left to it and still behave like 1.8.9, once and not twice, and the others follow
- * the suggestion. Without ViaFabricPlus, it only checks that no server counts as an old one.
+ * the suggestion. It also sets ViaFabricPlus to older and newer versions, to see what the mod takes their servers for.
+ * Without ViaFabricPlus, it only checks that no server counts as an old one.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class VersionViaFabricPlusGameTest implements FabricClientGameTest {
@@ -58,6 +60,7 @@ public final class VersionViaFabricPlusGameTest implements FabricClientGameTest 
 			return;
 		}
 
+		checkTargets(context);
 		TestSupport.resetConfig(context);
 		try (LegacyServer server = LegacyServer.start()) {
 			context.runOnClient(client -> ViaFabricPlusConnection.connect(client, server.address()));
@@ -92,6 +95,25 @@ public final class VersionViaFabricPlusGameTest implements FabricClientGameTest 
 					"leaving the old server should forget its suggestions");
 		}
 		TestSupport.resetConfig(context);
+	}
+
+	/**
+	 * Servers older than 1.8 count as 1.7.10 servers. ViaFabricPlus moves mobs as 1.7.10 did only for them, and lets
+	 * entities follow the newest position as 1.8.9 did for every version before 26.3.
+	 */
+	private static void checkTargets(final ClientGameTestContext context) {
+		List<ViaFabricPlusConnection.Treatment> treatments = context.computeOnClient(client ->
+				ViaFabricPlusConnection.treatments(List.of(Features.MOB_MOTION, Features.ENTITY_LERP, Features.TARGET_BEHIND)));
+		LOGGER.info("What servers of older versions count as, and what is left to ViaFabricPlus there: {}", treatments);
+		List<Optional<GameVersion>> versions = treatments.stream().map(ViaFabricPlusConnection.Treatment::legacyVersion).toList();
+		check(versions.equals(List.of(Optional.of(GameVersion.V1_7_10), Optional.of(GameVersion.V1_7_10),
+				Optional.of(GameVersion.V1_8_9), Optional.empty())), "servers of 1.7.2, 1.7.10, 1.8.x, and 1.9 should count as "
+				+ "1.7.10, 1.7.10, 1.8.9, and no old server, but count as " + versions);
+		List<String> both = List.of(Features.MOB_MOTION.id(), Features.ENTITY_LERP.id());
+		List<String> one = List.of(Features.ENTITY_LERP.id());
+		check(treatments.stream().map(ViaFabricPlusConnection.Treatment::emulated).toList().equals(List.of(both, both, one, one)),
+				"the movement of mobs should be left to ViaFabricPlus up to 1.7.10, and that of others up to 1.9, but got "
+						+ treatments);
 	}
 
 	/** The old server suggests the 1.8.9 preset, whatever the multiplayer mode says. */

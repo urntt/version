@@ -214,7 +214,7 @@ In singleplayer and LAN worlds, the world follows the host's settings screen ins
 
 ### Old servers with ViaFabricPlus
 
-While ViaFabricPlus connects you to a server of 1.8.x or older, the mod treats that server as one that suggests 1.8.9 for every client feel and server rule feature, so the multiplayer mode does not apply there. You can still decline each suggestion with **Follow Server**.
+While ViaFabricPlus connects you to a server of 1.8.x or older, the mod treats that server as one that suggests how 1.8.9 behaved, or 1.7.10 if the server is older than 1.8, for every client feel and server rule feature, so the multiplayer mode does not apply there. You can still decline each suggestion with **Follow Server**.
 
 ViaFabricPlus already reproduces many of these behaviors itself, such as the velocity cutoff, sneaking, water movement, sword blocking, and most block shapes. The mod leaves those to it on the servers ViaFabricPlus applies them to, so nothing is applied twice, and your own choice for them has no effect there. [docs/behavior.md](docs/behavior.md#viafabricplus) lists them. Everything else, such as the camera, the animations, and the HUD, keeps following the mod.
 
@@ -474,7 +474,7 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 
 ### 用 ViaFabricPlus 连接旧版服务器
 
-用 ViaFabricPlus 连接 1.8.x 或更早版本的服务器时，该模组会把它当作一个建议所有客户端手感和服务端规则类功能都使用 1.8.9 的服务器，所以多人游戏模式在那里不起作用。你仍然可以用**跟随服务器**逐项拒绝建议。
+用 ViaFabricPlus 连接 1.8.x 或更早版本的服务器时，该模组会把它当作一个建议所有客户端手感和服务端规则类功能都和 1.8.9 一样的服务器；比 1.8 更早的服务器则建议和 1.7.10 一样，所以多人游戏模式在那里不起作用。你仍然可以用**跟随服务器**逐项拒绝建议。
 
 ViaFabricPlus 自己已经复刻了其中许多行为，例如小速度归零、潜行、水中的移动、剑格挡和大部分方块的碰撞箱。在 ViaFabricPlus 会应用这些行为的服务器上，该模组会把它们交给 ViaFabricPlus，避免重复生效，你对这些功能的选择在那里也不起作用。[docs/behavior.md](docs/behavior.md#viafabricplus) 列出了这些功能。其余功能（例如视角、动画和 HUD）仍然由该模组控制。
 

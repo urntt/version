@@ -18,7 +18,7 @@ public final class ViaFabricPlusBridge {
 	public interface Target {
 		/**
 		 * The version whose behavior the server ViaFabricPlus connects to expects, when it is one of those the mod
-		 * reproduces: 1.8.9 for servers older than or equal to 1.8.x. Empty for newer servers.
+		 * reproduces: 1.8.9 for servers of 1.8.x, and 1.7.10 for older ones. Empty for newer servers.
 		 */
 		Optional<GameVersion> legacyVersion();
 

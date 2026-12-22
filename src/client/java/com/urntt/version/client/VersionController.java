@@ -28,9 +28,9 @@ import org.jspecify.annotations.Nullable;
  *   <li>The other features follow the player's own version in singleplayer, the server's suggestion on a server with
  *       the mod unless the player declined it, and on a server without the mod the player's own version only where
  *       the multiplayer mode allows that server.</li>
- *   <li>While ViaFabricPlus connects to a server older than or equal to 1.8.x, that server suggests the 1.8.9
- *       preset, and on any server ViaFabricPlus connects to, the features it already emulates follow the current
- *       release, of every kind, so they are not applied twice.</li>
+ *   <li>While ViaFabricPlus connects to a server older than or equal to 1.8.x, that server suggests the preset of
+ *       1.8.9, or of 1.7.10 if it is older than 1.8, and on any server ViaFabricPlus connects to, the features it
+ *       already emulates follow the current release, of every kind, so they are not applied twice.</li>
  * </ul>
  */
 public final class VersionController {

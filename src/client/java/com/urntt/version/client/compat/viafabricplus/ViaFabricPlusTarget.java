@@ -13,12 +13,14 @@ import java.util.Optional;
 
 /**
  * Reads ViaFabricPlus's target version, and knows which features ViaFabricPlus 5.2.1 already emulates for it. Each
- * entry is the newest target ViaFabricPlus emulates the feature's 1.8.9 behavior for, as its version checks in
- * {@code injection.mixin.features} show; {@code docs/behavior.md} lists the mixins.
+ * entry is the newest target ViaFabricPlus emulates the feature's old behavior for, as its version checks in
+ * {@code injection.mixin.features} show; {@code docs/behavior.md} lists the mixins. It leaves out {@code CARPET_SHAPE},
+ * because ViaFabricPlus only flattens carpets, to the same height as the mod, and not cakes.
  */
 final class ViaFabricPlusTarget implements ViaFabricPlusBridge.Target {
-	/** The newest target that still expects 1.8.9's behavior. */
-	private static final ProtocolVersion LEGACY = ProtocolVersion.v1_8;
+	/** The newest targets that still expect 1.7.10's and 1.8.9's behavior: 1.7.6 to 1.7.10, and 1.8.x. */
+	private static final ProtocolVersion NEWEST_1_7 = ProtocolVersion.v1_7_6;
+	private static final ProtocolVersion NEWEST_1_8 = ProtocolVersion.v1_8;
 
 	private static final Map<Feature, ProtocolVersion> EMULATED = Map.ofEntries(
 			entry(Features.VELOCITY_CUTOFF, ProtocolVersion.v1_8),
@@ -64,14 +66,20 @@ final class ViaFabricPlusTarget implements ViaFabricPlusBridge.Target {
 			entry(Features.USE_SWING, ProtocolVersion.v1_14_4),
 			entry(Features.DROP_SWING, ProtocolVersion.v1_14_4),
 			entry(Features.RECIPE_BOOK, ProtocolVersion.v1_11_1),
+			entry(Features.ENTITY_LERP, ProtocolVersion.v26_2),
 			// For servers older than 1.8, ViaFabricPlus emulates those versions' own rules here.
 			entry(Features.MINING_FATIGUE, ProtocolVersion.v1_7_6),
-			entry(Features.MINING_WHILE_USING, ProtocolVersion.v1_7_6));
+			entry(Features.MINING_WHILE_USING, ProtocolVersion.v1_7_6),
+			entry(Features.MISS_DELAY, ProtocolVersion.v1_7_6),
+			entry(Features.MOB_MOTION, ProtocolVersion.v1_7_6));
 
 	@Override
 	public Optional<GameVersion> legacyVersion() {
-		return ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(LEGACY) ? Optional.of(GameVersion.V1_8_9)
-				: Optional.empty();
+		ProtocolVersion target = ViaFabricPlus.api().targetVersion();
+		if (target.olderThanOrEqualTo(NEWEST_1_7)) {
+			return Optional.of(GameVersion.V1_7_10);
+		}
+		return target.olderThanOrEqualTo(NEWEST_1_8) ? Optional.of(GameVersion.V1_8_9) : Optional.empty();
 	}
 
 	@Override

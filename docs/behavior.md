@@ -171,7 +171,7 @@ A shape is a server rule: the server applies its own version to every entity, an
 
 ## ViaFabricPlus
 
-ViaFabricPlus reproduces behaviors of the version of the server it connects to. While its target version is one it reproduces a feature's 1.8.9 behavior for, the mod leaves the feature to it and applies the current release, whatever the player chose, so that nothing is applied twice. This was read in the decompiled code of ViaFabricPlus 5.2.1 (`injection.mixin.features`); the list is `ViaFabricPlusTarget`, and has to be checked again with each new version of ViaFabricPlus. While its target is 1.8.x or older, the mod also takes the 1.8.9 preset as the server's suggestion.
+ViaFabricPlus reproduces behaviors of the version of the server it connects to. While its target version is one it reproduces a feature's old behavior for, the mod leaves the feature to it and applies the current release, whatever the player chose, so that nothing is applied twice. This was read in the decompiled code of ViaFabricPlus 5.2.1 (`injection.mixin.features`); the list is `ViaFabricPlusTarget`, and has to be checked again with each new version of ViaFabricPlus. While its target is 1.8.x, the mod also takes the 1.8.9 preset as the server's suggestion, and the 1.7.10 preset while it is older than 1.8.
 
 | Features left to ViaFabricPlus | Up to target | Its code |
 | --- | --- | --- |
@@ -198,7 +198,8 @@ ViaFabricPlus reproduces behaviors of the version of the server it connects to. 
 | End portal frame, brewing stand, cauldron, hopper, and anvil shape | 1.12.2 | `v1_12_2.block` |
 | Swing on use, swing on drop | 1.14.4 | `v1_14_4.MixinMinecraft`, `v1_14_4.MixinFishingRodItem`, `v1_15.MixinMultiPlayerGameMode`, `v1_15_2.MixinLivingEntity` |
 | Sneaking bodies, recipe book | 1.11.2 | `v1_11_1.MixinAvatarRenderer`, `v1_11_1.screen.MixinScreen` |
-| Mining fatigue, mining while using items | 1.7.10 | `v1_7_6` |
+| Movement of others | 26.2 | `v26_2.entity.MixinLivingEntity` |
+| Mining fatigue, mining while using items, delay after a miss, mob movement | 1.7.10 | `v1_7_6` |
 
 Some of it differs a little from 1.8.9 and from the mod's own version. The mod still leaves these to ViaFabricPlus, because applying both would be further off:
 
@@ -206,8 +207,11 @@ Some of it differs a little from 1.8.9 and from the mod's own version. The mod s
 - Its step-up is the algorithm of 1.20.6, not 1.8.9's.
 - Blindness stops sprinting.
 - It draws every sneaking player at full height, not only the player's own body.
+- It does not know what was different in 1.7.10 about features it reproduces for 1.8.9: that players only stepped onto blocks up to 0.5 high, that letting go of sneak twice started sprinting, and that other sneaking players were drawn higher.
 
-A test with ViaFabricPlus connects to Mojang's 1.8.9 server and measures a sample of them with the mod's own features left out: the highest jump (1.24919), the sneaking box and eyes (1.8 and 1.54), the offset of the player's own sneaking body (0, not 0.125 as when both raise it), the nine block shapes, the hand after a swing, the swings after a thrown snowball, a cast fishing rod, and the drop key, and blocking with a sword. It also measures one feature that ViaFabricPlus does not reproduce, the creative reach, which follows the server's suggestion until the player declines it.
+Two features are not left to it, although it does a part of them for servers older than 1.8: it flattens carpets, to the same height as Carpets and Cakes, but not cakes, and its setting for the player list, which is off by default, only leaves out the heads and the sorting.
+
+A test with ViaFabricPlus checks what the mod takes servers of 1.7.2, 1.7.10, 1.8.x, and 1.9 for. Then it connects to Mojang's 1.8.9 server and measures a sample of them with the mod's own features left out: the highest jump (1.24919), the sneaking box and eyes (1.8 and 1.54), the offset of the player's own sneaking body (0, not 0.125 as when both raise it), the nine block shapes, the hand after a swing, the swings after a thrown snowball, a cast fishing rod, and the drop key, and blocking with a sword. It also measures one feature that ViaFabricPlus does not reproduce, the creative reach, which follows the server's suggestion until the player declines it.
 
 ViaFabricPlus and the mod change the shapes of some of the same blocks. A block whose class inherits the method that returns its shape is therefore changed in the class that declares the method (`LegacyShapeBlock`): two mods that both add an override to the block's class crash the game or lose one of the two, depending on the load order.
 
