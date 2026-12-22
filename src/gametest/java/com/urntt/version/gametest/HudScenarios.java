@@ -6,9 +6,11 @@ import com.urntt.version.client.mixin.hud.ContainerScreenAccessor;
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -21,6 +23,10 @@ final class HudScenarios {
 	/** Ticks to draw a few frames with the current settings. */
 	private static final int DRAW_TICKS = 3;
 	private static final int NARROW_HEIGHT = 240;
+	private static final String CROSSHAIR_INDICATOR = "hud/crosshair_attack_indicator_";
+	private static final String HOTBAR_INDICATOR = "hud/hotbar_attack_indicator_";
+	/** Longer than an iron sword or spear takes to recover its attack strength. */
+	private static final int ATTACK_RECOVERY_TICKS = 30;
 	/** How close the client's air must come to the server's: it can change by a few ticks' worth meanwhile. */
 	private static final int AIR_SYNC_MARGIN = 10;
 
@@ -39,6 +45,21 @@ final class HudScenarios {
 		SpriteRecorder.clear();
 		context.waitTicks(DRAW_TICKS);
 		return SpriteRecorder.drawnStartingWith(prefix);
+	}
+
+	/**
+	 * What is drawn of the attack indicator, placed as {@code status} chooses, in the next few frames after a hit, with
+	 * {@code item} in the main hand.
+	 */
+	static List<SpriteRecorder.Sprite> attackIndicator(final ClientGameTestContext context, final TestServerContext server,
+			final Item item, final AttackIndicatorStatus status) {
+		server.runCommand("item replace entity @p weapon.mainhand with " + BuiltInRegistries.ITEM.getKey(item));
+		context.waitFor(client -> client.player.getMainHandItem().is(item));
+		context.runOnClient(client -> client.options.attackIndicator().set(status));
+		// Holding another item restarts the attack strength as well, so let it recover before the hit.
+		context.waitTicks(ATTACK_RECOVERY_TICKS);
+		context.runOnClient(client -> client.player.resetAttackStrengthTicker());
+		return drawnStartingWith(context, status == AttackIndicatorStatus.HOTBAR ? HOTBAR_INDICATOR : CROSSHAIR_INDICATOR);
 	}
 
 	static void giveSpeed(final ClientGameTestContext context, final TestServerContext server) {

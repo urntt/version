@@ -60,7 +60,7 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Raw Input | Display | With the current input system, the system's pointer speed and acceleration apply too (Windows and macOS). | Raw input: they do not. |
 | Cinematic Camera Timing | Display | The cinematic camera follows the mouse once per tick, so the view starts turning up to a tick after you move the mouse. | It follows every frame, from the frame you move the mouse in. |
 | Bobbing Timing | Display | View bobbing follows your speed right after you move. | It follows a tick later. |
-| Attack Cooldown | Server rule | No cooldown: every hit deals full damage, however quickly you click. | Quick hits deal less damage. |
+| Attack Cooldown | Server rule | No cooldown and no attack indicator: every hit deals full damage, however quickly you click. | Quick hits deal less damage. |
 | Sweeping | Server rule | Sword hits only hurt the target. | Sword hits on the ground at full strength also hurt the mobs next to the target. |
 | Critical Hits | Server rule | A falling hit is critical even while sprinting. | Not while sprinting, and only at full strength. |
 | Knockback | Server rule | Hits push their target up in the air too; knockback resistance is a chance to ignore a push completely; sprinting and the Knockback enchantment add their push on top, with a little lift, at any attack strength. | Hits only lift a target on the ground; resistance weakens every push; the extra push of sprinting needs full strength. |
@@ -278,7 +278,7 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 原始输入 | 显示 | 使用现在的输入方式时，也会套用系统的指针速度和加速（Windows 和 macOS）。 | 原始输入，不套用。 |
 | 电影视角的时机 | 显示 | 电影视角每刻跟随一次鼠标，所以移动鼠标后最多晚一刻视角才开始转。 | 每帧都跟随，移动鼠标的那一帧就开始转。 |
 | 视角摇晃的时机 | 显示 | 视角摇晃在你移动之后马上跟上速度。 | 晚一刻才跟上。 |
-| 攻击冷却 | 服务端规则 | 没有冷却：不管点得多快，每一下都是满伤害。 | 连续快打时伤害更低。 |
+| 攻击冷却 | 服务端规则 | 没有冷却，也没有蓄力条：不管点得多快，每一下都是满伤害。 | 连续快打时伤害更低。 |
 | 横扫 | 服务端规则 | 剑只伤到目标。 | 在地面上满蓄力时，剑也会伤到目标旁边的生物。 |
 | 暴击 | 服务端规则 | 疾跑时下落攻击也能暴击。 | 疾跑时不能暴击，而且要满蓄力。 |
 | 击退 | 服务端规则 | 在空中被打也会往上飞；击退抗性是完全不被击退的概率；疾跑和击退附魔的额外击退直接叠加，还会往上推一点，而且不要求满蓄力。 | 只有在地面上才会往上推；击退抗性按比例减弱每次击退；疾跑的额外击退要满蓄力。 |

@@ -3,18 +3,23 @@ package com.urntt.version.client.mixin.hud;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.urntt.version.VersionRules;
 import com.urntt.version.feature.Features;
 import com.urntt.version.feature.GameVersion;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.client.AttackIndicatorStatus;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
@@ -26,6 +31,18 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(Hud.class)
 public abstract class HudMixin {
 	private static final Identifier AIR_EMPTY_SPRITE = Identifier.withDefaultNamespace("hud/air_empty");
+
+	@Shadow
+	@Final
+	private Minecraft minecraft;
+
+	@ModifyExpressionValue(method = {"extractCrosshair", "extractItemHotbar"}, at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/client/OptionInstance;get()Ljava/lang/Object;"))
+	private Object version$withoutAttackIndicator(final Object indicator) {
+		return VersionRules.clientIs(Features.ATTACK_COOLDOWN, GameVersion.V1_8_9)
+				&& !this.minecraft.player.getMainHandItem().has(DataComponents.MINIMUM_ATTACK_CHARGE)
+				? AttackIndicatorStatus.OFF : indicator;
+	}
 
 	@WrapMethod(method = "extractEffects")
 	private void version$withoutEffectIcons(final GuiGraphicsExtractor graphics, final Operation<Void> original) {

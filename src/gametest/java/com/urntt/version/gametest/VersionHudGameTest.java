@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -60,6 +61,7 @@ public final class VersionHudGameTest implements FabricClientGameTest {
 
 			checkHudEffects(context, server);
 			checkOffhandSlot(context, server);
+			checkAttackIndicator(context, server);
 			checkRecipeBook(context);
 			checkInventoryEffects(context, server);
 			checkAirBubbles(context, server, base);
@@ -94,6 +96,23 @@ public final class VersionHudGameTest implements FabricClientGameTest {
 		check(current.size() == 1, "with the current hotbar the offhand's slot should be drawn, but " + current);
 		check(old.isEmpty() && stillHeld, "with 1.8.9's hotbar the offhand's slot should not be drawn while the offhand "
 				+ "still holds its item, but " + old);
+	}
+
+	/** The attack cooldown's indicator, in both places the game can draw it, and with an item that has to be charged. */
+	private static void checkAttackIndicator(final ClientGameTestContext context, final TestServerContext server) {
+		for (AttackIndicatorStatus status : List.of(AttackIndicatorStatus.HOTBAR, AttackIndicatorStatus.CROSSHAIR)) {
+			List<SpriteRecorder.Sprite> current = HudScenarios.attackIndicator(context, server, Items.IRON_SWORD, status);
+			setVersion(context, Features.ATTACK_COOLDOWN, GameVersion.V1_8_9);
+			List<SpriteRecorder.Sprite> old = HudScenarios.attackIndicator(context, server, Items.IRON_SWORD, status);
+			List<SpriteRecorder.Sprite> charged = HudScenarios.attackIndicator(context, server, Items.IRON_SPEAR, status);
+			setVersion(context, Features.ATTACK_COOLDOWN, GameVersion.CURRENT);
+			LOGGER.info("The attack indicator ({}) after a sword's hit, current and 1.8.9, and after a spear's with 1.8.9: {}, "
+					+ "{} and {}", status, current, old, charged);
+			check(!current.isEmpty(), "with the current attack cooldown the indicator (" + status + ") should be drawn");
+			check(old.isEmpty(), "without an attack cooldown the indicator (" + status + ") should not be drawn, but " + old);
+			check(!charged.isEmpty(), "a spear still has to be charged, so its indicator (" + status + ") should be drawn");
+		}
+		server.runCommand("item replace entity @p weapon.mainhand with minecraft:air");
 	}
 
 	private static void checkRecipeBook(final ClientGameTestContext context) {

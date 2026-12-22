@@ -43,7 +43,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Targeting Delay: in 1.8.9, the client picked the targeted block and entity along the head's yaw, which only followed the camera once per tick.
 - Mouse Input System: 1.8.9 (LWJGL 2 on Windows) read the cursor while the mouse was captured and put it back in the middle of the window every frame, so the system's pointer settings applied.
 - Raw Input: 1.8.9 had no raw input, so the system's pointer speed and acceleration applied to the mouse.
-- Attack Cooldown: 1.8.9 had no attack cooldown, so every hit dealt full damage.
+- Attack Cooldown: 1.8.9 had no attack cooldown, so every hit dealt full damage and there was no attack indicator.
 - Sweeping: 1.8.9 had no sweeping sword hits.
 - Critical Hits: in 1.8.9, a falling hit was critical while sprinting too.
 - Knockback: in 1.8.9, hits also pushed targets up in the air, knockback resistance was a chance to ignore a push completely, and the extra knockback of sprinting and the Knockback enchantment was added on top with a little lift, at any attack strength.

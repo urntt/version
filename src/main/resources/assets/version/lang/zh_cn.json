@@ -150,7 +150,7 @@
 	"feature.version.raw_input.current": "现在：原始输入，不套用。",
 	"feature.version.attack_cooldown": "攻击冷却",
 	"feature.version.attack_cooldown.description": "攻击伤害是否取决于两次攻击之间等了多久。",
-	"feature.version.attack_cooldown.1.8.9": "1.8.9：没有冷却，每一下都是满伤害。",
+	"feature.version.attack_cooldown.1.8.9": "1.8.9：没有冷却，也没有蓄力条，每一下都是满伤害。",
 	"feature.version.attack_cooldown.current": "现在：连续快打时伤害更低。",
 	"feature.version.sweep": "横扫",
 	"feature.version.sweep.description": "剑的攻击会不会同时伤到目标旁边的生物。",

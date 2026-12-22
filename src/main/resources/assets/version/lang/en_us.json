@@ -150,7 +150,7 @@
 	"feature.version.raw_input.current": "Now: raw input; they do not.",
 	"feature.version.attack_cooldown": "Attack Cooldown",
 	"feature.version.attack_cooldown.description": "Whether a hit's damage depends on waiting between hits.",
-	"feature.version.attack_cooldown.1.8.9": "1.8.9: no cooldown; every hit deals full damage.",
+	"feature.version.attack_cooldown.1.8.9": "1.8.9: no cooldown and no indicator; every hit deals full damage.",
 	"feature.version.attack_cooldown.current": "Now: quick hits deal less damage.",
 	"feature.version.sweep": "Sweeping",
 	"feature.version.sweep.description": "Whether sword hits also hurt mobs next to the target.",
