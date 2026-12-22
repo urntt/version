@@ -6,7 +6,7 @@ English | [中文](#中文)
 
 A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of how the game feels, which Minecraft version it behaves like, and combine the choices freely. The first goal is the feel of Minecraft 1.8.9 on the latest release: movement and poses, the camera and the mouse, attacking, placing and breaking blocks, first-person animations, the HUD, the server's combat and survival rules, block collision shapes, and sounds.
 
-**The mod is under development and has no release yet.** The first feature works; the others are being added one at a time. [docs/behavior.md](docs/behavior.md) lists every difference verified in the code of both versions.
+[docs/behavior.md](docs/behavior.md) lists every difference verified in the code of both versions.
 
 - Every feature can be set on its own to the behavior of 1.8.9 or of the current release, and presets set all of them at once.
 - Everything starts on the current release's behavior, so installing the mod changes nothing until you choose.
@@ -133,7 +133,7 @@ With urntt's [sprint](https://github.com/urntt/sprint) mod installed, its settin
 ## Installation
 
 1. Install [Fabric Loader](https://fabricmc.net/use/) and [Fabric API](https://modrinth.com/mod/fabric-api).
-2. Download the jar from this repository's [Releases](https://github.com/urntt/version/releases) page once there is one. Each release supports a single Minecraft version, shown after the `+` in its version number. For example, `1.0.0+26.4.1` is for Minecraft 26.4.1.
+2. Download the jar from this repository's [Releases](https://github.com/urntt/version/releases) page. Each release supports a single Minecraft version, shown after the `+` in its version number. For example, `1.0.0+26.4.1` is for Minecraft 26.4.1.
 3. Put the jar into your `.minecraft/mods` folder. To let a server apply and suggest versions, also put it, with Fabric API, into the server's `mods` folder.
 
 These mods are optional:
@@ -230,7 +230,7 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 
 一个 Minecraft: Java Edition 的 Fabric 模组。游戏手感的每一部分都可以单独选择按哪个 Minecraft 版本的样子运行，并且可以自由组合。第一个目标是在最新版里还原 Minecraft 1.8.9 的手感，包括移动与姿态、视角与鼠标、攻击、放置和挖掘方块、第一人称动画、HUD、服务器的战斗与生存规则、方块碰撞箱和音效。
 
-**该模组仍在开发中，尚未发布。** 第一项功能已经可用，其余的会逐项加入。[docs/behavior.md](docs/behavior.md) 列出了在两个版本的代码里核实过的每一处差异。
+[docs/behavior.md](docs/behavior.md) 列出了在两个版本的代码里核实过的每一处差异。
 
 - 每项功能都可以单独设为 1.8.9 或当前版本的行为，预设可以一次设置全部功能。
 - 所有功能默认都是当前版本的行为，装上模组后，在你选择之前什么都不会改变。
@@ -357,7 +357,7 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 ## 安装
 
 1. 安装 [Fabric Loader](https://fabricmc.net/use/) 和 [Fabric API](https://modrinth.com/mod/fabric-api)。
-2. 发布后，从仓库的[发布页](https://github.com/urntt/version/releases)下载模组。每个模组版本都支持一个特定的 Minecraft 版本（模组版本号中加号后面那部分就对应这个版本的模组支持的 Minecraft 版本，比如模组版本 `1.0.0+26.4.1` 对应 Minecraft 26.4.1）。
+2. 从仓库的[发布页](https://github.com/urntt/version/releases)下载模组。每个模组版本都支持一个特定的 Minecraft 版本（模组版本号中加号后面那部分就对应这个版本的模组支持的 Minecraft 版本，比如模组版本 `1.0.0+26.4.1` 对应 Minecraft 26.4.1）。
 3. 将下载的模组 jar 放进 `.minecraft/mods` 文件夹。如果想让服务器应用并建议版本，也把它和 Fabric API 一起放进服务器的 `mods` 文件夹。
 
 以下模组可选安装：
