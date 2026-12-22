@@ -5,7 +5,9 @@
 	"mixins": [
 		"block.AbstractCauldronBlockMixin",
 		"block.AnvilBlockMixin",
+		"block.BlockBehaviourMixin",
 		"block.BrewingStandBlockMixin",
+		"block.CrossCollisionBlockMixin",
 		"block.EndPortalFrameBlockMixin",
 		"block.FarmlandBlockMixin",
 		"block.HopperBlockMixin",

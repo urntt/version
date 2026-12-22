@@ -1,15 +1,16 @@
 package com.urntt.version.mixin.block;
 
+import com.urntt.version.block.LegacyShapeBlock;
 import com.urntt.version.block.LegacyShapes;
 import com.urntt.version.feature.Features;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.CrossCollisionBlock;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
-import net.minecraft.world.level.block.CrossCollisionBlock;
-import net.minecraft.world.level.block.IronBarsBlock;
 
 /**
  * {@link Features#PANE_SHAPE}, for glass panes and iron bars (and every other block made of {@code IronBarsBlock}):
@@ -17,27 +18,22 @@ import net.minecraft.world.level.block.IronBarsBlock;
  * {@link LegacyShapes#paneOutline}). The connections themselves stay the current game's.
  */
 @Mixin(IronBarsBlock.class)
-public abstract class IronBarsBlockMixin extends CrossCollisionBlock {
-	private IronBarsBlockMixin(final Properties properties) {
-		super(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, properties);
+public abstract class IronBarsBlockMixin implements LegacyShapeBlock {
+	@Override
+	public @Nullable VoxelShape version$legacyCollision(final BlockState state, final BlockGetter level,
+			final CollisionContext context) {
+		return LegacyShapes.applies(Features.PANE_SHAPE, level, context)
+				? LegacyShapes.paneCollision(state.getValue(CrossCollisionBlock.NORTH), state.getValue(CrossCollisionBlock.SOUTH),
+						state.getValue(CrossCollisionBlock.WEST), state.getValue(CrossCollisionBlock.EAST))
+				: null;
 	}
 
 	@Override
-	protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos,
+	public @Nullable VoxelShape version$legacyInheritedOutline(final BlockState state, final BlockGetter level,
 			final CollisionContext context) {
-		if (LegacyShapes.applies(Features.PANE_SHAPE, level, context)) {
-			return LegacyShapes.paneOutline(state.getValue(NORTH), state.getValue(SOUTH), state.getValue(WEST), state.getValue(EAST));
-		}
-		return super.getShape(state, level, pos, context);
-	}
-
-	@Override
-	protected VoxelShape getCollisionShape(final BlockState state, final BlockGetter level, final BlockPos pos,
-			final CollisionContext context) {
-		if (LegacyShapes.applies(Features.PANE_SHAPE, level, context)) {
-			return LegacyShapes.paneCollision(state.getValue(NORTH), state.getValue(SOUTH), state.getValue(WEST),
-					state.getValue(EAST));
-		}
-		return super.getCollisionShape(state, level, pos, context);
+		return LegacyShapes.applies(Features.PANE_SHAPE, level, context)
+				? LegacyShapes.paneOutline(state.getValue(CrossCollisionBlock.NORTH), state.getValue(CrossCollisionBlock.SOUTH),
+						state.getValue(CrossCollisionBlock.WEST), state.getValue(CrossCollisionBlock.EAST))
+				: null;
 	}
 }
