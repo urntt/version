@@ -34,6 +34,7 @@ import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The shimmer of enchanted items and armor in the older versions ({@code ItemRenderer.renderEnchantmentGlint} and
@@ -78,7 +79,7 @@ public final class LegacyGlint {
 	private static final double SECOND_ARMOR_SPEED = 0.08;
 	private static final double MILLIS_PER_TICK = 50.0;
 
-	private static final Look ITEM_1_8_9 = Look.item("item_1_8_9", 1, brightness -> squared(1.0F * brightness),
+	private static final Look ITEM_1_8_9 = Look.item("item_1_8_9", 1, LegacyGlint::squared,
 			() -> turned(FIRST_MILLIS, 1.0F, FIRST_ANGLE, ITEM_SCALE_1_8_9),
 			() -> turned(SECOND_MILLIS, -1.0F, SECOND_ANGLE, ITEM_SCALE_1_8_9));
 	private static final Look ITEM_1_7_10 = Look.item("item_1_7_10", 1, brightness -> squared(DIM * brightness),
@@ -128,7 +129,8 @@ public final class LegacyGlint {
 		}
 	}
 
-	private static Look look(final ItemFeatureRenderer.Submit item) {
+	/** The glint chosen for this item, or {@code null} for the current one. */
+	private static @Nullable Look look(final ItemFeatureRenderer.Submit item) {
 		GameVersion version = VersionRules.client(Features.GLINT);
 		if (version == GameVersion.V1_8_9) {
 			return ITEM_1_8_9;

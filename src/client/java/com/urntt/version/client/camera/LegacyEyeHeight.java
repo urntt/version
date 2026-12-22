@@ -26,7 +26,12 @@ public final class LegacyEyeHeight {
 	/** Called at the end of each client tick, after the player's own tick changed the eye height. */
 	public static void tick(final Minecraft client) {
 		Entity entity = client.getCameraEntity();
-		if (client.isPaused() || entity == null) {
+		if (entity == null) {
+			// Outside a world; keeping the entity would keep the whole world it was in.
+			followed = null;
+			return;
+		}
+		if (client.isPaused()) {
 			return;
 		}
 		float height = entity.getEyeHeight();
