@@ -16,17 +16,17 @@ public abstract class InputConstantsMixin {
 	@WrapMethod(method = "grabMouse")
 	private static void version$grabMouse(final Window window, final double xpos, final double ypos, final Operation<Void> original) {
 		LegacyMouse.applySystemScale();
-		if (LegacyMouse.wantsWarping()) {
-			LegacyMouse.grab(window.handle(), xpos, ypos);
+		if (LegacyMouse.wantsGrab(window)) {
+			LegacyMouse.grab(window);
 			return;
 		}
-		LegacyMouse.ungrab(window.handle());
+		LegacyMouse.ungrab(window);
 		original.call(window, xpos, ypos);
 	}
 
 	@WrapMethod(method = "releaseMouse")
 	private static void version$releaseMouse(final Window window, final double xpos, final double ypos, final Operation<Void> original) {
-		LegacyMouse.ungrab(window.handle());
+		LegacyMouse.ungrab(window);
 		original.call(window, xpos, ypos);
 	}
 }

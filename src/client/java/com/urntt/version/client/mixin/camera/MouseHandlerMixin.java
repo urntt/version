@@ -1,9 +1,8 @@
 package com.urntt.version.client.mixin.camera;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.blaze3d.platform.Window;
 import com.urntt.version.client.camera.LegacyCinematicCamera;
 import com.urntt.version.client.mouse.LegacyMouse;
 import net.minecraft.client.Minecraft;
@@ -12,15 +11,16 @@ import net.minecraft.util.SmoothDouble;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * The movement side of {@link LegacyMouse}. While the mouse is grabbed, vanilla adds up the relative movement SDL
- * reports; during 1.8.9's grab it adds up the changes of the cursor's position instead, as it does while the mouse is
- * free, and after each frame's turn it moves the cursor back to the window's center. If the feature changes while the
- * mouse is grabbed, it grabs the mouse again the other way. The system scale hint follows its feature every frame.
+ * The movement side of {@link LegacyMouse}. While the mouse is grabbed, vanilla adds up the movement SDL's move events
+ * report; during 1.8.9's grab the events are ignored, and each frame takes the cursor's movement right before it turns
+ * the player. If the feature changes while the mouse is grabbed, it grabs the mouse again the other way. The system
+ * scale hint follows its feature every frame.
  *
  * <p>It also turns the view with {@link LegacyCinematicCamera} instead of vanilla's smoothing while the cinematic
  * camera follows 1.8.9.
@@ -31,36 +31,43 @@ public abstract class MouseHandlerMixin {
 	@Final
 	private Minecraft minecraft;
 	@Shadow
-	private double xpos;
+	private double accumulatedDX;
 	@Shadow
-	private double ypos;
+	private double accumulatedDY;
 	@Shadow
 	private boolean mouseGrabbed;
 
 	@Shadow
 	public abstract void refreshMouseState();
 
-	@ModifyExpressionValue(method = "onMove",
-			at = @At(value = "FIELD", target = "Lnet/minecraft/client/MouseHandler;mouseGrabbed:Z", ordinal = 0))
-	private boolean version$cursorDeltas(final boolean grabbed) {
-		return grabbed && !LegacyMouse.isWarping();
+	@WrapMethod(method = "onMove")
+	private void version$ignoreMoveEvents(final long handle, final double xpos, final double ypos, final double xrel,
+			final double yrel, final Operation<Void> original) {
+		if (!this.version$hasLegacyGrab()) {
+			original.call(handle, xpos, ypos, xrel, yrel);
+		}
+	}
+
+	@Inject(method = "handleAccumulatedMovement", at = @At("HEAD"))
+	private void version$readCursor(final CallbackInfo info) {
+		if (this.version$hasLegacyGrab()) {
+			LegacyMouse.Point movement = LegacyMouse.takeMovement(this.minecraft.getWindow());
+			this.accumulatedDX += movement.x();
+			this.accumulatedDY += movement.y();
+		}
 	}
 
 	@Inject(method = "handleAccumulatedMovement", at = @At("TAIL"))
-	private void version$afterTurn(final CallbackInfo info) {
+	private void version$followFeatures(final CallbackInfo info) {
 		LegacyMouse.applySystemScale();
-		if (!this.mouseGrabbed) {
-			return;
-		}
-		if (LegacyMouse.wantsWarping() != LegacyMouse.isWarping()) {
+		if (this.mouseGrabbed && LegacyMouse.wantsGrab(this.minecraft.getWindow()) != LegacyMouse.isGrabbed()) {
 			this.refreshMouseState();
 		}
-		if (LegacyMouse.isWarping()) {
-			Window window = this.minecraft.getWindow();
-			this.xpos = window.getScreenWidth() / 2.0;
-			this.ypos = window.getScreenHeight() / 2.0;
-			LegacyMouse.recenter(window.handle(), this.xpos, this.ypos);
-		}
+	}
+
+	@Unique
+	private boolean version$hasLegacyGrab() {
+		return this.mouseGrabbed && LegacyMouse.isGrabbed();
 	}
 
 	@Inject(method = "turnPlayer", at = @At("HEAD"))

@@ -16,6 +16,8 @@ import net.minecraft.world.phys.HitResult;
 /** Measures the camera features in a singleplayer world, each in both of its versions. */
 @SuppressWarnings("UnstableApiUsage")
 public final class VersionCameraGameTest implements FabricClientGameTest {
+	/** How exactly a turn must match the mouse's movement, in degrees. */
+	private static final double TURN_TOLERANCE = 1.0E-3;
 	/** How far a value read back may be from the one expected, for angles in degrees and heights in blocks. */
 	private static final double TOLERANCE = 1.0E-4;
 	/** Degrees of yaw per unit of turn ({@code Entity.turn}). */
@@ -139,24 +141,29 @@ public final class VersionCameraGameTest implements FabricClientGameTest {
 	}
 
 	private static void checkMouseInput(final ClientGameTestContext context) {
-		CameraScenarios.Grab current = CameraScenarios.grabAndMove(context);
-		LOGGER.info("Grabbing the mouse and moving it with the current input system: {}", current);
+		CameraScenarios.EventTurn current = CameraScenarios.turnByEvent(context);
+		LOGGER.info("Grabbing the mouse and handling a move event with the current input system: {}", current);
 		// Fabric's client game tests cancel vanilla's grab, so that a test run does not take the developer's mouse; the
 		// relative mode it would turn on cannot be seen here. 1.8.9's grab is the mod's own and runs.
-		check(!current.kept() && !current.hidden(), "the current input system should not use 1.8.9's grab, but " + current);
-		check(current.added() == CameraScenarios.RELATIVE_PIXELS, "the current input system should add up the relative movement, but " + current);
-		check(current.offCenter() == CameraScenarios.MOVED_PIXELS, "the current input system should not move the cursor back, but " + current);
+		check(!current.grab().kept() && !current.grab().hidden(), "the current input system should not use 1.8.9's grab, but "
+				+ current);
+		double perPixel = current.turned() / CameraScenarios.RELATIVE_PIXELS;
+		check(perPixel > 0.0, "the current input system should turn by the event's relative movement, but " + current);
 
 		setVersion(context, Features.MOUSE_INPUT, GameVersion.V1_8_9);
-		CameraScenarios.Grab old = CameraScenarios.grabAndMove(context);
-		LOGGER.info("Grabbing the mouse and moving it with 1.8.9's input system: {}", old);
-		check(!old.relative() && old.kept() && old.hidden(), "1.8.9's input system should keep a hidden cursor in the window "
-				+ "without relative mode, but " + old);
-		check(old.added() == CameraScenarios.MOVED_PIXELS, "1.8.9's input system should add up the cursor's movement, but " + old);
-		check(old.offCenter() == 0.0, "1.8.9's input system should move the cursor back to the center after the turn, but " + old);
-		double ratio = old.turned() / current.turned();
-		check(Math.abs(ratio - CameraScenarios.MOVED_PIXELS / CameraScenarios.RELATIVE_PIXELS) < 1.0E-3,
-				"both input systems should turn by the movement they read, but turned " + current.turned() + " and " + old.turned());
+		CameraScenarios.CursorTurn old = CameraScenarios.turnByCursor(context);
+		LOGGER.info("Grabbing the mouse and moving the cursor without events with 1.8.9's input system: {}", old);
+		check(!old.grab().relative() && old.grab().kept() && old.grab().hidden(), "1.8.9's input system should keep a hidden "
+				+ "cursor in the window without relative mode, but " + old);
+		double expected = CameraScenarios.MOVED_PIXELS * perPixel;
+		check(Math.abs(old.right() - expected) < TURN_TOLERANCE && Math.abs(old.left() + expected) < TURN_TOLERANCE,
+				"1.8.9's input system should turn by the cursor's whole movement in the frame after it, " + expected
+						+ " degrees each way, but " + old);
+		check(old.offRestAfter() == 0.0, "1.8.9's input system should move the cursor back after the turn, but " + old);
+		check(old.lateEvent() == 0.0, "1.8.9's input system should not turn again by a late event, but " + old);
+		check(old.unfocused() == 0.0 && old.offRestUnfocused() == CameraScenarios.MOVED_PIXELS && old.refocused() == 0.0,
+				"1.8.9's input system should leave the cursor alone while the window is not focused, and not turn by where it "
+						+ "went, but " + old);
 		setVersion(context, Features.MOUSE_INPUT, GameVersion.CURRENT);
 	}
 

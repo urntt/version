@@ -4,7 +4,7 @@ import net.minecraft.client.MouseHandler;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-/** Test only: puts the mouse handler in the grabbed state and reads what it added up from a move. */
+/** Test only: puts the mouse handler in the grabbed state, ready to read the next move. */
 @Mixin(MouseHandler.class)
 public interface MouseHandlerAccessor {
 	@Accessor("mouseGrabbed")
@@ -12,16 +12,4 @@ public interface MouseHandlerAccessor {
 
 	@Accessor("ignoreFirstMove")
 	void versionTest$setIgnoreFirstMove(boolean ignore);
-
-	@Accessor("xpos")
-	double versionTest$getXpos();
-
-	@Accessor("xpos")
-	void versionTest$setXpos(double xpos);
-
-	@Accessor("ypos")
-	void versionTest$setYpos(double ypos);
-
-	@Accessor("accumulatedDX")
-	double versionTest$getAccumulatedDX();
 }
