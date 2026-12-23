@@ -121,6 +121,8 @@ public final class VersionClientGameTest implements FabricClientGameTest {
 		Feature cutoff = Features.VELOCITY_CUTOFF;
 		context.runOnClient(client -> OneConfigScreens.set(OneConfigBridge.versionProperty(cutoff), GameVersion.V1_8_9.id()));
 		check(oneConfig(context).choices().get(cutoff) == GameVersion.V1_8_9, "OneConfig's drop-down should set the cutoff");
+		context.runOnClient(client -> check(oneConfigChoices() == oneConfigChoices(),
+				"OneConfig's choices should be kept while no setting changes, because every frame asks for them many times"));
 		checkApex(context, APEX_1_8_9, "with 1.8.9's cutoff chosen in OneConfig");
 		check(server.computeOnServer(minecraft -> ServerRules.version(cutoff)) == GameVersion.V1_8_9,
 				"the integrated server should follow the cutoff chosen in OneConfig");
@@ -169,6 +171,10 @@ public final class VersionClientGameTest implements FabricClientGameTest {
 		VersionValues restored = context.computeOnClient(client -> VersionValues.copyOf(OneConfigBridge.settings().orElseThrow()));
 		check(restored.equals(VersionValues.ONECONFIG_DEFAULTS), "OneConfig's defaults should be restored, was " + restored);
 		configure(context, config -> config.setMode(ConfigMode.CUSTOM));
+	}
+
+	private static Choices oneConfigChoices() {
+		return OneConfigBridge.settings().orElseThrow().choices();
 	}
 
 	private static EditableSettings oneConfig(final ClientGameTestContext context) {

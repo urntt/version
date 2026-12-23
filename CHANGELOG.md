@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Sprint: Time Limit: in 1.7.10 and 1.8.9, sprinting ended after 30 seconds unless the sprint key was held.
 
+### Fixed
+
+- The client put the settings of every feature together again each time it looked up the version of one, and on servers also compared the server list, many times in every frame, which cost frame rate. It now does so only when a setting or the server changes.
+
 ## [1.1.0+26.4.1] - 2026-12-23
 
 ### Added

@@ -48,6 +48,9 @@ public final class VersionOneConfig extends Config implements EditableSettings {
 	private static final String BUTTON_TEXT = "text";
 	private static final String BUTTON_ACTION = "runnable";
 
+	/** The chosen versions, or {@code null} after a change: every frame asks for them many times. */
+	private volatile @Nullable Choices choices;
+
 	public VersionOneConfig() {
 		super(OneConfigBridge.CONFIG_FILE_NAME, "/assets/version/icon.png", VersionMod.MOD_ID, Config.Category.UTILITY);
 	}
@@ -92,16 +95,18 @@ public final class VersionOneConfig extends Config implements EditableSettings {
 
 	@Override
 	protected void onInitialized(final Tree tree) {
-		followChanges(tree);
+		this.choices = null;
+		this.followChanges(tree);
 	}
 
 	/** Changes from OneConfig's page, its card, or a profile reach the mod as its own settings' changes do. */
-	private static void followChanges(final Tree tree) {
+	private void followChanges(final Tree tree) {
 		tree.onAll((id, node) -> {
 			if (node instanceof Tree group) {
-				followChanges(group);
+				this.followChanges(group);
 			} else if (node instanceof Property<?> property) {
 				property.addCallback(value -> {
+					this.choices = null;
 					OneConfigBridge.changed();
 					return false;
 				});
@@ -127,6 +132,15 @@ public final class VersionOneConfig extends Config implements EditableSettings {
 
 	@Override
 	public Choices choices() {
+		Choices choices = this.choices;
+		if (choices == null) {
+			choices = this.readChoices();
+			this.choices = choices;
+		}
+		return choices;
+	}
+
+	private Choices readChoices() {
 		Map<Feature, GameVersion> versions = new LinkedHashMap<>();
 		for (Feature feature : Features.ALL) {
 			if (this.value(versionPath(feature)) instanceof String id) {

@@ -64,6 +64,10 @@ public final class VersionController {
 	/** The versions the server suggested, or {@code null} while the server has not shown that it has the mod. */
 	private @Nullable Choices suggestions;
 	private boolean worldJoinedSinceStart = false;
+	/** The rules and the server {@link #allowed} was decided for; every frame asks many times. */
+	private @Nullable SceneRules decidedRules;
+	private Scene decidedServer = Scene.NONE;
+	private boolean allowed;
 
 	/**
 	 * @param settings the settings that apply right now
@@ -216,11 +220,19 @@ public final class VersionController {
 
 	private boolean allowsServerWithoutMod(final VersionSettings settings, final Scene.Multiplayer server) {
 		SceneRules rules = settings.sceneRules();
-		return rules == null || switch (rules.multiplayerMode()) {
-			case DISABLED -> false;
-			case WHITELIST -> isListed(rules.servers(), server.address());
-			case BLACKLIST -> !isListed(rules.servers(), server.address());
-		};
+		if (rules == null) {
+			return true;
+		}
+		if (rules != this.decidedRules || server != this.decidedServer) {
+			this.allowed = switch (rules.multiplayerMode()) {
+				case DISABLED -> false;
+				case WHITELIST -> isListed(rules.servers(), server.address());
+				case BLACKLIST -> !isListed(rules.servers(), server.address());
+			};
+			this.decidedRules = rules;
+			this.decidedServer = server;
+		}
+		return this.allowed;
 	}
 
 	private static boolean isListed(final List<String> servers, final @Nullable String address) {

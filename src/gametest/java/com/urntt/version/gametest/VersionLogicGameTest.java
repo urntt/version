@@ -126,6 +126,9 @@ public final class VersionLogicGameTest implements FabricClientGameTest {
 		expect(controller, GameVersion.V1_8_9, GameVersion.CURRENT, GameVersion.CURRENT, "on a blacklisted server");
 		settings.set(new VersionValues(true, withMode(MultiplayerMode.BLACKLIST, "other.example.com"), ALL_OLD, Set.of(), false));
 		expect(controller, GameVersion.V1_8_9, GameVersion.V1_8_9, GameVersion.V1_8_9, "on a server not in the blacklist");
+		controller.onJoin(Scene.multiplayer("other.example.com"));
+		expect(controller, GameVersion.V1_8_9, GameVersion.CURRENT, GameVersion.CURRENT,
+				"after moving to a blacklisted server with the same settings");
 
 		settings.set(old);
 		controller.setSuggestions(Choices.of(Map.of(SERVER_RULE, GameVersion.V1_8_9)));
@@ -318,7 +321,15 @@ public final class VersionLogicGameTest implements FabricClientGameTest {
 			check(read.multiplayerMode() == SceneRules.DEFAULTS.multiplayerMode(), "an unknown multiplayer mode is the default");
 			check(read.servers().equals(List.of("mc.example.com")), "the server list is tidied, was " + read.servers());
 
+			// Every frame asks for the choices many times, so they are only built when a setting changes.
+			check(read.choices() == read.choices() && read.sceneRules() == read.sceneRules(),
+					"the choices and scene rules are kept while no setting changes");
+			read.setMultiplayerMode(MultiplayerMode.WHITELIST);
+			check(read.sceneRules().multiplayerMode() == MultiplayerMode.WHITELIST, "the scene rules follow a changed mode");
+			read.setVersion(Features.STEP_UP, GameVersion.V1_8_9);
+			check(read.choices().get(Features.STEP_UP) == GameVersion.V1_8_9, "the choices follow a changed version");
 			read.applyPreset(GameVersion.CURRENT);
+			check(read.choices().equals(Choices.CURRENT), "the choices follow a preset, were " + read.choices());
 			VersionConfig reread = VersionConfig.load(path);
 			check(reread.choices().equals(Choices.CURRENT), "a preset is saved");
 			check(!reread.followsServer(Features.VELOCITY_CUTOFF), "a preset leaves follow server alone");

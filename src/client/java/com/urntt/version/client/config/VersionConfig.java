@@ -32,12 +32,18 @@ public final class VersionConfig implements EditableSettings {
 
 	private final Path path;
 	private final Settings settings;
+	/** The chosen versions, rebuilt on every change: every frame asks for them many times. */
+	private Choices choices;
+	/** The scene rules, rebuilt like {@link #choices}. */
+	private SceneRules sceneRules;
 	private Runnable changeListener = () -> {
 	};
 
 	private VersionConfig(final Path path, final Settings settings) {
 		this.path = path;
 		this.settings = settings;
+		this.choices = readChoices(settings);
+		this.sceneRules = readSceneRules(settings);
 	}
 
 	/**
@@ -138,9 +144,13 @@ public final class VersionConfig implements EditableSettings {
 
 	@Override
 	public Choices choices() {
+		return this.choices;
+	}
+
+	private static Choices readChoices(final Settings settings) {
 		Map<Feature, GameVersion> versions = new LinkedHashMap<>();
 		for (Feature feature : Features.ALL) {
-			FeatureSetting setting = this.settings.features.get(feature.id());
+			FeatureSetting setting = settings.features.get(feature.id());
 			if (setting != null && setting.version != null) {
 				GameVersion.byId(setting.version).ifPresent(version -> versions.put(feature, version));
 			}
@@ -185,7 +195,10 @@ public final class VersionConfig implements EditableSettings {
 
 	@Override
 	public SceneRules sceneRules() {
-		Settings s = this.settings;
+		return this.sceneRules;
+	}
+
+	private static SceneRules readSceneRules(final Settings s) {
 		return new SceneRules(s.singleplayerDefault, s.multiplayerDefault, s.resetOnWorldExit, s.resetOnGameExit,
 				s.multiplayerMode, s.servers);
 	}
@@ -235,6 +248,8 @@ public final class VersionConfig implements EditableSettings {
 	}
 
 	private void save() {
+		this.choices = readChoices(this.settings);
+		this.sceneRules = readSceneRules(this.settings);
 		this.write();
 		this.changeListener.run();
 	}
