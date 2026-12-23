@@ -35,6 +35,9 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 	private static final float FALL_DAMAGE_THROUGH_WATER = 8.0F;
 	/** The current game's fall damage from 13.5 blocks: the fall distance less 3 blocks, rounded down. */
 	private static final float FALL_DAMAGE_PAST_COBWEB = 10.0F;
+	/** How long 1.8.9's sprint lasted, and how much of that is left when the tests watch its end. */
+	private static final int SPRINT_TICKS_1_8_9 = 600;
+	private static final int TICKS_LEFT = 3;
 	/** What sneaking leaves of the input. */
 	private static final double SNEAKING_INPUT = 0.3;
 	/** What one soul sand block multiplies the horizontal speed by. */
@@ -62,6 +65,7 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 			checkSprintBlindWater(context, server, base);
 			checkSprintStart(context, server, base);
 			checkFlySprint(context, server, base);
+			checkSprintLimit(context, server, base);
 			checkSneakSlowdown(context, server, base);
 			checkSneakingShape(context, server);
 			checkSneakingGap(context, server, base);
@@ -272,6 +276,26 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 		check(Math.abs(current / old - 2.0) < 0.01, "sprinting should double the flying speed now but not in 1.7.10, but was "
 				+ current + " and " + old);
 		setVersion(context, Features.FLY_SPRINT, GameVersion.CURRENT);
+	}
+
+	private static void checkSprintLimit(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		int current = SprintScenarios.sprintingAtLimit(context, server, base, TICKS_LEFT, false);
+		setVersion(context, Features.SPRINT_LIMIT, GameVersion.V1_8_9);
+		int length = SprintScenarios.sprintLength(context, server, base, SPRINT_TICKS_1_8_9 + 20);
+		int old = SprintScenarios.sprintingAtLimit(context, server, base, TICKS_LEFT, false);
+		int withKey = SprintScenarios.sprintingAtLimit(context, server, base, TICKS_LEFT, true);
+		int swimming = FluidScenarios.swimmingAtLimit(context, server, base, TICKS_LEFT);
+		setVersion(context, Features.SPRINT_LIMIT, GameVersion.CURRENT);
+		LOGGER.info("A sprint of 1.8.9 lasts {} ticks. Of {} ticks from {} before the end of the time, the player sprints {} now, {} with "
+				+ "1.8.9, {} with the sprint key held, and {} while swimming", length, SprintScenarios.WATCHED_TICKS, TICKS_LEFT, current,
+				old, withKey, swimming);
+		check(length == SPRINT_TICKS_1_8_9, "a sprint of 1.8.9 should last " + SPRINT_TICKS_1_8_9 + " ticks, but lasted " + length);
+		check(current == SprintScenarios.WATCHED_TICKS, "now a sprint should not end on its own, but it ended after " + current + " ticks");
+		check(old == TICKS_LEFT - 1, "with 1.8.9 a sprint should end when its time is up, but it went on for " + old + " ticks");
+		check(withKey == SprintScenarios.WATCHED_TICKS, "with 1.8.9 a held sprint key should start the next sprint at once, but the "
+				+ "player sprinted for " + withKey + " ticks");
+		check(swimming == SprintScenarios.WATCHED_TICKS, "with 1.8.9 swimming should take no time off, but the player swam for "
+				+ swimming + " ticks");
 	}
 
 	private static void checkSneakSlowdown(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {

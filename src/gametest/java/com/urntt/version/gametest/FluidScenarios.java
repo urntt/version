@@ -84,20 +84,47 @@ final class FluidScenarios {
 	 * @return the player's horizontal speed after 15 ticks of sprinting
 	 */
 	static double sprintingSpeed(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
-		BlockPos start = base.offset(-28, 0, 0);
-		clear(server, start.offset(6, 0, 0), 8, 4);
-		fill(server, start.offset(-1, 0, -1), start.offset(13, 2, 1), "minecraft:glass");
-		fill(server, start, start.offset(12, 1, 0), "minecraft:water");
-		teleport(context, server, Vec3.atBottomCenterOf(start), EAST);
+		BlockPos start = waterTunnel(context, server, base);
 		context.getInput().holdKey(options -> options.keyUp);
 		context.getInput().holdKey(options -> options.keySprint);
 		context.waitTicks(15);
 		double speed = context.computeOnClient(client -> client.player.getDeltaMovement().horizontalDistance());
 		context.getInput().releaseKey(options -> options.keySprint);
+		leaveTunnel(context, server, start);
+		return speed;
+	}
+
+	/**
+	 * The same tunnel: the player swims along it.
+	 *
+	 * @return in how many of the next {@value SprintScenarios#WATCHED_TICKS} ticks the player swims whose sprint has
+	 *         {@code left} ticks left
+	 */
+	static int swimmingAtLimit(final ClientGameTestContext context, final TestServerContext server, final BlockPos base,
+			final int left) {
+		BlockPos start = waterTunnel(context, server, base);
+		context.getInput().holdKey(options -> options.keyUp);
+		context.getInput().holdKey(options -> options.keySprint);
+		context.waitFor(client -> client.player.isSwimming());
+		context.getInput().releaseKey(options -> options.keySprint);
+		int ticks = SprintScenarios.countAtLimit(context, left);
+		leaveTunnel(context, server, start);
+		return ticks;
+	}
+
+	private static BlockPos waterTunnel(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		BlockPos start = base.offset(-28, 0, 0);
+		clear(server, start.offset(6, 0, 0), 8, 4);
+		fill(server, start.offset(-1, 0, -1), start.offset(13, 2, 1), "minecraft:glass");
+		fill(server, start, start.offset(12, 1, 0), "minecraft:water");
+		teleport(context, server, Vec3.atBottomCenterOf(start), EAST);
+		return start;
+	}
+
+	private static void leaveTunnel(final ClientGameTestContext context, final TestServerContext server, final BlockPos start) {
 		context.getInput().releaseKey(options -> options.keyUp);
 		context.runOnClient(client -> client.player.setSprinting(false));
 		clear(server, start.offset(6, 0, 0), 8, 4);
-		return speed;
 	}
 
 	/**

@@ -62,9 +62,11 @@
 		"movement.EntityFluidInteractionCurrentsMixin",
 		"movement.EntitySpeedFactorMixin",
 		"movement.LivingEntityMixin",
+		"movement.LivingEntitySprintMixin",
 		"movement.LocalPlayerMixin",
 		"movement.LocalPlayerSneakMixin",
 		"movement.LocalPlayerSprintMixin",
+		"movement.LocalPlayerSprintTimerMixin",
 		"movement.PlayerFitInvoker",
 		"movement.PlayerFlyingSpeedMixin"
 	],

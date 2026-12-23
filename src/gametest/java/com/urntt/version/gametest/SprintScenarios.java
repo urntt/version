@@ -4,6 +4,7 @@ import static com.urntt.version.gametest.TestSupport.check;
 import static com.urntt.version.gametest.TestSupport.fill;
 import static com.urntt.version.gametest.TestSupport.teleport;
 
+import com.urntt.version.client.movement.SprintTimer;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -23,6 +24,8 @@ import net.minecraft.world.phys.Vec3;
 final class SprintScenarios {
 	/** How many ticks each scenario watches the player. */
 	static final int WATCHED_TICKS = 8;
+	/** How far the player turns each tick to run in a circle five blocks wide, in degrees. */
+	private static final float CIRCLE_TURN = 6.0F;
 	/**
 	 * How long a tap of sneak lasts here. The server tells the player that they sneak and do not sprint, in every version,
 	 * so after a shorter tap this stops the sprint that has just started.
@@ -239,6 +242,58 @@ final class SprintScenarios {
 		context.getInput().releaseKey(options -> options.keySprint);
 		stop(context);
 		return sprinting;
+	}
+
+	/**
+	 * A platform high above the run: the player starts sprinting with a short press of the sprint key and keeps running in a
+	 * circle with forward held.
+	 *
+	 * @return how many ticks the sprint lasts, or {@code limit} if it lasts at least as long
+	 */
+	static int sprintLength(final ClientGameTestContext context, final TestServerContext server, final BlockPos base, final int limit) {
+		BlockPos center = base.offset(-8, 20, 20);
+		fill(server, center.offset(-8, -1, -8), center.offset(8, -1, 8), "minecraft:stone");
+		// Sprinting this long costs food, which creative players do not need.
+		server.runCommand("gamemode creative @p");
+		teleport(context, server, Vec3.atBottomCenterOf(center.north(3)), EAST);
+		context.getInput().holdKey(options -> options.keyUp);
+		context.waitTick();
+		context.getInput().holdKey(options -> options.keySprint);
+		context.waitTick();
+		context.getInput().releaseKey(options -> options.keySprint);
+		int ticks = 0;
+		while (ticks < limit && context.computeOnClient(client -> client.player.isSprinting())) {
+			ticks++;
+			context.runOnClient(client -> client.player.setYRot(client.player.getYRot() + CIRCLE_TURN));
+			context.waitTick();
+		}
+		check(context.computeOnClient(client -> client.player.onGround() && client.player.getY() == center.getY()),
+				"the player should still run on the platform");
+		stop(context);
+		openRun(context, server, base);
+		fill(server, center.offset(-8, -1, -8), center.offset(8, -1, 8), "minecraft:air");
+		server.runCommand("gamemode survival @p");
+		return ticks;
+	}
+
+	/** Open ground: in how many ticks the player sprints whose sprint has {@code left} ticks left, while holding the keys. */
+	static int sprintingAtLimit(final ClientGameTestContext context, final TestServerContext server, final BlockPos base,
+			final int left, final boolean holdSprint) {
+		openRun(context, server, base);
+		startSprinting(context);
+		if (holdSprint) {
+			context.getInput().holdKey(options -> options.keySprint);
+		}
+		int ticks = countAtLimit(context, left);
+		context.getInput().releaseKey(options -> options.keySprint);
+		stop(context);
+		return ticks;
+	}
+
+	/** In how many of the next ticks the player sprints whose sprint has {@code left} ticks left. */
+	static int countAtLimit(final ClientGameTestContext context, final int left) {
+		context.runOnClient(client -> ((SprintTimer) client.player).version$setSprintTicksLeft(left));
+		return countSprinting(context);
 	}
 
 	/** How fast the player flies east, high above the run, after sprinting for two seconds, in blocks per tick. */
