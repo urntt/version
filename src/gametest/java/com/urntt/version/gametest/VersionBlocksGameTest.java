@@ -10,6 +10,7 @@ import com.urntt.version.feature.Feature;
 import com.urntt.version.feature.Features;
 import com.urntt.version.feature.GameVersion;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -74,6 +75,7 @@ public final class VersionBlocksGameTest implements FabricClientGameTest {
 			checkAnvil(context, server, base);
 			BlockPos spot = BlockScenarios.spot(server, base, 9);
 			checkCarpetAndCake(context, server, spot);
+			checkOutlines(context, server, BlockScenarios.spot(server, base, 9));
 			spot = BlockScenarios.spot(server, base, 9);
 			checkMiningFatigue(context, server, spot);
 			checkClickPrecision(context, server, spot);
@@ -213,6 +215,81 @@ public final class VersionBlocksGameTest implements FabricClientGameTest {
 		VoxelShape old = Block.box(2.0, 0.0, 0.0, 14.0, 16.0, 16.0);
 		measure(context, server, Features.ANVIL_SHAPE, "an anvil facing north", () -> BlockScenarios.place(context, server,
 				anvil, block), current, current, old, old);
+	}
+
+	/**
+	 * The outlines that changed while the collision did not: each block's with the current version and with 1.8.9's, and a
+	 * look at a point that only one of the two covers.
+	 */
+	private static void checkOutlines(final ClientGameTestContext context, final TestServerContext server,
+			final BlockPos spot) {
+		checkOutlines(context, server, spot, Features.CROP_OUTLINE, OutlineScenarios.CROPS);
+		checkAim(context, server, spot, Features.CROP_OUTLINE, OutlineScenarios.CROPS.get(1), true, 8.0, 10.0, 8.0);
+		checkOutlines(context, server, spot, Features.FENCE_OUTLINE, OutlineScenarios.FENCES);
+		checkAim(context, server, spot, Features.FENCE_OUTLINE, OutlineScenarios.FENCES.getFirst(), false, 4.0, 1.0, 3.0);
+		checkOutlines(context, server, spot, Features.WIRE_OUTLINE, OutlineScenarios.WIRE);
+		checkAim(context, server, spot, Features.WIRE_OUTLINE, OutlineScenarios.WIRE.getFirst(), false, 1.5, 0.5, 1.5);
+		checkOutlines(context, server, spot, Features.SMALL_OUTLINE, OutlineScenarios.SMALL);
+		checkAim(context, server, spot, Features.SMALL_OUTLINE, OutlineScenarios.SMALL.get(10), false, 8.0, 9.0, 8.0);
+		checkStairs(context, server, spot);
+	}
+
+	private static void checkOutlines(final ClientGameTestContext context, final TestServerContext server, final BlockPos spot,
+			final Feature feature, final List<OutlineScenarios.Case> cases) {
+		for (OutlineScenarios.Case block : cases) {
+			OutlineScenarios.place(context, server, spot, block);
+			VoxelShape vanilla = BlockScenarios.read(context, server, spot).clientOutline();
+			OutlineScenarios.Aimed current = OutlineScenarios.aimed(context, server, spot);
+			setVersion(context, feature, GameVersion.V1_8_9);
+			OutlineScenarios.Aimed old = OutlineScenarios.aimed(context, server, spot);
+			setVersion(context, feature, GameVersion.CURRENT);
+			LOGGER.info("What a look meets of {}{}, current and 1.8.9: {} and {}", block.block(), block.inAir() ? " in the air" : "",
+					current, old);
+			check(same(vanilla, block.old()) == block.inAir(), "only the outline of a block in the air should be as in 1.8.9, but "
+					+ block + " has " + vanilla);
+			check(same(current.client(), vanilla) && same(current.server(), vanilla), "with the current version a look should "
+					+ "meet the outline of " + block + " as it is, " + vanilla + ", but meets " + current);
+			check(same(old.client(), block.old()) && same(old.server(), block.old()), "with 1.8.9's version a look should meet "
+					+ block + ", but meets " + old);
+		}
+	}
+
+	/** Looks at a point of {@code block} that only its current outline covers, if {@code onlyCurrent}, or else only 1.8.9's. */
+	private static void checkAim(final ClientGameTestContext context, final TestServerContext server, final BlockPos spot,
+			final Feature feature, final OutlineScenarios.Case block, final boolean onlyCurrent, final double x, final double y,
+			final double z) {
+		OutlineScenarios.place(context, server, spot, block);
+		VoxelShape vanilla = BlockScenarios.read(context, server, spot).clientOutline();
+		OutlineScenarios.Look current = OutlineScenarios.look(context, server, spot, x, y, z);
+		setVersion(context, feature, GameVersion.V1_8_9);
+		OutlineScenarios.Look old = OutlineScenarios.look(context, server, spot, x, y, z);
+		setVersion(context, feature, GameVersion.CURRENT);
+		LOGGER.info("Looking at {} {} {} of {}, current and 1.8.9: {} and {}", x, y, z, block.block(), current, old);
+		check(current.target() == onlyCurrent && same(current.drawn(), onlyCurrent ? vanilla : Shapes.empty()),
+				"with the current version the crosshair should " + (onlyCurrent ? "" : "not ") + "be on " + block + ", but " + current);
+		check(old.target() != onlyCurrent && same(old.drawn(), onlyCurrent ? Shapes.empty() : block.old()),
+				"with 1.8.9's version the crosshair should " + (onlyCurrent ? "not " : "") + "be on " + block + ", but " + old);
+	}
+
+	/** Stairs are aimed at as they look in both versions; only the outline drawn differs. */
+	private static void checkStairs(final ClientGameTestContext context, final TestServerContext server, final BlockPos spot) {
+		OutlineScenarios.place(context, server, spot,
+				new OutlineScenarios.Case("oak_stairs[facing=east]", false, Shapes.block()));
+		VoxelShape vanilla = BlockScenarios.read(context, server, spot).clientOutline();
+		OutlineScenarios.Look current = OutlineScenarios.look(context, server, spot, 4.0, 8.0, 8.0);
+		setVersion(context, Features.STAIR_OUTLINE, GameVersion.V1_8_9);
+		OutlineScenarios.Look old = OutlineScenarios.look(context, server, spot, 4.0, 8.0, 8.0);
+		OutlineScenarios.Aimed oldAimed = OutlineScenarios.aimed(context, server, spot);
+		VoxelShape oldCollision = BlockScenarios.read(context, server, spot).clientCollision();
+		setVersion(context, Features.STAIR_OUTLINE, GameVersion.CURRENT);
+		LOGGER.info("Looking at stairs, current and 1.8.9: {} and {}, where a look meets {}", current, old, oldAimed);
+		check(current.target() && same(current.drawn(), vanilla), "the current outline of stairs should be " + vanilla + ", but "
+				+ current);
+		check(old.target() && same(old.drawn(), Shapes.block()), "1.8.9's outline of stairs should be the whole block, but " + old);
+		check(same(oldAimed.client(), vanilla) && same(oldAimed.server(), vanilla) && same(oldCollision, vanilla),
+				"with 1.8.9's outline a look and a collision should still meet the stairs as they look, but " + oldAimed
+						+ " and " + oldCollision);
+		fill(server, spot, spot, "minecraft:air");
 	}
 
 	private static void checkMiningFatigue(final ClientGameTestContext context, final TestServerContext server,

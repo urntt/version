@@ -9,6 +9,7 @@
 		"block.BrewingStandBlockMixin",
 		"block.CakeBlockMixin",
 		"block.CarpetBlockMixin",
+		"block.ClipContextMixin",
 		"block.CrossCollisionBlockMixin",
 		"block.EndPortalFrameBlockMixin",
 		"block.FarmlandBlockMixin",

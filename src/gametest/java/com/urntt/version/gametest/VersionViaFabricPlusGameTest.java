@@ -65,8 +65,9 @@ public final class VersionViaFabricPlusGameTest implements FabricClientGameTest 
 		try (LegacyServer server = LegacyServer.start()) {
 			context.runOnClient(client -> ViaFabricPlusConnection.connect(client, server.address()));
 			try {
-				context.waitFor(client -> client.player != null && client.gui.screen() == null && client.player.onGround(),
-						LOGIN_TICKS);
+				// A player who arrives before the ground sinks into it for a moment, until the server puts them back.
+				context.waitFor(client -> client.player != null && client.gui.screen() == null && client.player.onGround()
+						&& client.level.getBlockState(client.player.blockPosition()).isAir(), LOGIN_TICKS);
 			} catch (AssertionError e) {
 				throw new AssertionError("the client should join the 1.8.9 server, which printed " + server.output(), e);
 			}
@@ -79,6 +80,7 @@ public final class VersionViaFabricPlusGameTest implements FabricClientGameTest 
 			checkOwnSneakOffset(context);
 			checkSwings(context, server);
 			checkShapes(context, server, base);
+			checkOutlines(context, server, base);
 			checkCombat(context, server);
 			checkCreativeReach(context, server, base);
 			context.takeScreenshot("version-1.8.9-server");
@@ -243,6 +245,30 @@ public final class VersionViaFabricPlusGameTest implements FabricClientGameTest 
 		LOGGER.info("Collision of {} on a 1.8.9 server, left to ViaFabricPlus: {}", placed, shape);
 		check(VersionBlocksGameTest.same(shape, expected), "the collision of " + placed + " on a 1.8.9 server should be "
 				+ expected + ", but is " + shape);
+	}
+
+	/** The outlines ViaFabricPlus emulates: with the mod's own left out, a look meets 1.8.9's, once and not twice. */
+	private static void checkOutlines(final ClientGameTestContext context, final LegacyServer server, final BlockPos base) {
+		checkLeftToViaFabricPlus(context, Features.FENCE_OUTLINE);
+		checkLeftToViaFabricPlus(context, Features.WIRE_OUTLINE);
+		BlockPos fence = base.offset(4, 0, 12);
+		setBlock(server, fence, "fence");
+		setBlock(server, fence.east(), "fence");
+		setBlock(server, fence.south(), "fence");
+		checkOutline(context, fence, Block.box(6.0, 0.0, 6.0, 16.0, 16.0, 16.0));
+		BlockPos wire = base.offset(8, 0, 12);
+		setBlock(server, wire, "redstone_wire");
+		checkOutline(context, wire, Block.column(16.0, 0.0, 1.0));
+	}
+
+	private static void checkOutline(final ClientGameTestContext context, final BlockPos pos, final VoxelShape expected) {
+		context.waitFor(client -> !client.level.getBlockState(pos).isAir());
+		context.waitTicks(COMMAND_TICKS);
+		VoxelShape shape = OutlineScenarios.clientAimed(context, pos);
+		String placed = context.computeOnClient(client -> client.level.getBlockState(pos).toString());
+		LOGGER.info("What a look meets of {} on a 1.8.9 server, left to ViaFabricPlus: {}", placed, shape);
+		check(VersionBlocksGameTest.same(shape, expected), "a look at " + placed + " on a 1.8.9 server should meet " + expected
+				+ ", but meets " + shape);
 	}
 
 	/** Attacking and blocking with a sword, both left to ViaFabricPlus. */

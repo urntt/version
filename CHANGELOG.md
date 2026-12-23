@@ -9,6 +9,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - Sprint: Time Limit: in 1.7.10 and 1.8.9, sprinting ended after 30 seconds unless the sprint key was held.
+- Aiming at Crops: in 1.8.9, only the lowest 4/16 of a crop's block could be hit with the crosshair, at any age.
+- Aiming at Fences and Walls: in 1.8.9, the empty corners between their connections could be hit too.
+- Aiming at Redstone Wire: in 1.8.9, the whole floor of its block could be hit.
+- Aiming at Small Blocks: 1.8.9's hit boxes of flowers, saplings, torches, levers, tripwire, vines, and rails on slopes.
+- Outline of Stairs: 1.8.9 drew the outline around the whole block.
 
 ### Fixed
 

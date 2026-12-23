@@ -14,8 +14,9 @@ import java.util.Optional;
 /**
  * Reads ViaFabricPlus's target version, and knows which features ViaFabricPlus 5.2.1 already emulates for it. Each
  * entry is the newest target ViaFabricPlus emulates the feature's old behavior for, as its version checks in
- * {@code injection.mixin.features} show; {@code docs/behavior.md} lists the mixins. It leaves out {@code CARPET_SHAPE},
- * because ViaFabricPlus only flattens carpets, to the same height as the mod, and not cakes.
+ * {@code injection.mixin.features} show; {@code docs/behavior.md} lists the mixins. It leaves out features of which
+ * ViaFabricPlus only does a part, in the same way as the mod: {@code CARPET_SHAPE} (carpets, not cakes),
+ * {@code CROP_OUTLINE} (not nether wart and stems), and {@code SMALL_OUTLINE} (only rails).
  */
 final class ViaFabricPlusTarget implements ViaFabricPlusBridge.Target {
 	/** The newest targets that still expect 1.7.10's and 1.8.9's behavior: 1.7.6 to 1.7.10, and 1.8.x. */
@@ -63,6 +64,8 @@ final class ViaFabricPlusTarget implements ViaFabricPlusBridge.Target {
 			entry(Features.CAULDRON_SHAPE, ProtocolVersion.v1_12_2),
 			entry(Features.HOPPER_SHAPE, ProtocolVersion.v1_12_2),
 			entry(Features.ANVIL_SHAPE, ProtocolVersion.v1_12_2),
+			entry(Features.FENCE_OUTLINE, ProtocolVersion.v1_8),
+			entry(Features.WIRE_OUTLINE, ProtocolVersion.v1_8),
 			entry(Features.OWN_SNEAK_OFFSET, ProtocolVersion.v1_11_1),
 			entry(Features.USE_SWING, ProtocolVersion.v1_14_4),
 			entry(Features.DROP_SWING, ProtocolVersion.v1_14_4),

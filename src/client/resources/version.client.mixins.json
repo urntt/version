@@ -25,6 +25,7 @@
 		"animation.OverlayTextureMixin",
 		"animation.PlayerModelAccessor",
 		"animation.ThrownItemRendererMixin",
+		"block.LevelExtractorMixin",
 		"block.MinecraftMiningMixin",
 		"block.MultiPlayerGameModeMixin",
 		"block.SoundEngineMixin",

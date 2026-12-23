@@ -571,6 +571,31 @@ public final class Features {
 	public static final Feature FLAT_DROPPED_ITEMS = Feature.of("flat_dropped_items", Category.ANIMATIONS, Kind.DISPLAY,
 			GameVersion.V1_7_10).likeCurrentIn(GameVersion.V1_7_10);
 
+	/**
+	 * How much of a crop the player aims at: in 1.8.9 the lowest 4/16 of the block at any age, and stems 4/16 wide; now as
+	 * high as the crop looks, and stems 2/16 wide.
+	 */
+	public static final Feature CROP_OUTLINE = Feature.of("crop_outline", Category.BLOCKS, Kind.CLIENT_FEEL);
+
+	/**
+	 * What of fences and walls the player aims at: in 1.8.9 one box around the post and everything it connects to, with
+	 * the empty corners between them; now only the post and the parts it connects with.
+	 */
+	public static final Feature FENCE_OUTLINE = Feature.of("fence_outline", Category.BLOCKS, Kind.CLIENT_FEEL);
+
+	/** What of redstone wire the player aims at: in 1.8.9 the whole block's floor; now the middle and the connections. */
+	public static final Feature WIRE_OUTLINE = Feature.of("wire_outline", Category.BLOCKS, Kind.CLIENT_FEEL);
+
+	/**
+	 * Where the player aims at small blocks: in 1.8.9 flowers in the middle of the block although they are drawn beside it,
+	 * and bigger torches, levers, tripwire hooks, vines on several sides, and rails on slopes, but lower tripwire on the
+	 * ground; now closer to how they look.
+	 */
+	public static final Feature SMALL_OUTLINE = Feature.of("small_outline", Category.BLOCKS, Kind.CLIENT_FEEL);
+
+	/** The outline drawn around stairs: in 1.8.9 the whole block, although the player aimed at their shape; now that shape. */
+	public static final Feature STAIR_OUTLINE = Feature.of("stair_outline", Category.BLOCKS, Kind.DISPLAY);
+
 	public static final List<Feature> ALL = List.of(VELOCITY_CUTOFF, COLLISION_ORDER, STEP_UP, SNEAK_EDGE,
 			MOVEMENT_BLOCK, LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER,
 			SPRINT_START, SPRINT_LIMIT, SNEAK_SLOWDOWN, SNEAK_EYE, SNEAK_BOX, POSES, SNEAK_CAMERA, BOB_PITCH, HURT_TILT,
@@ -579,13 +604,14 @@ public final class Features {
 			CREATIVE_REACH, HAND_DIP, WATER_SINKING, WATER_SPRINT_DRAG, WATER_CURRENT, WATER_LADDER, FLUID_BOX,
 			FLUID_JUMP, FLUID_LEDGE, LAVA_MOVEMENT, LAVA_CURRENT, SOUL_SAND, BLOCK_PATH, LADDER_SHAPE, LILY_PAD_SHAPE,
 			FARMLAND_SHAPE, PANE_SHAPE, END_PORTAL_FRAME_SHAPE, BREWING_STAND_SHAPE, CAULDRON_SHAPE, HOPPER_SHAPE,
-			ANVIL_SHAPE, MINING_FATIGUE, CLICK_PRECISION, ATTACK_SOUNDS, ARMOR_SOUNDS, CINEMATIC_CAMERA, BOB_TIMING,
-			FIRST_PERSON_ITEMS, THIRD_PERSON_ITEMS, SNEAK_HELD_ITEM, OWN_SNEAK_OFFSET, USE_DIP, USE_SWING, DROP_SWING,
-			HELD_COUNT, ROD_LINE, HURT_TINT, GLINT, PICKUP_ANIM, THROWN_ITEMS, FIREBALLS, DROPPED_ITEMS, FLAT_DROPPED_ITEMS,
-			MINING_WHILE_USING, SWING_WHILE_USING, HUD_EFFECTS, INVENTORY_EFFECTS, RECIPE_BOOK, OFFHAND_SLOT,
-			HEART_FLASH, BOAT_FOOD, AIR_BUBBLES, CROSSHAIR_F5, CHAT_POSITION, TAB_LIST, DURABILITY_BAR,
-			TOOLTIP_ATTRIBUTES, SPAWNER_MOB, BEACON_BEAM, END_PORTAL, FLY_SPRINT, MISS_DELAY, TARGET_BEHIND,
-			MOB_MOTION, ENTITY_LERP, ENTITY_PRECISION, CARPET_SHAPE, ARROW_WATER, PEACEFUL_FOOD);
+			ANVIL_SHAPE, CROP_OUTLINE, FENCE_OUTLINE, WIRE_OUTLINE, SMALL_OUTLINE, STAIR_OUTLINE, MINING_FATIGUE,
+			CLICK_PRECISION, ATTACK_SOUNDS, ARMOR_SOUNDS, CINEMATIC_CAMERA, BOB_TIMING, FIRST_PERSON_ITEMS,
+			THIRD_PERSON_ITEMS, SNEAK_HELD_ITEM, OWN_SNEAK_OFFSET, USE_DIP, USE_SWING, DROP_SWING, HELD_COUNT, ROD_LINE,
+			HURT_TINT, GLINT, PICKUP_ANIM, THROWN_ITEMS, FIREBALLS, DROPPED_ITEMS, FLAT_DROPPED_ITEMS, MINING_WHILE_USING,
+			SWING_WHILE_USING, HUD_EFFECTS, INVENTORY_EFFECTS, RECIPE_BOOK, OFFHAND_SLOT, HEART_FLASH, BOAT_FOOD,
+			AIR_BUBBLES, CROSSHAIR_F5, CHAT_POSITION, TAB_LIST, DURABILITY_BAR, TOOLTIP_ATTRIBUTES, SPAWNER_MOB,
+			BEACON_BEAM, END_PORTAL, FLY_SPRINT, MISS_DELAY, TARGET_BEHIND, MOB_MOTION, ENTITY_LERP, ENTITY_PRECISION,
+			CARPET_SHAPE, ARROW_WATER, PEACEFUL_FOOD);
 
 	private Features() {
 	}
