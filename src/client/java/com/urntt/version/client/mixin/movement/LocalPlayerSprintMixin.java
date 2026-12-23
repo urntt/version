@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.urntt.version.VersionRules;
 import com.urntt.version.client.compat.SprintCompat;
+import com.urntt.version.client.movement.SneakSlowdown;
 import com.urntt.version.feature.Features;
 import com.urntt.version.feature.GameVersion;
 import net.minecraft.client.player.LocalPlayer;
@@ -104,12 +105,13 @@ public abstract class LocalPlayerSprintMixin {
 	private void version$rememberSlowedInput(final CallbackInfo info) {
 		LocalPlayer player = (LocalPlayer) (Object) this;
 		this.version$slowedByItem = this.isSlowDueToUsingItem() && !player.isPassenger();
-		this.version$slowedBySneaking = player.isCrouching();
+		this.version$slowedBySneaking = SneakSlowdown.byKey(player, player.isMovingSlowly());
 	}
 
 	/**
 	 * The forward input of the tick before, read before the input is updated: a press starts a tap of the double tap. The
 	 * older versions compared the input after its slowdowns, so the end of a slowdown with forward held was a press too.
+	 * 1.8.9 took no press in the tick after one with the sneak key, so there this only happened after using an item.
 	 */
 	@ModifyExpressionValue(method = "aiStep",
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/ClientInput;hasForwardImpulse()Z", ordinal = 0))
@@ -118,8 +120,23 @@ public abstract class LocalPlayerSprintMixin {
 		if (version == GameVersion.CURRENT) {
 			return wasForward;
 		}
+		LocalPlayer player = (LocalPlayer) (Object) this;
+		if (version == GameVersion.V1_8_9 && player.input.keyPresses.shift()) {
+			return true;
+		}
 		boolean slowed = this.version$slowedByItem || this.version$slowedBySneaking && version == GameVersion.V1_7_10;
-		return wasForward && !slowed || !((LocalPlayer) (Object) this).onGround();
+		return wasForward && !slowed || !player.onGround();
+	}
+
+	/**
+	 * 1.7.10 started sprinting in the tick the sneak key came up. The current game starts it a tick later, when the server
+	 * already answers that the player neither sneaks nor sprints, which stops the sprint again.
+	 */
+	@ModifyExpressionValue(method = "canStartSprinting",
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isMovingSlowly()Z"))
+	private boolean version$startAsSneakingEnds(final boolean slow) {
+		return VersionRules.clientIs(Features.SPRINT_START, GameVersion.V1_7_10)
+				? SneakSlowdown.byKey((LocalPlayer) (Object) this, slow) : slow;
 	}
 
 	/** The sneak key of the tick before, which clears a first tap. */

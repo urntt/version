@@ -145,6 +145,13 @@ public final class VersionViaFabricPlusGameTest implements FabricClientGameTest 
 		LOGGER.info("Sneaking on a 1.8.9 server, with the box and the eyes left to ViaFabricPlus: {}", sneaking);
 		checkClose(sneaking.height(), 1.8F, "the height of the sneaking box on a 1.8.9 server");
 		checkClose(sneaking.eyes(), 1.54F, "the height of the sneaking eyes on a 1.8.9 server");
+
+		checkLeftToViaFabricPlus(context, Features.SNEAK_SLOWDOWN);
+		List<Double> inputs = PoseScenarios.sneakWhileWalking(context);
+		context.waitTicks(SETTLE_TICKS);
+		LOGGER.info("The input left in the ticks after pressing sneak and after letting go, on a 1.8.9 server: {}", inputs);
+		check(inputs.get(0) < 0.5 && inputs.get(1) < 0.5 && inputs.get(2) > 0.9 && inputs.get(3) > 0.9,
+				"on a 1.8.9 server the player should be slow exactly while sneak is held, but the inputs were " + inputs);
 	}
 
 	/**

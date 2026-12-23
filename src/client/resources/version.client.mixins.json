@@ -63,7 +63,9 @@
 		"movement.EntitySpeedFactorMixin",
 		"movement.LivingEntityMixin",
 		"movement.LocalPlayerMixin",
+		"movement.LocalPlayerSneakMixin",
 		"movement.LocalPlayerSprintMixin",
+		"movement.PlayerFitInvoker",
 		"movement.PlayerFlyingSpeedMixin"
 	],
 	"injectors": {

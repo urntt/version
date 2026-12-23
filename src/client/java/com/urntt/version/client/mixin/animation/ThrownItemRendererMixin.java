@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Places thrown items as 1.8.9 did; see {@link LegacyItemEntities#placeThrown}. */
+/** Places thrown items and fireballs as 1.8.9 did; see {@link LegacyItemEntities}. */
 @Mixin(ThrownItemRenderer.class)
 public abstract class ThrownItemRendererMixin {
 	/** Fireballs, the only ones drawn at another size, had a renderer of their own. */
@@ -29,6 +29,8 @@ public abstract class ThrownItemRendererMixin {
 			final CameraRenderState camera, final CallbackInfo info) {
 		if (this.scale == 1.0F) {
 			LegacyItemEntities.placeThrown(state.item, poseStack);
+		} else {
+			LegacyItemEntities.placeFireball(state.item, poseStack);
 		}
 	}
 }

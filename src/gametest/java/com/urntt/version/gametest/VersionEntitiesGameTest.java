@@ -22,14 +22,18 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
+import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
 /** Measures the features about other entities: how they are followed, and how items in the world are drawn. */
 @SuppressWarnings("UnstableApiUsage")
@@ -59,6 +63,7 @@ public final class VersionEntitiesGameTest implements FabricClientGameTest {
 			checkDroppedCopies(context);
 			checkFacingSprites(context);
 			checkThrownItems(context);
+			checkFireballs(context);
 			checkPickup(context);
 			checkFollowing(context, base.south(6));
 			checkPrecision(context, server, base.south(10));
@@ -207,6 +212,39 @@ public final class VersionEntitiesGameTest implements FabricClientGameTest {
 			check(old.get(item).equals(current.get(item)), "1.8.9's thrown items should not change " + current.get(item) + ", but it is "
 					+ old.get(item));
 		}
+	}
+
+	/** Fireballs seen by a camera that looks east and 30 degrees down. */
+	private static void checkFireballs(final ClientGameTestContext context) {
+		CameraRenderState camera = new CameraRenderState();
+		camera.orientation.rotationYXZ(-Mth.HALF_PI, -Mth.PI / 6.0F, 0.0F);
+		Vec3 up = new Vec3(camera.orientation.transform(new Vector3f(0.0F, 1.0F, 0.0F)));
+		Vec3 back = new Vec3(camera.orientation.transform(new Vector3f(0.0F, 0.0F, 1.0F)));
+		List<Function<ClientLevel, Entity>> fireballs = List.of(level -> new LargeFireball(EntityTypes.FIREBALL, level),
+				level -> new SmallFireball(EntityTypes.SMALL_FIREBALL, level));
+		double[] widths = {1.5, 0.375};
+		double[] oldWidths = {2.0, 0.5};
+		for (int size = 0; size < 2; size++) {
+			Drawn current = EntityScenarios.thrown(context, fireballs.get(size), camera).getFirst();
+			setVersion(context, Features.FIREBALLS, GameVersion.V1_8_9);
+			Drawn old = EntityScenarios.thrown(context, fireballs.get(size), camera).getFirst();
+			setVersion(context, Features.FIREBALLS, GameVersion.CURRENT);
+			LOGGER.info("A {} fireball, current: {}; 1.8.9: {}", size == 0 ? "large" : "small", current, old);
+			checkNear(current.width(), widths[size], TOLERANCE, "the width of a fireball now");
+			checkOffset(current.middle(), up.scale(widths[size] / 4.0), "the middle of a fireball now");
+			checkOffset(current.lit(), back, "the side of a fireball the light sees now");
+			checkNear(old.width(), oldWidths[size], TOLERANCE, "the width of a fireball with 1.8.9");
+			checkOffset(old.middle(), up.scale(oldWidths[size] / 4.0), "the middle of a fireball with 1.8.9");
+			checkOffset(old.front(), back, "the front of a fireball with 1.8.9");
+			checkOffset(old.lit(), up, "the side of a fireball the light sees with 1.8.9");
+			check(old.depth() < 0.05, "1.8.9's fireball should have next to no depth, but it has " + old.depth());
+		}
+		Function<ClientLevel, Entity> snowball = level -> new Snowball(level, 0.0, 0.0, 0.0, new ItemStack(Items.SNOWBALL));
+		Drawn before = EntityScenarios.thrown(context, snowball).getFirst();
+		setVersion(context, Features.FIREBALLS, GameVersion.V1_8_9);
+		Drawn after = EntityScenarios.thrown(context, snowball).getFirst();
+		setVersion(context, Features.FIREBALLS, GameVersion.CURRENT);
+		check(after.equals(before), "1.8.9's fireballs should not change a snowball, but it went from " + before + " to " + after);
 	}
 
 	private static void checkPickup(final ClientGameTestContext context) {

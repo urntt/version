@@ -7,6 +7,8 @@ import static com.urntt.version.gametest.TestSupport.setVersion;
 
 import com.urntt.version.feature.Features;
 import com.urntt.version.feature.GameVersion;
+import com.urntt.version.gametest.SprintScenarios.DoubleTaps;
+import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -33,6 +35,8 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 	private static final float FALL_DAMAGE_THROUGH_WATER = 8.0F;
 	/** The current game's fall damage from 13.5 blocks: the fall distance less 3 blocks, rounded down. */
 	private static final float FALL_DAMAGE_PAST_COBWEB = 10.0F;
+	/** What sneaking leaves of the input. */
+	private static final double SNEAKING_INPUT = 0.3;
 	/** What one soul sand block multiplies the horizontal speed by. */
 	private static final double SOUL_SAND_FACTOR = 0.4;
 	/** A block 9/16 high: between 1.7.10's step height of 0.5 and the later one of 0.6. */
@@ -58,6 +62,7 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 			checkSprintBlindWater(context, server, base);
 			checkSprintStart(context, server, base);
 			checkFlySprint(context, server, base);
+			checkSneakSlowdown(context, server, base);
 			checkSneakingShape(context, server);
 			checkSneakingGap(context, server, base);
 			checkPoses(context, server, base);
@@ -234,33 +239,27 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 		setVersion(context, Features.SPRINT_BLIND_WATER, GameVersion.CURRENT);
 	}
 
+	/** The double tap goes by the keys, so when sneaking slows the player makes no difference. */
 	private static void checkSprintStart(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
-		SprintScenarios.DoubleTaps current = SprintScenarios.doubleTaps(context, server, base);
-		LOGGER.info("Sprinting after double-tapping forward in the air, across a tap of backward, and across one of sneak with "
-				+ "the current rule: {}", current);
-		check(current.inAir(), "with the current rule double-tapping forward in the air should start sprinting");
-		check(!current.acrossBackward(), "with the current rule a tap of backward should cancel the first tap of forward");
-		check(!current.acrossSneak(), "with the current rule a tap of sneak should cancel the first tap of forward");
-		check(!current.afterItem(), "with the current rule the end of an item's use should not count as a first tap of forward");
-		check(!current.releasingSneak(), "with the current rule letting go of sneak twice should not start sprinting");
+		for (GameVersion slowdown : List.of(GameVersion.CURRENT, GameVersion.V1_8_9)) {
+			setVersion(context, Features.SNEAK_SLOWDOWN, slowdown);
+			checkDoubleTaps(context, server, base, GameVersion.CURRENT, new DoubleTaps(true, false, false, false, false, 0));
+			checkDoubleTaps(context, server, base, GameVersion.V1_8_9, new DoubleTaps(false, true, true, false, true, 0));
+			checkDoubleTaps(context, server, base, GameVersion.V1_7_10,
+					new DoubleTaps(false, true, true, true, true, SprintScenarios.WATCHED_TICKS));
+		}
+		setVersion(context, Features.SNEAK_SLOWDOWN, GameVersion.CURRENT);
+	}
 
-		setVersion(context, Features.SPRINT_START, GameVersion.V1_8_9);
-		SprintScenarios.DoubleTaps old = SprintScenarios.doubleTaps(context, server, base);
-		LOGGER.info("Sprinting after double-tapping forward in the air, across a tap of backward, and across one of sneak with "
-				+ "1.8.9's rule: {}", old);
-		check(!old.inAir(), "with 1.8.9's rule double-tapping forward in the air should not start sprinting");
-		check(old.acrossBackward(), "with 1.8.9's rule a tap of backward should not cancel the first tap of forward");
-		check(old.acrossSneak(), "with 1.8.9's rule a tap of sneak should not cancel the first tap of forward");
-		check(old.afterItem(), "with 1.8.9's rule the end of an item's use should count as a first tap of forward");
-		check(!old.releasingSneak(), "with 1.8.9's rule letting go of sneak twice should not start sprinting");
-
-		setVersion(context, Features.SPRINT_START, GameVersion.V1_7_10);
-		SprintScenarios.DoubleTaps oldest = SprintScenarios.doubleTaps(context, server, base);
-		LOGGER.info("The same with 1.7.10's rule: {}", oldest);
-		check(!oldest.inAir() && oldest.acrossBackward() && oldest.acrossSneak() && oldest.afterItem(),
-				"1.7.10's rule should do what 1.8.9's does for double taps of forward, but " + oldest);
-		check(oldest.releasingSneak(), "with 1.7.10's rule letting go of sneak twice should start sprinting");
+	private static void checkDoubleTaps(final ClientGameTestContext context, final TestServerContext server, final BlockPos base,
+			final GameVersion version, final DoubleTaps expected) {
+		setVersion(context, Features.SPRINT_START, version);
+		DoubleTaps taps = SprintScenarios.doubleTaps(context, server, base);
 		setVersion(context, Features.SPRINT_START, GameVersion.CURRENT);
+		String rules = "the double tap of " + version.displayName() + " and the sneaking slowdown of "
+				+ TestSupport.clientVersion(context, Features.SNEAK_SLOWDOWN).displayName();
+		LOGGER.info("What starts sprinting with {}: {}", rules, taps);
+		check(taps.equals(expected), "with " + rules + " sprinting should start for " + expected + ", but started for " + taps);
 	}
 
 	private static void checkFlySprint(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
@@ -273,6 +272,33 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 		check(Math.abs(current / old - 2.0) < 0.01, "sprinting should double the flying speed now but not in 1.7.10, but was "
 				+ current + " and " + old);
 		setVersion(context, Features.FLY_SPRINT, GameVersion.CURRENT);
+	}
+
+	private static void checkSneakSlowdown(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		PoseScenarios.Slowdown current = PoseScenarios.slowdown(context, server, base);
+		boolean currentSprint = SprintScenarios.sprintsOnRelease(context, server, base);
+		setVersion(context, Features.SNEAK_SLOWDOWN, GameVersion.V1_8_9);
+		PoseScenarios.Slowdown old = PoseScenarios.slowdown(context, server, base);
+		boolean oldSprint = SprintScenarios.sprintsOnRelease(context, server, base);
+		setVersion(context, Features.SNEAK_SLOWDOWN, GameVersion.CURRENT);
+		LOGGER.info("The input left in the ticks after pressing sneak and after letting go, while flying, and under slabs, current: {}; "
+				+ "1.8.9: {}", current, old);
+		LOGGER.info("Sprinting in the tick sneak is let go, current: {}; 1.8.9: {}", currentSprint, oldSprint);
+		checkInputs(current.walking(), List.of(1.0, SNEAKING_INPUT, SNEAKING_INPUT, 1.0), "now");
+		checkClose(current.flying(), 1.0, "the input while flying and sneaking now");
+		checkClose(current.underSlabs(), SNEAKING_INPUT, "the input without room to stand now");
+		checkInputs(old.walking(), List.of(SNEAKING_INPUT, SNEAKING_INPUT, 1.0, 1.0), "with 1.8.9");
+		checkClose(old.flying(), SNEAKING_INPUT, "the input while flying and sneaking with 1.8.9");
+		checkClose(old.underSlabs(), SNEAKING_INPUT, "the input without room to stand with 1.8.9");
+		check(!currentSprint, "now sprinting should start a tick after letting go of sneak, not in the same one");
+		check(oldSprint, "with 1.8.9 sprinting should start in the tick sneak is let go");
+	}
+
+	private static void checkInputs(final List<Double> actual, final List<Double> expected, final String version) {
+		for (int tick = 0; tick < expected.size(); tick++) {
+			check(Math.abs(actual.get(tick) - expected.get(tick)) < 1.0E-5, "the input in the ticks after pressing sneak and after letting "
+					+ "go " + version + " should be " + expected + ", but was " + actual);
+		}
 	}
 
 	private static void checkSneakingShape(final ClientGameTestContext context, final TestServerContext server) {

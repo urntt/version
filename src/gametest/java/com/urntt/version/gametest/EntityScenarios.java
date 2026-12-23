@@ -49,10 +49,10 @@ final class EntityScenarios {
 	}
 
 	/**
-	 * A model that was drawn: where its middle ended up, the way its front faces, how many blocks a block of its depth
-	 * takes up, and the way the light sees its front face.
+	 * A model that was drawn: where its middle ended up, the way its front faces, how many blocks a block of its width and
+	 * of its depth take up, and the way the light sees its front face.
 	 */
-	record Drawn(Vec3 middle, Vec3 front, double depth, Vec3 lit) {
+	record Drawn(Vec3 middle, Vec3 front, double width, double depth, Vec3 lit) {
 	}
 
 	/** Draws {@code count} of {@code item} dropped at the origin, at the lowest point of its bobbing. */
@@ -74,7 +74,13 @@ final class EntityScenarios {
 
 	/** Draws an entity that {@code factory} creates at the origin of the client's world. */
 	static List<Drawn> thrown(final ClientGameTestContext context, final Function<ClientLevel, Entity> factory) {
-		return context.computeOnClient(client -> draw(client, extract(client, factory.apply(client.level)), new CameraRenderState()));
+		return thrown(context, factory, new CameraRenderState());
+	}
+
+	/** Draws an entity that {@code factory} creates at the origin of the client's world, as {@code camera} sees it. */
+	static List<Drawn> thrown(final ClientGameTestContext context, final Function<ClientLevel, Entity> factory,
+			final CameraRenderState camera) {
+		return context.computeOnClient(client -> draw(client, extract(client, factory.apply(client.level)), camera));
 	}
 
 	/** What the game draws of an entity that is not in the world: it only needs an id. */
@@ -104,8 +110,8 @@ final class EntityScenarios {
 	private static Drawn drawn(final PoseStack.Pose pose) {
 		// Models take up the cube from 0 to 1, and flat ones show their picture to the south.
 		Vector3f front = pose.pose().transformDirection(new Vector3f(0.0F, 0.0F, 1.0F));
-		return new Drawn(new Vec3(pose.pose().transformPosition(new Vector3f(0.5F))), new Vec3(front).normalize(), front.length(),
-				new Vec3(pose.normal().transform(new Vector3f(0.0F, 0.0F, 1.0F))).normalize());
+		return new Drawn(new Vec3(pose.pose().transformPosition(new Vector3f(0.5F))), new Vec3(front).normalize(),
+				pose.pose().transformDirection(new Vector3f(1.0F, 0.0F, 0.0F)).length(), front.length(), new Vec3(pose.normal().transform(new Vector3f(0.0F, 0.0F, 1.0F))).normalize());
 	}
 
 	/** How high above the feet of {@code target} an item flies when the target picks it up. */

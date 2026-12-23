@@ -1,5 +1,6 @@
 package com.urntt.version.gametest;
 
+import static com.urntt.version.gametest.TestSupport.check;
 import static com.urntt.version.gametest.TestSupport.fill;
 import static com.urntt.version.gametest.TestSupport.teleport;
 
@@ -22,6 +23,11 @@ import net.minecraft.world.phys.Vec3;
 final class SprintScenarios {
 	/** How many ticks each scenario watches the player. */
 	static final int WATCHED_TICKS = 8;
+	/**
+	 * How long a tap of sneak lasts here. The server tells the player that they sneak and do not sprint, in every version,
+	 * so after a shorter tap this stops the sprint that has just started.
+	 */
+	private static final int SNEAK_TAP_TICKS = 3;
 	/**
 	 * A rule that stops sprinting does so within this many watched ticks: the stop rules read the collision of the tick
 	 * before, so a sprint into a wall lasts until the tick after the first move hits it.
@@ -133,8 +139,8 @@ final class SprintScenarios {
 
 	/**
 	 * Open ground: the player jumps and double-taps forward in the air, and then, standing, double-taps forward with a
-	 * tap of backward between the two taps, and with a tap of sneak and a tick at rest. Then the player walks while
-	 * drawing a bow, lets go of it, and taps forward once, and walks while tapping sneak twice.
+	 * tap of backward between the two taps, and with a tap of sneak and a tick at rest, and without that tick. Then the
+	 * player walks while drawing a bow, lets go of it, and taps forward once, and walks while tapping sneak twice.
 	 */
 	static DoubleTaps doubleTaps(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
 		openRun(context, server, base);
@@ -165,6 +171,16 @@ final class SprintScenarios {
 		stop(context);
 
 		openRun(context, server, base);
+		tap(context, options -> options.keyUp);
+		context.getInput().holdKey(options -> options.keyShift);
+		context.waitTicks(SNEAK_TAP_TICKS);
+		context.getInput().releaseKey(options -> options.keyShift);
+		context.getInput().holdKey(options -> options.keyUp);
+		context.waitTick();
+		boolean asSneakEnds = context.computeOnClient(client -> client.player.isSprinting());
+		stop(context);
+
+		openRun(context, server, base);
 		CombatScenarios.holdItem(context, server, "minecraft:bow");
 		server.runCommand("give @p minecraft:arrow");
 		context.getInput().holdKey(options -> options.keyUp);
@@ -186,20 +202,43 @@ final class SprintScenarios {
 		context.getInput().holdKey(options -> options.keyUp);
 		// Pressing forward is a tap itself, so wait until it is too old to count.
 		context.waitTicks(10);
-		tap(context, options -> options.keyShift);
-		context.waitTick();
-		tap(context, options -> options.keyShift);
+		context.getInput().holdKey(options -> options.keyShift);
+		context.waitTicks(SNEAK_TAP_TICKS);
+		context.getInput().releaseKey(options -> options.keyShift);
 		context.waitTicks(2);
-		boolean releasingSneak = context.computeOnClient(client -> client.player.isSprinting());
+		check(!context.computeOnClient(client -> client.player.isSprinting()), "tapping sneak once should not start sprinting");
+		context.getInput().holdKey(options -> options.keyShift);
+		context.waitTicks(SNEAK_TAP_TICKS);
+		context.getInput().releaseKey(options -> options.keyShift);
+		int releasingSneak = countSprinting(context);
 		stop(context);
-		return new DoubleTaps(inAir, acrossBackward, acrossSneak, afterItem, releasingSneak);
+		return new DoubleTaps(inAir, acrossBackward, acrossSneak, asSneakEnds, afterItem, releasingSneak);
 	}
 
 	/**
-	 * Whether double-tapping forward started sprinting in the air, and on the ground across a tap of backward and across
-	 * a tap of sneak; whether a single tap did right after an item's use; and whether tapping sneak twice did.
+	 * Whether double-tapping forward started sprinting in the air, and on the ground across a tap of backward, across a tap
+	 * of sneak, and in the tick sneak was let go; whether a single tap did right after an item's use; and in how many of the
+	 * {@value #WATCHED_TICKS} ticks after tapping sneak twice the player sprinted, from the one in which it was let go.
 	 */
-	record DoubleTaps(boolean inAir, boolean acrossBackward, boolean acrossSneak, boolean afterItem, boolean releasingSneak) {
+	record DoubleTaps(boolean inAir, boolean acrossBackward, boolean acrossSneak, boolean asSneakEnds, boolean afterItem,
+			int releasingSneak) {
+	}
+
+	/** Whether the player sprints right after letting go of sneak while holding forward and the sprint key. */
+	static boolean sprintsOnRelease(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		openRun(context, server, base);
+		context.getInput().holdKey(options -> options.keyShift);
+		context.waitTicks(SETTLE_TICKS);
+		context.getInput().holdKey(options -> options.keyUp);
+		context.getInput().holdKey(options -> options.keySprint);
+		context.waitTicks(SETTLE_TICKS);
+		check(!context.computeOnClient(client -> client.player.isSprinting()), "the player should not start sprinting while sneaking");
+		context.getInput().releaseKey(options -> options.keyShift);
+		context.waitTick();
+		boolean sprinting = context.computeOnClient(client -> client.player.isSprinting());
+		context.getInput().releaseKey(options -> options.keySprint);
+		stop(context);
+		return sprinting;
 	}
 
 	/** How fast the player flies east, high above the run, after sprinting for two seconds, in blocks per tick. */

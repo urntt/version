@@ -75,6 +75,12 @@ public final class Features {
 	public static final Feature SPRINT_START = Feature.ofAll("sprint_start", Category.MOVEMENT, Kind.CLIENT_FEEL);
 
 	/**
+	 * When sneaking slows the player: in 1.8.9 exactly while the sneak key was held, also while flying; now while the player
+	 * crouches, which starts and ends a tick after the key, and never while flying.
+	 */
+	public static final Feature SNEAK_SLOWDOWN = Feature.of("sneak_slowdown", Category.MOVEMENT, Kind.CLIENT_FEEL);
+
+	/**
 	 * The eye height while sneaking: 1.54 in 1.8.9 (1.62 minus 0.08), 1.27 now. In 1.7.10 only the client lowered the eyes
 	 * to 1.54; on the server they stayed at 1.62, so arrows started above the crosshair.
 	 */
@@ -540,6 +546,12 @@ public final class Features {
 			.likeCurrentIn(GameVersion.V1_7_10);
 
 	/**
+	 * How fireballs look: in 1.8.9 2 blocks wide, those of blazes half a block, without depth, and as bright from every
+	 * side; now three quarters of that, and darker from some sides.
+	 */
+	public static final Feature FIREBALLS = Feature.of("fireballs", Category.ANIMATIONS, Kind.DISPLAY);
+
+	/**
 	 * How dropped items look: in 1.7.10 they sank up to an eighth of a block into the ground, and stacks showed more or
 	 * fewer copies; in 1.8.9 flat items touched the ground, blocks hovered an eighth above it, and a stack's flat copies
 	 * were lined up; now everything hovers a 16th above the ground, and all copies are shifted at random.
@@ -555,15 +567,15 @@ public final class Features {
 
 	public static final List<Feature> ALL = List.of(VELOCITY_CUTOFF, COLLISION_ORDER, STEP_UP, SNEAK_EDGE,
 			MOVEMENT_BLOCK, LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER,
-			SPRINT_START, SNEAK_EYE, SNEAK_BOX, POSES, SNEAK_CAMERA, BOB_PITCH, HURT_TILT, TARGET_LAG, MOUSE_INPUT,
-			RAW_INPUT, ATTACK_COOLDOWN, SWEEP, CRITS, KNOCKBACK, ATTACK_EXHAUSTION, WEAPONS, SHARPNESS, STRENGTH,
+			SPRINT_START, SNEAK_SLOWDOWN, SNEAK_EYE, SNEAK_BOX, POSES, SNEAK_CAMERA, BOB_PITCH, HURT_TILT, TARGET_LAG,
+			MOUSE_INPUT, RAW_INPUT, ATTACK_COOLDOWN, SWEEP, CRITS, KNOCKBACK, ATTACK_EXHAUSTION, WEAPONS, SHARPNESS, STRENGTH,
 			ARMOR, PROTECTION, REGEN, NOTCH_APPLE, SWORD_BLOCK, ROD_HIT, WATER_FALL, FALL_DAMAGE, TARGET_MARGIN,
 			CREATIVE_REACH, HAND_DIP, WATER_SINKING, WATER_SPRINT_DRAG, WATER_CURRENT, WATER_LADDER, FLUID_BOX,
 			FLUID_JUMP, FLUID_LEDGE, LAVA_MOVEMENT, LAVA_CURRENT, SOUL_SAND, BLOCK_PATH, LADDER_SHAPE, LILY_PAD_SHAPE,
 			FARMLAND_SHAPE, PANE_SHAPE, END_PORTAL_FRAME_SHAPE, BREWING_STAND_SHAPE, CAULDRON_SHAPE, HOPPER_SHAPE,
 			ANVIL_SHAPE, MINING_FATIGUE, CLICK_PRECISION, ATTACK_SOUNDS, ARMOR_SOUNDS, CINEMATIC_CAMERA, BOB_TIMING,
 			FIRST_PERSON_ITEMS, THIRD_PERSON_ITEMS, SNEAK_HELD_ITEM, OWN_SNEAK_OFFSET, USE_DIP, USE_SWING, DROP_SWING,
-			HELD_COUNT, ROD_LINE, HURT_TINT, GLINT, PICKUP_ANIM, THROWN_ITEMS, DROPPED_ITEMS, FLAT_DROPPED_ITEMS,
+			HELD_COUNT, ROD_LINE, HURT_TINT, GLINT, PICKUP_ANIM, THROWN_ITEMS, FIREBALLS, DROPPED_ITEMS, FLAT_DROPPED_ITEMS,
 			MINING_WHILE_USING, SWING_WHILE_USING, HUD_EFFECTS, INVENTORY_EFFECTS, RECIPE_BOOK, OFFHAND_SLOT,
 			HEART_FLASH, BOAT_FOOD, AIR_BUBBLES, CROSSHAIR_F5, CHAT_POSITION, TAB_LIST, DURABILITY_BAR,
 			TOOLTIP_ATTRIBUTES, SPAWNER_MOB, BEACON_BEAM, END_PORTAL, FLY_SPRINT, MISS_DELAY, TARGET_BEHIND,

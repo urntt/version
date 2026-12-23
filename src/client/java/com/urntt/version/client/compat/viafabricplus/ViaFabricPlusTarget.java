@@ -34,6 +34,7 @@ final class ViaFabricPlusTarget implements ViaFabricPlusBridge.Target {
 			entry(Features.SPRINT_SLOW_INPUT, ProtocolVersion.v1_14_1),
 			entry(Features.SPRINT_BLIND_WATER, ProtocolVersion.v1_21_4),
 			entry(Features.SPRINT_START, ProtocolVersion.v1_21_4),
+			entry(Features.SNEAK_SLOWDOWN, ProtocolVersion.v1_14_4),
 			entry(Features.SNEAK_EYE, ProtocolVersion.v1_8),
 			entry(Features.SNEAK_BOX, ProtocolVersion.v1_8),
 			entry(Features.POSES, ProtocolVersion.v1_13_2),

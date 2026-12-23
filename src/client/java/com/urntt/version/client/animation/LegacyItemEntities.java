@@ -18,8 +18,8 @@ import org.joml.Matrix3f;
 
 /**
  * Items that are drawn in the world on their own: dropped ones ({@link Features#DROPPED_ITEMS} and
- * {@link Features#FLAT_DROPPED_ITEMS}, {@code ItemEntityRenderer} in 1.8.9 and {@code ItemRenderer} in 1.7.10) and thrown
- * ones ({@link Features#THROWN_ITEMS}, {@code FlyingItemEntityRenderer} in 1.8.9).
+ * {@link Features#FLAT_DROPPED_ITEMS}, {@code ItemEntityRenderer} in 1.8.9 and {@code ItemRenderer} in 1.7.10), thrown
+ * ones ({@link Features#THROWN_ITEMS}, {@code FlyingItemEntityRenderer} in 1.8.9), and fireballs ({@link Features#FIREBALLS}).
  *
  * <p>The older versions placed an item by its middle. The current models bring a display transform for the ground, which
  * lifts the item's middle, so that lift is taken off here.
@@ -46,6 +46,9 @@ public final class LegacyItemEntities {
 
 	/** How deep a sprite that faces the player is drawn. It had no depth at all, but the current models have two sides. */
 	private static final float SPRITE_DEPTH = 0.01F;
+
+	/** How much larger 1.8.9's fireballs were: 2 blocks instead of 1.5, and half a block instead of 3/8. */
+	private static final float FIREBALL_SCALE_1_8_9 = 4.0F / 3.0F;
 
 	private LegacyItemEntities() {
 	}
@@ -144,6 +147,22 @@ public final class LegacyItemEntities {
 		if (VersionRules.clientIs(Features.THROWN_ITEMS, GameVersion.V1_8_9)) {
 			poseStack.rotateDegrees(Axis.YP, 180.0F);
 			poseStack.translate(0.0F, -lift(item), 0.0F);
+		}
+	}
+
+	/**
+	 * {@link Features#FIREBALLS}: after the current game turned a fireball to the camera, 1.8.9 drew it larger, without
+	 * depth, and lit from above whichever way it faced ({@code class_904}).
+	 */
+	public static void placeFireball(final ItemStackRenderState item, final PoseStack poseStack) {
+		if (!VersionRules.clientIs(Features.FIREBALLS, GameVersion.V1_8_9)) {
+			return;
+		}
+		boolean flat = isFlat(item);
+		Matrix3f normal = new Matrix3f(poseStack.last().normal());
+		poseStack.scale(FIREBALL_SCALE_1_8_9, FIREBALL_SCALE_1_8_9, flat ? SPRITE_DEPTH : FIREBALL_SCALE_1_8_9);
+		if (flat) {
+			poseStack.last().normal().set(normal.rotateX(-Mth.HALF_PI));
 		}
 	}
 

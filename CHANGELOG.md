@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Knockback, with a 1.7.10 version: 1.7.10 worked like 1.8.9, but the server kept the speed of a player who was hit, so the hits of a combo add up and push further.
 - Step-Up, with a 1.7.10 version: 1.7.10 only stepped onto blocks up to 0.5 blocks high instead of 0.6.
 - Sprint: Double Tap, with a 1.7.10 version: in 1.7.10, letting go of the sneak key twice while walking forward started sprinting too.
+- Sneak Slowdown: 1.7.10 and 1.8.9 slowed you exactly while the sneak key was held, also while flying; now it starts and ends a tick later.
 - Sneak Eye Height, with a 1.7.10 version: in 1.7.10 the eyes stayed at 1.62 blocks on the server, so arrows started above the crosshair.
 - Sneak Camera, with a 1.7.10 version: 1.7.10 moved the camera down within a tick and back up over a few ticks.
 - Sprint-Flying: in 1.7.10, sprinting did not make players fly faster.
@@ -32,6 +33,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Position Precision: 1.7.10 and 1.8.9 servers told players where others are to 1/32 of a block, once they moved by 1/8 of a block or every 3 seconds.
 - Item Pickup: 1.8.9 let picked up items fly to half a block above the feet, and 1.7.10 to 1.12 blocks above the player's own feet and half a block below those of others.
 - Thrown Items: 1.8.9 drew them 1/8 of a block lower and mirrored.
+- Fireballs: 1.7.10 and 1.8.9 drew them a third larger and equally bright from every side.
 - Dropped Items: 1.7.10 let them sink into the ground, and 1.8.9 lined up the flat copies in a stack.
 - Flat Dropped Items: with fast graphics, 1.7.10 drew dropped flat items as sprites that face the player. Presets leave this alone.
 - Heart Flash: 1.7.10's hearts flashed twice after damage, without the hearts just lost, and not after healing.

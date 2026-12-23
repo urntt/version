@@ -3,6 +3,8 @@ package com.urntt.version.gametest;
 import static com.urntt.version.gametest.TestSupport.fill;
 import static com.urntt.version.gametest.TestSupport.teleport;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -104,6 +106,71 @@ final class PoseScenarios {
 		teleport(context, server, new Vec3(start.getX() - 2.5, start.getY(), start.getZ() + 0.5), EAST);
 		context.waitTicks(SETTLE_TICKS);
 		return shape;
+	}
+
+	/**
+	 * How much of the walking input is left while the player walks east: around sneaking, see {@link #sneakWhileWalking};
+	 * while flying with the sneak key held; and under slabs 1.5 blocks above the ground, where there is no room to stand,
+	 * after letting go of the key.
+	 */
+	static Slowdown slowdown(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		BlockPos start = base.offset(16, 0, -8);
+		clear(server, start);
+		teleport(context, server, new Vec3(start.getX() - 2.5, start.getY(), start.getZ() + 0.5), EAST);
+		List<Double> walking = sneakWhileWalking(context);
+
+		server.runCommand("gamemode creative @p");
+		teleport(context, server, new Vec3(start.getX() - 2.5, start.getY() + 20.0, start.getZ() + 0.5), EAST);
+		context.runOnClient(client -> {
+			client.player.getAbilities().flying = true;
+			client.player.onUpdateAbilities();
+		});
+		context.getInput().holdKey(options -> options.keyUp);
+		context.getInput().holdKey(options -> options.keyShift);
+		context.waitTicks(SETTLE_TICKS);
+		double flying = context.computeOnClient(client -> client.player.getAbilities().flying) ? inputAfterTick(context) : Double.NaN;
+		context.getInput().releaseKey(options -> options.keyUp);
+		context.getInput().releaseKey(options -> options.keyShift);
+		server.runCommand("gamemode survival @p");
+
+		fill(server, start.offset(2, 1, -1), start.offset(2 + LENGTH, 1, 1), "minecraft:smooth_stone_slab[type=top]");
+		teleport(context, server, new Vec3(start.getX() + 1.0, start.getY(), start.getZ() + 0.5), EAST);
+		context.getInput().holdKey(options -> options.keyShift);
+		context.getInput().holdKey(options -> options.keyUp);
+		context.waitTicks(40);
+		context.getInput().releaseKey(options -> options.keyShift);
+		context.waitTicks(SETTLE_TICKS);
+		double underSlabs = inputAfterTick(context);
+		context.getInput().releaseKey(options -> options.keyUp);
+		// Back out on open ground, standing.
+		teleport(context, server, new Vec3(start.getX() - 2.5, start.getY(), start.getZ() + 0.5), EAST);
+		context.waitTicks(SETTLE_TICKS);
+		return new Slowdown(walking, flying, underSlabs);
+	}
+
+	/**
+	 * How much of the walking input is left in the two ticks after the sneak key goes down, and in the two after it comes up,
+	 * while the player walks ahead.
+	 */
+	static List<Double> sneakWhileWalking(final ClientGameTestContext context) {
+		context.getInput().holdKey(options -> options.keyUp);
+		context.waitTicks(SETTLE_TICKS);
+		context.getInput().holdKey(options -> options.keyShift);
+		List<Double> inputs = new ArrayList<>(List.of(inputAfterTick(context), inputAfterTick(context)));
+		context.getInput().releaseKey(options -> options.keyShift);
+		inputs.addAll(List.of(inputAfterTick(context), inputAfterTick(context)));
+		context.getInput().releaseKey(options -> options.keyUp);
+		return inputs;
+	}
+
+	/** The forward input that the player moved with in the next tick, where 1 is walking. */
+	private static double inputAfterTick(final ClientGameTestContext context) {
+		context.waitTick();
+		return context.computeOnClient(client -> client.player.zza / 0.98);
+	}
+
+	/** What {@link #slowdown} measures. */
+	record Slowdown(List<Double> walking, double flying, double underSlabs) {
 	}
 
 	/**
