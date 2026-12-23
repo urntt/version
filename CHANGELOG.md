@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.1.0+26.4.1] - 2026-12-23
+
 ### Added
 
 - All 1.7.10 preset: sets every feature to how 1.7.10 behaved.
@@ -46,6 +48,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Held Items in Third Person: with 1.8.9, arms that block with a sword no longer follow the head.
 - With ViaFabricPlus, servers older than 1.8 now suggest how 1.7.10 behaved instead of 1.8.9.
+
+### Fixed
+
+- Sprint: Double Tap: with 1.8.9, holding forward while you finish using an item counts as the first tap, as it did in 1.8.9.
 
 ## [1.0.0+26.4.1] - 2026-12-22
 
