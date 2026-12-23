@@ -8,6 +8,7 @@ import com.urntt.version.feature.Features;
 import com.urntt.version.feature.GameVersion;
 import com.urntt.version.gametest.EntityScenarios.Drawn;
 import com.urntt.version.gametest.EntityScenarios.Known;
+import com.urntt.version.gametest.EntityScenarios.Pigs;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -32,6 +33,8 @@ import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
@@ -39,6 +42,9 @@ import org.joml.Vector3f;
 @SuppressWarnings("UnstableApiUsage")
 public final class VersionEntitiesGameTest implements FabricClientGameTest {
 	private static final double TOLERANCE = 1.0E-4;
+	/** The speed a pig gets from one that is 0.3 blocks away, and from one that is one block away. */
+	private static final float CLOSE_PUSH = 0.05F * Mth.sqrt(0.3F);
+	private static final float FULL_PUSH = 0.05F;
 	private static final float AGE = 37.0F;
 	/** Stack sizes around every limit at which one more copy is drawn in any version. */
 	private static final int[] COUNTS = {1, 2, 5, 6, 15, 16, 17, 20, 21, 31, 32, 33, 40, 41, 48, 49, 64};
@@ -67,6 +73,9 @@ public final class VersionEntitiesGameTest implements FabricClientGameTest {
 			checkPickup(context);
 			checkFollowing(context, base.south(6));
 			checkPrecision(context, server, base.south(10));
+			checkPushedMobs(context, server, base.south(6).above(20));
+			checkPushedPlayer(context);
+			checkAirRefill(context, server, base.south(6).above(20));
 		}
 		TestSupport.resetConfig(context);
 	}
@@ -283,6 +292,61 @@ public final class VersionEntitiesGameTest implements FabricClientGameTest {
 			checkOffset(old.get(1 + tick), new Vec3((2.0 + tick / 3.0) / 3.0, tick / 3.0, (2.0 + tick / 3.0) / 3.0),
 					"1.8.9's mob " + tick + " ticks after its new position");
 		}
+	}
+
+	/**
+	 * How fast a pig that pushes another makes both of them: 0.05 blocks per tick from one block away, and the square root of
+	 * the distance times that when closer.
+	 */
+	private static void checkPushedMobs(final ClientGameTestContext context, final TestServerContext server, final BlockPos spot) {
+		Vec2 both = new Vec2(CLOSE_PUSH, CLOSE_PUSH);
+		checkPushes(server, spot, "now", Map.of(Pigs.TOUCHING, both, Pigs.NEAR, Vec2.ZERO, Pigs.PUSHED_ON_LADDER, Vec2.ZERO,
+				Pigs.PUSHER_ON_LADDER, new Vec2(0.0F, CLOSE_PUSH), Pigs.PUSHED_DYING, Vec2.ZERO));
+		check(EntityScenarios.crowded(server, spot, Pigs.TOUCHING) && !EntityScenarios.crowded(server, spot, Pigs.NEAR), "a crowd should hurt those that touch now");
+		setVersion(context, Features.ENTITY_PUSH, GameVersion.V1_8_9);
+		checkPushes(server, spot, "with 1.8.9", Map.of(Pigs.TOUCHING, both, Pigs.NEAR, new Vec2(FULL_PUSH, FULL_PUSH),
+				Pigs.PUSHED_ON_LADDER, both, Pigs.PUSHER_ON_LADDER, both, Pigs.PUSHED_DYING, both));
+		check(EntityScenarios.crowded(server, spot, Pigs.TOUCHING) && !EntityScenarios.crowded(server, spot, Pigs.NEAR), "a crowd should still only hurt those "
+				+ "that touch with 1.8.9's pushing");
+		setVersion(context, Features.ENTITY_PUSH, GameVersion.CURRENT);
+	}
+
+	private static void checkPushes(final TestServerContext server, final BlockPos spot, final String version,
+			final Map<Pigs, Vec2> expected) {
+		for (Pigs pigs : Pigs.values()) {
+			Vec2 speeds = EntityScenarios.pushedPigs(server, spot, pigs);
+			LOGGER.info("The speeds that a pig gives itself and another when it pushes ({}) {}: {} and {}", pigs, version, speeds.x, speeds.y);
+			checkNear(speeds.x, expected.get(pigs).x, TOLERANCE, "the speed of the pushing pig (" + pigs + ") " + version);
+			checkNear(speeds.y, expected.get(pigs).y, TOLERANCE, "the speed of the pushed pig (" + pigs + ") " + version);
+		}
+	}
+
+	/** A mob inside the player's box pushes them until they do not touch, and does not in 1.8.9. */
+	private static void checkPushedPlayer(final ClientGameTestContext context) {
+		double current = EntityScenarios.pushedPlayer(context);
+		setVersion(context, Features.ENTITY_PUSH, GameVersion.V1_8_9);
+		double old = EntityScenarios.pushedPlayer(context);
+		setVersion(context, Features.ENTITY_PUSH, GameVersion.CURRENT);
+		LOGGER.info("How far a mob pushes the player within 20 ticks, current: {}; 1.8.9: {}", current, old);
+		check(current > 0.25 && current < 0.8, "a mob should push the player away now, but the player moved by " + current);
+		checkNear(old, 0.0, 1.0E-9, "how far a mob pushes the player with 1.8.9");
+	}
+
+	/** The air of a pig after a tick above the water, from 100 and from 298, and under water, without and with Water Breathing. */
+	private static void checkAirRefill(final ClientGameTestContext context, final TestServerContext server, final BlockPos spot) {
+		List<Integer> current = airs(server, spot);
+		setVersion(context, Features.AIR_REFILL, GameVersion.V1_8_9);
+		List<Integer> old = airs(server, spot);
+		setVersion(context, Features.AIR_REFILL, GameVersion.CURRENT);
+		LOGGER.info("The air of a pig after a tick above the water, from 100 and from 298, and from 100 under water, without and "
+				+ "with Water Breathing, current: {}; 1.8.9: {}", current, old);
+		check(current.equals(List.of(104, 300, 99, 104)), "air should come back 4 at a time now, but is " + current);
+		check(old.equals(List.of(300, 300, 99, 100)), "air should come back at once and only above the water with 1.8.9, but is " + old);
+	}
+
+	private static List<Integer> airs(final TestServerContext server, final BlockPos spot) {
+		return List.of(EntityScenarios.airAfterTick(server, spot, 100, Blocks.AIR, false), EntityScenarios.airAfterTick(server, spot, 298, Blocks.AIR, false),
+				EntityScenarios.airAfterTick(server, spot, 100, Blocks.WATER, false), EntityScenarios.airAfterTick(server, spot, 100, Blocks.WATER, true));
 	}
 
 	private static void checkPrecision(final ClientGameTestContext context, final TestServerContext server, final BlockPos spot) {

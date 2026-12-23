@@ -14,6 +14,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Aiming at Redstone Wire: in 1.8.9, the whole floor of its block could be hit.
 - Aiming at Small Blocks: 1.8.9's hit boxes of flowers, saplings, torches, levers, tripwire, vines, and rails on slopes.
 - Outline of Stairs: 1.8.9 drew the outline around the whole block.
+- Entity Pushing: in 1.8.9, mobs pushed each other apart from 0.2 blocks away, also on ladders, and nothing pushed the player.
+- Air Refill: in 1.8.9, all of your air came back at once above the water.
 
 ### Fixed
 

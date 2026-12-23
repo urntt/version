@@ -54,6 +54,7 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Lava Currents | Client feel | Flowing lava does not push you. | It pushes you slowly along the flow. |
 | Soul Sand | Client feel | Every soul sand block you touch slows you, so walking on the seam between two slows you twice. | Only the block you stand on slows you, once. |
 | Blocks Along a Move | Client feel | Only the blocks you are in after a move act on you, so a fast move through a cobweb, a ladder, or a vine passes them by. | Every block along the move acts on you: a cobweb you pass through stops you, and it or a climbable block takes away your fall. |
+| Entity Pushing | Server rule | Mobs push each other apart from 0.2 blocks away, on ladders too. Nothing pushes you. | Mobs push each other apart when they touch, except on ladders. Mobs and other players also push you. |
 | Sneak Camera | Display | The camera moves to your eye height at once, for example when you start sneaking. | It glides there over a few ticks. |
 | Bobbing Pitch | Display | View bobbing also tilts the camera up or down while you are in the air, more the faster you rise or fall. | It does not. |
 | Hurt Tilt | Display | The camera always tilts the same way when you are hurt. | The tilt depends on where the hit came from. |
@@ -78,6 +79,7 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Fishing Rod Hits | Server rule | A bobber hurts the mob it hits by 0, which knocks it back, and then hooks it. Players ignore damage of 0, so they are neither pushed nor hooked, as in vanilla 1.8.9. | The bobber only hooks what it hits. |
 | Falling Through Water | Server rule | Only being in water when a tick starts takes away your fall, so landing fast in shallow water can still hurt. | Water you pass through within a tick takes it away too. |
 | Fall Damage | Server rule | Fall damage is rounded up, so any fall past 3 blocks hurts. | It is rounded down, so a fall has to pass 3 blocks by a whole block to hurt. |
+| Air Refill | Server rule | Above the water, you get all of your air back at once. | You get it back bit by bit, all of it within 3.75 seconds, and under water too with Water Breathing. |
 | Position Precision | Server rule | The server tells you where others are to 1/32 of a block, once they moved by 1/8 along an axis or every 3 seconds, so you see them up to 1/8 of a block off. | To 1/4096 of a block, at almost every move. |
 | Targeting Margin | Client feel | Every entity counts as 0.1 blocks bigger on each side when you aim at it. | Only the entity's own box counts. |
 | Creative Reach | Client feel | In creative mode you reach entities up to 6 blocks away. | Up to 5 blocks. |
@@ -322,6 +324,7 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 岩浆流推力 | 客户端手感 | 流动的岩浆不会推你。 | 会沿着流向慢慢推你。 |
 | 灵魂沙 | 客户端手感 | 碰到的每一块灵魂沙都让你减速，所以走在两块的接缝上减速两次。 | 只有脚下那一块让你减速一次。 |
 | 移动途中的方块 | 客户端手感 | 只有移动结束时身处的方块才对你起作用，所以高速穿过蜘蛛网、梯子或藤蔓时不受影响。 | 移动路径上的每一个方块都起作用：穿过的蜘蛛网会让你停下，它和可攀爬的方块会抵消摔落。 |
+| 实体推挤 | 服务端规则 | 生物相距 0.2 格就会互相推开，在梯子上也一样。没有东西会推动你。 | 生物碰到时才互相推开，在梯子上不会。生物和其他玩家也会推动你。 |
 | 潜行镜头 | 显示 | 镜头立刻移动到视线高度，比如刚开始潜行时。 | 用几刻的时间平滑移动过去。 |
 | 视角摇晃俯仰 | 显示 | 在空中时，视角摇晃还会让镜头上下倾斜，上升或下落越快倾斜越多。 | 不会。 |
 | 受伤倾斜 | 显示 | 受伤时镜头总是往同一个方向倾斜。 | 倾斜方向取决于攻击来自哪边。 |
@@ -346,6 +349,7 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 钓竿击中 | 服务端规则 | 浮漂打中生物时造成 0 伤害，会把它击退，然后钩住。玩家会忽略 0 伤害，所以不会被击退也不会被钩住，和原版 1.8.9 一样。 | 浮漂只钩住打中的东西。 |
 | 穿过水的摔落 | 服务端规则 | 只有一刻开始时在水里才会抵消摔落，所以高速落进浅水仍可能受伤。 | 一刻之内穿过的水也会抵消。 |
 | 摔落伤害 | 服务端规则 | 摔落伤害向上取整，摔落超过 3 格就会受伤。 | 向下取整，要超过 3 格一整格才受伤。 |
+| 氧气恢复 | 服务端规则 | 离开水后，氧气立刻全部恢复。 | 氧气逐渐恢复，全部恢复最多需要 3.75 秒；有水下呼吸效果时，在水里也会恢复。 |
 | 位置的精度 | 服务端规则 | 服务器告诉你的位置精确到 1/32 格，某个方向移动满 1/8 格或每 3 秒才发送一次，所以你看到的人最多和真实位置差 1/8 格。 | 精确到 1/4096 格，几乎一动就发送。 |
 | 判定框外扩 | 客户端手感 | 瞄准时，每个实体各方向都算大 0.1 格。 | 只算实体本身的碰撞箱。 |
 | 创造模式攻击距离 | 客户端手感 | 创造模式下能打到 6 格内的实体。 | 5 格内。 |

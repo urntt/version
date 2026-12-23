@@ -522,6 +522,16 @@ public final class Features {
 	public static final Feature ARROW_WATER = Feature.of("arrow_water", Category.SERVER_RULES, Kind.SERVER_RULE,
 			GameVersion.V1_7_10);
 
+	/**
+	 * How entities that touch push each other apart: in 1.8.9 mobs pushed each other from 0.2 blocks away, also on
+	 * ladders and while dying, and nothing pushed a player; now they have to touch, and mobs and other players push the
+	 * player too.
+	 */
+	public static final Feature ENTITY_PUSH = Feature.of("entity_push", Category.MOVEMENT, Kind.SERVER_RULE);
+
+	/** How air comes back above the water: all of it at once in 1.8.9, within 75 ticks now. */
+	public static final Feature AIR_REFILL = Feature.of("air_refill", Category.SERVER_RULES, Kind.SERVER_RULE);
+
 	/** Whether peaceful difficulty fills up the food bar: not in 1.7.10, where it only healed; since 1.8 it does both. */
 	public static final Feature PEACEFUL_FOOD = Feature.of("peaceful_food", Category.SERVER_RULES, Kind.SERVER_RULE,
 			GameVersion.V1_7_10);
@@ -600,9 +610,9 @@ public final class Features {
 			MOVEMENT_BLOCK, LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER,
 			SPRINT_START, SPRINT_LIMIT, SNEAK_SLOWDOWN, SNEAK_EYE, SNEAK_BOX, POSES, SNEAK_CAMERA, BOB_PITCH, HURT_TILT,
 			TARGET_LAG, MOUSE_INPUT, RAW_INPUT, ATTACK_COOLDOWN, SWEEP, CRITS, KNOCKBACK, ATTACK_EXHAUSTION, WEAPONS,
-			SHARPNESS, STRENGTH, ARMOR, PROTECTION, REGEN, NOTCH_APPLE, SWORD_BLOCK, ROD_HIT, WATER_FALL, FALL_DAMAGE, TARGET_MARGIN,
-			CREATIVE_REACH, HAND_DIP, WATER_SINKING, WATER_SPRINT_DRAG, WATER_CURRENT, WATER_LADDER, FLUID_BOX,
-			FLUID_JUMP, FLUID_LEDGE, LAVA_MOVEMENT, LAVA_CURRENT, SOUL_SAND, BLOCK_PATH, LADDER_SHAPE, LILY_PAD_SHAPE,
+			SHARPNESS, STRENGTH, ARMOR, PROTECTION, REGEN, NOTCH_APPLE, SWORD_BLOCK, ROD_HIT, WATER_FALL, FALL_DAMAGE, AIR_REFILL,
+			TARGET_MARGIN, CREATIVE_REACH, HAND_DIP, WATER_SINKING, WATER_SPRINT_DRAG, WATER_CURRENT, WATER_LADDER, FLUID_BOX,
+			FLUID_JUMP, FLUID_LEDGE, LAVA_MOVEMENT, LAVA_CURRENT, SOUL_SAND, BLOCK_PATH, ENTITY_PUSH, LADDER_SHAPE, LILY_PAD_SHAPE,
 			FARMLAND_SHAPE, PANE_SHAPE, END_PORTAL_FRAME_SHAPE, BREWING_STAND_SHAPE, CAULDRON_SHAPE, HOPPER_SHAPE,
 			ANVIL_SHAPE, CROP_OUTLINE, FENCE_OUTLINE, WIRE_OUTLINE, SMALL_OUTLINE, STAIR_OUTLINE, MINING_FATIGUE,
 			CLICK_PRECISION, ATTACK_SOUNDS, ARMOR_SOUNDS, CINEMATIC_CAMERA, BOB_TIMING, FIRST_PERSON_ITEMS,

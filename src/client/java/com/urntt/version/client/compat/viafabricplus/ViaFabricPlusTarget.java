@@ -54,6 +54,7 @@ final class ViaFabricPlusTarget implements ViaFabricPlusBridge.Target {
 			entry(Features.LAVA_CURRENT, ProtocolVersion.v1_15_2),
 			entry(Features.SOUL_SAND, ProtocolVersion.v1_14_4),
 			entry(Features.BLOCK_PATH, ProtocolVersion.v1_21_4),
+			entry(Features.ENTITY_PUSH, ProtocolVersion.v1_8),
 			entry(Features.FALL_DAMAGE, ProtocolVersion.v1_21_4),
 			entry(Features.LADDER_SHAPE, ProtocolVersion.v1_8),
 			entry(Features.LILY_PAD_SHAPE, ProtocolVersion.v1_8),

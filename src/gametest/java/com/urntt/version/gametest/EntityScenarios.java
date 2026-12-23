@@ -8,6 +8,7 @@ import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -21,16 +22,24 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.PositionPath;
 import net.minecraft.world.entity.PositionStep;
+import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
@@ -42,6 +51,12 @@ final class EntityScenarios {
 	private static final int TIMEOUT_TICKS = 100;
 	/** An id no entity of the server has. */
 	private static final int CLIENT_ONLY_ID = -4711;
+	/** How far apart mobs that touch are, and mobs with 0.1 blocks between them: a pig is 0.9 blocks wide. */
+	private static final double PUSH_DISTANCE = 0.3;
+	private static final double NEAR_DISTANCE = 1.0;
+	private static final double BELOW_LADDER = 0.5;
+	private static final int PUSH_TICKS = 20;
+	private static final int CROWDED_TICKS = 200;
 	/** The time at which a dropped item bobs lowest. */
 	private static final float LOWEST = 3.0F * Mth.HALF_PI;
 
@@ -164,6 +179,118 @@ final class EntityScenarios {
 
 	private static void tell(final ClientGameTestContext context, final PositionPath path) {
 		context.runOnClient(client -> client.level.getEntity(CLIENT_ONLY_ID).moveOrInterpolateTo(path, 0.0F, 0.0F));
+	}
+
+	/**
+	 * Puts a mob that only the client knows 0.3 blocks east of the player, inside their box.
+	 *
+	 * @return how far west the player is some ticks later
+	 */
+	static double pushedPlayer(final ClientGameTestContext context) {
+		Vec3 start = context.computeOnClient(client -> {
+			Husk husk = clientOnlyHusk(client, client.player.position().add(PUSH_DISTANCE, 0.0, 0.0));
+			husk.setId(CLIENT_ONLY_ID);
+			client.level.addEntity(husk);
+			return client.player.position();
+		});
+		try {
+			context.waitTicks(PUSH_TICKS);
+			return start.x() - context.computeOnClient(client -> client.player.getX());
+		} finally {
+			context.runOnClient(client -> client.level.removeEntity(CLIENT_ONLY_ID, Entity.RemovalReason.DISCARDED));
+		}
+	}
+
+	/** What two pigs are changed to before one pushes the other. */
+	enum Pigs {
+		TOUCHING(PUSH_DISTANCE), NEAR(NEAR_DISTANCE), PUSHED_ON_LADDER(PUSH_DISTANCE), PUSHER_ON_LADDER(PUSH_DISTANCE),
+		PUSHED_DYING(PUSH_DISTANCE);
+
+		private final double distance;
+
+		Pigs(final double distance) {
+			this.distance = distance;
+		}
+	}
+
+	/** The speeds, away from each other, that a tick of the first of two pigs gives both of them on the server. */
+	static Vec2 pushedPigs(final TestServerContext server, final BlockPos spot, final Pigs pigs) {
+		return server.computeOnServer(minecraft -> withPigs(minecraft.overworld(), spot, pigs, (first, second) -> {
+			first.aiStep();
+			return new Vec2((float) -first.getDeltaMovement().x(), (float) second.getDeltaMovement().x());
+		}));
+	}
+
+	/** Whether the damage in a crowd ever hits a pig that stands with another, where a crowd is two. */
+	static boolean crowded(final TestServerContext server, final BlockPos spot, final Pigs pigs) {
+		return server.computeOnServer(minecraft -> {
+			GameRules rules = minecraft.overworld().getGameRules();
+			int before = rules.get(GameRules.MAX_ENTITY_CRAMMING);
+			rules.set(GameRules.MAX_ENTITY_CRAMMING, 1, minecraft);
+			try {
+				return withPigs(minecraft.overworld(), spot, pigs, (first, second) -> {
+					// Each tick only has a chance of one in four.
+					for (int tick = 0; tick < CROWDED_TICKS && first.getHealth() == first.getMaxHealth(); tick++) {
+						first.aiStep();
+					}
+					return first.getHealth() < first.getMaxHealth();
+				});
+			} finally {
+				rules.set(GameRules.MAX_ENTITY_CRAMMING, before, minecraft);
+			}
+		});
+	}
+
+	private static <T> T withPigs(final ServerLevel level, final BlockPos spot, final Pigs pigs, final BiFunction<Pig, Pig, T> task) {
+		Pig first = pig(level, Vec3.atBottomCenterOf(spot));
+		Pig second = pig(level, Vec3.atBottomCenterOf(spot).add(pigs.distance, 0.0, 0.0));
+		// Both would be in the block of the ladder, so the one who is not to climb is a bit lower.
+		if (pigs == Pigs.PUSHED_ON_LADDER || pigs == Pigs.PUSHER_ON_LADDER) {
+			Pig climber = pigs == Pigs.PUSHED_ON_LADDER ? second : first;
+			level.setBlock(spot, Blocks.LADDER.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+			Pig other = climber == first ? second : first;
+			other.setPos(other.position().subtract(0.0, BELOW_LADDER, 0.0));
+		} else if (pigs == Pigs.PUSHED_DYING) {
+			second.setHealth(0.0F);
+		}
+		level.addFreshEntity(first);
+		level.addFreshEntity(second);
+		try {
+			return task.apply(first, second);
+		} finally {
+			first.discard();
+			second.discard();
+			level.removeBlock(spot, false);
+		}
+	}
+
+	private static Pig pig(final ServerLevel level, final Vec3 position) {
+		Pig pig = new Pig(EntityTypes.PIG, level);
+		pig.setNoAi(true);
+		pig.setPos(position);
+		return pig;
+	}
+
+	/**
+	 * The air a pig has on the server after a tick in {@code around}, with {@code before} of 300 before.
+	 */
+	static int airAfterTick(final TestServerContext server, final BlockPos spot, final int before, final Block around,
+			final boolean waterBreathing) {
+		return server.computeOnServer(minecraft -> {
+			ServerLevel level = minecraft.overworld();
+			Pig pig = pig(level, Vec3.atBottomCenterOf(spot));
+			if (waterBreathing) {
+				pig.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 100));
+			}
+			level.setBlock(spot, around.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+			try {
+				pig.setAirSupply(before);
+				pig.baseTick();
+				return pig.getAirSupply();
+			} finally {
+				level.removeBlock(spot, false);
+			}
+		});
 	}
 
 	/** What the client knows about a mob: how far it is from where it appeared, its yaw, its head's yaw, and its speed. */

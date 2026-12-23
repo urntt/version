@@ -28,6 +28,7 @@
 		"combat.FoodDataMixin",
 		"combat.ItemMixin",
 		"combat.LivingEntityAccessor",
+		"combat.LivingEntityAirMixin",
 		"combat.LivingEntityDamageMixin",
 		"combat.LivingEntityFallMixin",
 		"combat.LivingEntityKnockbackMixin",
@@ -43,6 +44,7 @@
 		"movement.EntityFluidInteractionMixin",
 		"movement.EntityMixin",
 		"movement.FluidTrackerAccessor",
+		"movement.LivingEntityPushMixin",
 		"movement.PlayerMixin",
 		"movement.PlayerPoseMixin",
 		"movement.ServerPlayerBlockPathMixin"
