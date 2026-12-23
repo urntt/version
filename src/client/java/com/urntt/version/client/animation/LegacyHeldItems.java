@@ -63,6 +63,8 @@ public final class LegacyHeldItems {
 	private static final float SNEAK_ITEM_SLIDE = 0.203125F;
 	/** How much further out than now 1.8.9 held items in slim arms: one pixel then, half a pixel now. */
 	private static final float SLIM_ARM_OFFSET = 0.5F / 16.0F;
+	/** How much higher the middle of a pressure plate in the hand was: it lies on the bottom of the block's space now. */
+	private static final float PLATE_RISE = 7.5F * PIXEL;
 
 	/** The current game's display transforms that these rules replace, as the vanilla models define them. */
 	private static final ItemTransform GENERATED_THIRD = vanilla(0, 0, 0, 0, 3, 1, 0.55F);
@@ -129,7 +131,15 @@ public final class LegacyHeldItems {
 	private static final List<Rule> FIRST_PERSON_1_8_9 = List.of(
 			Rule.of(stack -> true, ROD_FIRST_RIGHT, ROD_FIRST_LEFT, firstPerson(0, 45, 25, 0, 4, 2, 1.7F)),
 			Rule.of(stack -> stack.is(BlockItemTags.TRAPDOORS.item()) || stack.is(Items.DAYLIGHT_DETECTOR),
-					THIN_BLOCK_FIRST_RIGHT, THIN_BLOCK_FIRST_LEFT, firstPerson(0, 0, 0, 0, 5, 0, 1)));
+					THIN_BLOCK_FIRST_RIGHT, THIN_BLOCK_FIRST_LEFT, firstPerson(0, 0, 0, 0, 5, 0, 1)),
+			// Its pressure plates in the hand had their middle in that of the block's space.
+			Rule.of(LegacyHeldItems::isPressurePlate, THIN_BLOCK_FIRST_RIGHT, THIN_BLOCK_FIRST_LEFT,
+					firstPerson(0, 0, 0, 0, 0, 0, 1).translate(0.0F, PLATE_RISE, 0.0F)),
+			Rule.of(stack -> stack.is(BlockItemTags.FENCE_GATES.item()), BLOCK_FIRST_RIGHT, BLOCK_FIRST_LEFT,
+					firstPerson(0, 90, 0, 0, 0, 0, 1)),
+			// Blocks with a front and chests showed a side. Now both face the player.
+			Rule.of(stack -> true, FRONT_BLOCK_FIRST, FRONT_BLOCK_FIRST, firstPerson(0, 0, 0, 0, 0, 0, 1)),
+			Rule.of(stack -> true, CHEST_FIRST, CHEST_FIRST, firstPerson(0, 180, 0, 0, 0, 0, 1)));
 
 	private static final List<Rule> THIRD_PERSON_1_8_9 = List.of(
 			Rule.of(stack -> BACK_2_5.contains(stack.getItem()), GENERATED_THIRD, GENERATED_THIRD,
@@ -155,7 +165,11 @@ public final class LegacyHeldItems {
 					thirdPerson(10, -45, 170, 0, 1, -1.75F, 0.375F)),
 			Rule.of(stack -> stack.is(BlockItemTags.WOOL_CARPETS.item()) || stack.is(BlockItemTags.TRAPDOORS.item())
 					|| stack.is(Items.DAYLIGHT_DETECTOR) || stack.is(Items.SNOW), THIN_BLOCK_THIRD, THIN_BLOCK_THIRD,
-					thirdPerson(10, -45, 170, 0, 0.25F, -2.75F, 0.375F)));
+					thirdPerson(10, -45, 170, 0, 0.25F, -2.75F, 0.375F)),
+			Rule.of(LegacyHeldItems::isPressurePlate, THIN_BLOCK_THIRD, THIN_BLOCK_THIRD,
+					thirdPerson(10, -45, 170, 0, 1.5F, -2.75F, 0.375F).translate(0.0F, PLATE_RISE, 0.0F)),
+			// 1.8.9 still placed chests in its code, by 1.7.10's steps for blocks, and turned them around.
+			Rule.of(stack -> true, CHEST_THIRD, CHEST_THIRD, blockThirdPerson1_7_10(180, 0)));
 
 	private static final List<Rule> THIRD_PERSON_1_7_10 = List.of(
 			Rule.of(stack -> !stack.is(Items.GOAT_HORN), GENERATED_THIRD, GENERATED_THIRD, flatThirdPerson1_7_10()),

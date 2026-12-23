@@ -75,14 +75,14 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Protection Enchantments | Server rule | The armor's protection enchantments add up with a random part, to at most 80% less damage. | A fixed amount per level, to at most 80%. |
 | Natural Regeneration | Server rule | From 18 food you heal 1 health every 4 seconds for 3 exhaustion; full food does not heal faster. | Full food heals quickly from saturation; the slow healing costs 6 exhaustion. |
 | Enchanted Golden Apple | Server rule | Regeneration V for 30 seconds and Absorption I, plus Resistance and Fire Resistance. | Regeneration II for 20 seconds and Absorption IV, plus the same. |
-| Sword Blocking | Server rule | Using a sword blocks: you take about half the damage, before armor. Until the animation features, it is drawn with the current blocking pose. | Swords cannot block. |
+| Sword Blocking | Server rule | Using a sword blocks: you take about half the damage, before armor. | Swords cannot block. |
 | Fishing Rod Hits | Server rule | A bobber hurts the mob it hits by 0, which knocks it back, and then hooks it. Players ignore damage of 0, so they are neither pushed nor hooked, as in vanilla 1.8.9. | The bobber only hooks what it hits. |
-| Falling Through Water | Server rule | Only being in water when a tick starts takes away your fall, so landing fast in shallow water can still hurt. | Water you pass through within a tick takes it away too. |
-| Fall Damage | Server rule | Fall damage is rounded up, so any fall past 3 blocks hurts. | It is rounded down, so a fall has to pass 3 blocks by a whole block to hurt. |
+| Falling Through Water | Server rule | Water takes away your fall if you are in it when a tick starts or ends, so a fast fall through a thin layer of it can still hurt. | Water you pass through within a tick takes it away too. |
+| Fall Damage | Server rule | The way you fall in the tick you land in does not count, and the damage is rounded up. | The whole fall counts, and the damage is rounded down. |
 | Air Refill | Server rule | Above the water, you get all of your air back at once. | You get it back bit by bit, all of it within 3.75 seconds, and under water too with Water Breathing. |
 | Position Precision | Server rule | The server tells you where others are to 1/32 of a block, once they moved by 1/8 along an axis or every 3 seconds, so you see them up to 1/8 of a block off. | To 1/4096 of a block, at almost every move. |
 | Targeting Margin | Client feel | Every entity counts as 0.1 blocks bigger on each side when you aim at it. | Only the entity's own box counts. |
-| Creative Reach | Client feel | In creative mode you reach entities up to 6 blocks away. | Up to 5 blocks. |
+| Creative Reach | Client feel | In creative mode you reach entities up to where you look into the last block of air within 5 blocks, which is 4 to 5 blocks away. | Always up to 5 blocks. |
 | Movement of Others | Client feel | Players and mobs move straight to the newest position from the server, in 3 ticks, so stops, turns, and jumps look different. | They follow every step they took, one after the other. |
 | Hand Dip | Display | Your first-person hand stays up after a swing. | It dips and rises again with the attack cooldown. |
 | Ladder Shape | Server rule | Ladders are 2/16 of a block thick. | 3/16 thick. |
@@ -106,8 +106,8 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Spawner Mob | Display | A spawner draws every mob at the same size, lower in the cage. | Large mobs are shrunk to fit. |
 | Beacon Beam | Display | A beacon's glow is wider, the beam turns a little slower, keeps its width from afar, and ends at the top of the world. | It widens from afar and reaches far into the sky. |
 | End Portal Surface | Display | Sixteen layers on the portal's top only, whose texture shifts as you move, as if they lay deep below. | A pattern fixed on the screen, on the top and the bottom. |
-| Held Items in First Person | Display | Fishing rods are held like other items, a little higher; trapdoors and daylight detectors a little lower. It also offers 1.7.10, see below. | Fishing rods are held lower and further in. |
-| Held Items in Third Person | Display | Flat items in other players' and mobs' hands face the other way, bows are larger, and fishing rods, fences, fence gates, buttons, anvils, and carpets sit differently. Arms that block with a sword do not follow the head. | The positions since 1.9. |
+| Held Items in First Person | Display | Fishing rods are held like other items, a little higher; trapdoors and daylight detectors a little lower, and pressure plates in the middle of their space. Furnaces, pumpkins, and chests show a side, and fence gates are turned by 90 degrees. It also offers 1.7.10, see below. | Fishing rods are held lower and further in, and blocks with a front face you. |
+| Held Items in Third Person | Display | Flat items in other players' and mobs' hands face the other way, bows are larger, and fishing rods, fences, fence gates, buttons, anvils, carpets, pressure plates, and chests sit differently. Arms that block with a sword do not follow the head. | The positions since 1.9. |
 | Sneaking Held Item | Display | A sneaking player's item slides along the arm, about half a pixel out of the hand. | It stays in the hand. |
 | Sneaking Bodies | Display | Your sneaking body is not drawn lower in third person and in the inventory; only other players are. | You are drawn 2/16 lower too. |
 | Fishing Line | Display | In first person, the line starts at a fixed point near your eyes, whatever your field of view. | It starts at the tip of the rod on your screen. |
@@ -156,9 +156,9 @@ Most features behaved the same in 1.7.10 as in 1.8.9. The **All 1.7.10** preset 
 | Hurt Tint | Display | Hurt and dying mobs and players turn 40% red. | As now: 30%. |
 | Enchantment Glint | Display | The stripes are wide and dim on held items, and bright in screens. | See above. |
 | Item Pickup | Display | An item you pick up flies to 1.12 blocks above your feet, but one that others pick up to half a block below their feet. | See above. |
-| Dropped Items | Display | Dropped items sink up to 1/8 of a block into the ground, and stacks show other numbers of copies. | See above. |
+| Dropped Items | Display | Dropped flat items and blocks both touch the ground, and stacks show other numbers of copies. | See above. |
 | Flat Dropped Items | Display | With fast graphics, dropped flat items are sprites that always face you. Fast graphics were an option, so presets leave this alone. | As now: they spin and have depth. |
-| Heart Flash | Display | Your hearts flash twice within half a second of damage, without the hearts you lost, and not when you heal. | As now: for a second after damage and half a second after healing, with the lost hearts shown. |
+| Heart Flash | Display | Your hearts flash twice within half a second of damage, without the hearts you lost, and not when you heal. | As now: for a second after damage, and half a second if you heal in that time, with the lost hearts shown. |
 | Player List | Display | The list you see while you hold its key (Tab) is a grid with a slot for every player the server has room for, without heads, a header, or a footer. | As now: only the players who are there, with all of these. |
 | Mining While Using Items | Client feel | Holding attack keeps breaking blocks while you block, eat, or draw a bow, swinging your arm, and you can start to use an item while mining. | As now: mining stops while you use an item, and you cannot use one while mining. |
 | Swing While Using Items | Display | The first-person swing turns the item in its blocking, eating, or bow pose. | As now: the pose stays still. |
@@ -345,14 +345,14 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 保护附魔 | 服务端规则 | 护甲上的保护类附魔叠加时带随机成分，最多减伤 80%。 | 每级固定，最多减伤 80%。 |
 | 自然回血 | 服务端规则 | 饱食度 18 以上时每 4 秒回 1 点血，消耗 3 点饥饿值；饱食度满时不会回得更快。 | 饱食度满时用饱和度快速回血；慢速回血消耗 6 点。 |
 | 附魔金苹果 | 服务端规则 | 再生 V 30 秒、伤害吸收 I，另有抗性提升和抗火。 | 再生 II 20 秒、伤害吸收 IV，另有同样的抗性提升和抗火。 |
-| 剑格挡 | 服务端规则 | 使用剑会格挡：受到的伤害在算护甲前约减半。在做动画功能之前，先用现在的格挡姿势显示。 | 剑不能格挡。 |
+| 剑格挡 | 服务端规则 | 使用剑会格挡：受到的伤害在算护甲前约减半。 | 剑不能格挡。 |
 | 钓竿击中 | 服务端规则 | 浮漂打中生物时造成 0 伤害，会把它击退，然后钩住。玩家会忽略 0 伤害，所以不会被击退也不会被钩住，和原版 1.8.9 一样。 | 浮漂只钩住打中的东西。 |
-| 穿过水的摔落 | 服务端规则 | 只有一刻开始时在水里才会抵消摔落，所以高速落进浅水仍可能受伤。 | 一刻之内穿过的水也会抵消。 |
-| 摔落伤害 | 服务端规则 | 摔落伤害向上取整，摔落超过 3 格就会受伤。 | 向下取整，要超过 3 格一整格才受伤。 |
+| 穿过水的摔落 | 服务端规则 | 一刻开始或结束时在水里才会抵消摔落，所以快速穿过一层薄水后落地仍可能受伤。 | 一刻之内穿过的水也会抵消。 |
+| 摔落伤害 | 服务端规则 | 落地那一刻下落的距离不算，伤害向上取整。 | 全部距离都算，伤害向下取整。 |
 | 氧气恢复 | 服务端规则 | 离开水后，氧气立刻全部恢复。 | 氧气逐渐恢复，全部恢复最多需要 3.75 秒；有水下呼吸效果时，在水里也会恢复。 |
 | 位置的精度 | 服务端规则 | 服务器告诉你的位置精确到 1/32 格，某个方向移动满 1/8 格或每 3 秒才发送一次，所以你看到的人最多和真实位置差 1/8 格。 | 精确到 1/4096 格，几乎一动就发送。 |
 | 判定框外扩 | 客户端手感 | 瞄准时，每个实体各方向都算大 0.1 格。 | 只算实体本身的碰撞箱。 |
-| 创造模式攻击距离 | 客户端手感 | 创造模式下能打到 6 格内的实体。 | 5 格内。 |
+| 创造模式攻击距离 | 客户端手感 | 创造模式下，能打到视线进入 5 格内最后一格空气的地方为止的实体，也就是 4 到 5 格。 | 总是 5 格。 |
 | 其他人的移动 | 客户端手感 | 玩家和生物直线走向服务器发来的最新位置，3 刻走完，所以急停、变向和跳跃看起来不同。 | 沿着他们走过的每一步，一步步跟上。 |
 | 挥手后手臂下沉 | 显示 | 第一人称下挥手后手一直举着。 | 随攻击冷却下沉再抬起。 |
 | 梯子的形状 | 服务端规则 | 梯子厚 2/16 格。 | 厚 3/16 格。 |
@@ -376,8 +376,8 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 刷怪笼里的生物 | 显示 | 刷怪笼里所有生物一样大，位置更低。 | 大生物会缩小到放得下。 |
 | 信标光柱 | 显示 | 信标的外层光晕更宽，光柱转得稍慢，远看不变宽，到世界顶部为止。 | 远处会变宽，一直延伸到很高的天上。 |
 | 末地传送门表面 | 显示 | 只在顶面画 16 层，图案随视角移动，像在很深的下面。 | 图案固定在屏幕上，顶面和底面都画。 |
-| 第一人称手持物品 | 显示 | 钓竿和其他物品拿法一样，稍高一些；活板门和阳光探测器稍低。它还提供 1.7.10，见下文。 | 钓竿拿得更低、更靠里。 |
-| 第三人称手持物品 | 显示 | 别的玩家和生物手里的平面物品朝向相反，弓更大，钓竿、栅栏、栅栏门、按钮、铁砧和地毯的拿法不同。用剑格挡的手臂不跟着头转。 | 1.9 以来的拿法。 |
+| 第一人称手持物品 | 显示 | 钓竿和其他物品拿法一样，稍高一些；活板门和阳光探测器稍低，压力板在方块空间的正中。熔炉、南瓜和箱子露出侧面，栅栏门转了 90 度。它还提供 1.7.10，见下文。 | 钓竿拿得更低、更靠里，有正面的方块正面朝向你。 |
+| 第三人称手持物品 | 显示 | 别的玩家和生物手里的平面物品朝向相反，弓更大，钓竿、栅栏、栅栏门、按钮、铁砧、地毯、压力板和箱子的拿法不同。用剑格挡的手臂不跟着头转。 | 1.9 以来的拿法。 |
 | 潜行时的手持物品 | 显示 | 潜行玩家手里的物品沿手臂滑开，偏离手约半个像素。 | 物品留在手里。 |
 | 潜行时的身体 | 显示 | 第三人称和物品栏里，自己潜行时的身体不会画得更低，只有别的玩家会。 | 你自己也往下画 2/16 格。 |
 | 鱼线 | 显示 | 第一人称时，鱼线从眼睛附近的固定位置开始，不管视野多大。 | 从屏幕上钓竿的尖端开始。 |
@@ -426,9 +426,9 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 受伤变红 | 显示 | 受伤和死亡的生物和玩家变得 40% 红。 | 和现在一样：30%。 |
 | 附魔光效 | 显示 | 条纹在手里又宽又暗，在界面里很亮。 | 见上文。 |
 | 捡起物品 | 显示 | 自己捡起的物品飞向脚上方 1.12 格处，别人捡起的飞向对方脚下 0.5 格处。 | 见上文。 |
-| 掉落物 | 显示 | 掉落物会陷进地里最多 1/8 格，一叠显示的个数也不同。 | 见上文。 |
+| 掉落物 | 显示 | 平面的掉落物和方块都贴着地面，一叠显示的个数也不同。 | 见上文。 |
 | 平面掉落物 | 显示 | 用“快速”画质时，平面的掉落物是始终朝向你的平面图。这在当时是一个选项，所以预设不会改这一项。 | 和现在一样：有厚度，会旋转。 |
-| 血条闪烁 | 显示 | 受伤后半秒内血条闪两下，不显示刚失去的心，回血时不闪。 | 和现在一样：受伤后闪一秒，回血后闪半秒，并显示刚失去的心。 |
+| 血条闪烁 | 显示 | 受伤后半秒内血条闪两下，不显示刚失去的心，回血时不闪。 | 和现在一样：受伤后闪一秒，这期间回血则再闪半秒，并显示刚失去的心。 |
 | 玩家列表 | 显示 | 按住 Tab 时，列表按服务器的最大人数画满格子，没有头像、页眉和页脚。 | 和现在一样：只列出在线的玩家，并带有这些。 |
 | 使用物品时挖掘 | 客户端手感 | 格挡、吃喝或拉弓时按住攻击键会继续挖掘，同时挥手；挖掘时也能开始使用物品。 | 和现在一样：使用物品时不挖掘，挖掘时也不能使用物品。 |
 | 使用物品时挥手 | 显示 | 第一人称的挥手会让物品在格挡、吃喝或拉弓的姿势里转动。 | 和现在一样：姿势保持不动。 |

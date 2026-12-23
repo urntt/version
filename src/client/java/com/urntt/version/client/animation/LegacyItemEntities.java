@@ -32,7 +32,9 @@ public final class LegacyItemEntities {
 
 	/** How high above the bobbing both kinds of items had their middle. */
 	private static final float MIDDLE_1_8_9 = 0.25F;
-	private static final float FLAT_MIDDLE_1_7_10 = 0.125F;
+	/** 1.7.10's item entities had their position 1/8 above their bottom, which let both kinds just touch the ground. */
+	private static final float FLAT_MIDDLE_1_7_10 = 0.25F;
+	private static final float BLOCK_MIDDLE_1_7_10 = 0.125F;
 
 	private static final float SPREAD_1_8_9 = 0.15F;
 	private static final float SPREAD_1_7_10 = 0.2F;
@@ -81,7 +83,7 @@ public final class LegacyItemEntities {
 			return current;
 		}
 		float bob = Mth.sin(state.ageInTicks / 10.0F + state.bobOffset) * 0.1F + 0.1F;
-		float middle = version == GameVersion.V1_8_9 ? MIDDLE_1_8_9 : isFlat(state.item) ? FLAT_MIDDLE_1_7_10 : 0.0F;
+		float middle = version == GameVersion.V1_8_9 ? MIDDLE_1_8_9 : isFlat(state.item) ? FLAT_MIDDLE_1_7_10 : BLOCK_MIDDLE_1_7_10;
 		return bob + middle - lift(state.item);
 	}
 

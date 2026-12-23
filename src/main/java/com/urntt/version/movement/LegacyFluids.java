@@ -43,6 +43,7 @@ public final class LegacyFluids {
 	 * game counts the player as in it ({@code height > 0}).
 	 */
 	private static final double LEAST_HEIGHT = 1.0E-7;
+	private static final Holder<Fluid> WATER_TYPE = Fluids.WATER.defaultFluidState().typeHolder();
 
 	/** The block ranges of the fluid update running on this thread, while it follows 1.8.9's rule. */
 	private static final ThreadLocal<@Nullable Ranges> ACTIVE = new ThreadLocal<>();
@@ -80,7 +81,7 @@ public final class LegacyFluids {
 	/** Runs {@code update}, the current game's pass over {@code player}'s fluids, with 1.8.9's rule. */
 	public static boolean update(final Player player, final BooleanSupplier update) {
 		AABB box = player.getBoundingBox();
-		ACTIVE.set(new Ranges(Range.of(box.inflate(-WATER_SIDE_INSET, -WATER_VERTICAL_INSET, -WATER_SIDE_INSET)),
+		ACTIVE.set(new Ranges(waterRange(box),
 				Range.of(box.inflate(-LAVA_SIDE_INSET, -LAVA_VERTICAL_INSET, -LAVA_SIDE_INSET))));
 		try {
 			return update.getAsBoolean();
@@ -132,14 +133,32 @@ public final class LegacyFluids {
 	}
 
 	/**
-	 * The fall distance multiplier of the fluids an entity is in ({@link Features#WATER_FALL}): the smallest of theirs,
-	 * as the current game takes it, but without the fluids the last move only passed through.
+	 * Whether water takes away {@code player}'s fall as in 1.8.9 ({@link Features#WATER_FALL}), once a move ended: the
+	 * player is in water since the tick started, or the move ended in it. 1.8.9 looked for the latter in its own box.
 	 */
-	public static float fallDistanceMultiplierInside(final EntityFluidInteraction interaction) {
+	public static boolean endsFall(final Player player) {
+		return player.isInWater() || waterAt(player);
+	}
+
+	private static boolean waterAt(final Player player) {
+		Range range = waterRange(player.getBoundingBox());
+		return BlockPos.betweenClosedStream(range.minX(), range.minY(), range.minZ(), range.maxX(), range.maxY(), range.maxZ())
+				.anyMatch(pos -> player.level().getFluidState(pos).getType() == Fluids.WATER);
+	}
+
+	private static Range waterRange(final AABB box) {
+		return Range.of(box.inflate(-WATER_SIDE_INSET, -WATER_VERTICAL_INSET, -WATER_SIDE_INSET));
+	}
+
+	/**
+	 * The fall distance multiplier of the fluids an entity is in: the smallest of theirs, as the current game takes it,
+	 * but without water, which {@link #endsFall} decides about, and without fluids the last move only passed through.
+	 */
+	public static float fallDistanceMultiplierWithoutWater(final EntityFluidInteraction interaction) {
 		float multiplier = 1.0F;
 		for (Object tracker : ((EntityFluidInteractionAccessor) interaction).version$trackers()) {
 			FluidTrackerAccessor accessor = (FluidTrackerAccessor) tracker;
-			if (accessor.version$height() > 0.0) {
+			if (accessor.version$height() > 0.0 && !accessor.version$fluidType().equals(WATER_TYPE)) {
 				multiplier = Math.min(multiplier, accessor.version$fluidType().value().getFallDistanceMultiplier());
 			}
 		}

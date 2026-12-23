@@ -291,15 +291,16 @@ public final class VersionViaFabricPlusGameTest implements FabricClientGameTest 
 	}
 
 	/**
-	 * A feature ViaFabricPlus does not emulate: the client reaches an armor stand 5.5 blocks away in creative mode, as
-	 * the server suggests, although the player's own choice is the current release, and not after declining it.
+	 * A feature ViaFabricPlus does not emulate: from the middle of a block, the client reaches an armor stand 4.25 blocks
+	 * away in creative mode, as the server suggests, although the player's own choice is the current release. After declining
+	 * it, it does not: ViaVersion tells the client that it reaches 4 blocks.
 	 */
 	private static void checkCreativeReach(final ClientGameTestContext context, final LegacyServer server, final BlockPos base) {
 		BlockPos spot = base.south(12);
 		server.runCommand(String.format(Locale.ROOT, "tp @a %.1f %d %.1f %.1f 0", spot.getX() + 0.5, spot.getY(),
 				spot.getZ() + 0.5, EAST));
 		server.runCommand(String.format(Locale.ROOT, "summon ArmorStand %.2f %d %.1f {NoGravity:1b}",
-				spot.getX() + 0.5 + 5.75, spot.getY(), spot.getZ() + 0.5));
+				spot.getX() + 0.5 + 4.5, spot.getY(), spot.getZ() + 0.5));
 		context.waitFor(client -> client.player.position().distanceTo(Vec3.atBottomCenterOf(spot)) < 1.0E-3
 				&& !client.level.getEntitiesOfClass(ArmorStand.class, new AABB(spot).inflate(8.0)).isEmpty());
 		context.waitTicks(COMMAND_TICKS);
@@ -310,10 +311,10 @@ public final class VersionViaFabricPlusGameTest implements FabricClientGameTest 
 		configure(context, config -> config.setFollowServer(Features.CREATIVE_REACH, false));
 		HitResult.Type declined = pick(context);
 		configure(context, config -> config.setFollowServer(Features.CREATIVE_REACH, true));
-		LOGGER.info("Aiming at an armor stand 5.5 blocks away in creative mode on a 1.8.9 server, following its reach: {}; "
+		LOGGER.info("Aiming at an armor stand 4.25 blocks away in creative mode on a 1.8.9 server, following its reach: {}; "
 				+ "declining it: {}", followed, declined);
-		check(followed == HitResult.Type.ENTITY, "the suggested reach should reach 5.5 blocks, but found " + followed);
-		check(declined == HitResult.Type.MISS, "the declined reach should not reach 5.5 blocks, but found " + declined);
+		check(followed == HitResult.Type.ENTITY, "the suggested reach should reach 4.25 blocks, but found " + followed);
+		check(declined == HitResult.Type.MISS, "ViaVersion's reach should not reach 4.25 blocks, but found " + declined);
 	}
 
 	private static HitResult.Type pick(final ClientGameTestContext context) {

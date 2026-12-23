@@ -7,6 +7,7 @@ import com.urntt.version.gametest.mixin.LocalPlayerAccessor;
 import java.util.Locale;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.ToDoubleFunction;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.minecraft.client.KeyMapping;
@@ -64,17 +65,27 @@ final class FluidScenarios {
 	 * @return the player's vertical speed after sinking for {@value #SINKING_TICKS} ticks from rest
 	 */
 	static double sinkingSpeed(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		return whileSinking(context, server, base, player -> player.getDeltaMovement().y);
+	}
+
+	/** The same column: how far the player falls according to the client while sinking. */
+	static double fallWhileSinking(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		return whileSinking(context, server, base, player -> player.fallDistance);
+	}
+
+	private static double whileSinking(final ClientGameTestContext context, final TestServerContext server, final BlockPos base,
+			final ToDoubleFunction<Player> measured) {
 		BlockPos column = base.offset(-22, 0, -12);
 		clear(server, column, 2, 8);
 		fill(server, column.offset(-1, 0, -1), column.offset(1, 7, 1), "minecraft:glass");
 		fill(server, column, column.above(6), "minecraft:water");
 		place(context, server, Vec3.atBottomCenterOf(column.above(5)));
 		context.waitTicks(SINKING_TICKS);
-		double speed = context.computeOnClient(client -> client.player.getDeltaMovement().y);
+		double value = context.computeOnClient(client -> measured.applyAsDouble(client.player));
 		// Down on the floor first, so that clearing the water does not drop the player.
 		teleport(context, server, Vec3.atBottomCenterOf(column), EAST);
 		clear(server, column, 2, 8);
-		return speed;
+		return value;
 	}
 
 	/**

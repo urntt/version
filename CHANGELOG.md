@@ -19,6 +19,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Falling Through Water: in 1.8.9, water you land in took away your fall, however shallow, and so does its 1.8.9 version now. Only water you pass through and leave within a tick does not.
+- Fall Damage: in 1.8.9, the way you fall in the tick you land in did not count, which its 1.8.9 version now leaves out too.
+- Creative Reach: 1.8.9's creative mode reached entities 4 to 5 blocks away, depending on where you stand in a block, not 6, and so does its 1.8.9 version now.
+- Held Items in First Person: 1.8.9 showed a side of furnaces, dispensers, pumpkins, and chests, turned fence gates by 90 degrees, and held pressure plates in the middle of their space, and so does its 1.8.9 version now.
+- Held Items in Third Person: its 1.8.9 version now holds chests and pressure plates as 1.8.9 did, too.
+- Dropped Items: in 1.7.10, dropped items did not sink into the ground, but blocks and flat items both touched it, and so they do with its 1.7.10 version now.
 - The client put the settings of every feature together again each time it looked up the version of one, and on servers also compared the server list, many times in every frame, which cost frame rate. It now does so only when a setting or the server changes.
 
 ## [1.1.0+26.4.1] - 2026-12-23

@@ -32,7 +32,7 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 	static final double SWIMMING_EYES = 0.4F;
 	static final double SNEAKING_EYES_1_8_9 = 1.62F - 0.08F;
 	/** The current game's fall damage from 11.5 blocks: the fall distance less 3 blocks, rounded down. */
-	private static final float FALL_DAMAGE_THROUGH_WATER = 8.0F;
+	private static final float FALL_DAMAGE_THROUGH_WATER = 10.0F;
 	/** The current game's fall damage from 13.5 blocks: the fall distance less 3 blocks, rounded down. */
 	private static final float FALL_DAMAGE_PAST_COBWEB = 10.0F;
 	/** How long 1.8.9's sprint lasted, and how much of that is left when the tests watch its end. */
@@ -527,33 +527,49 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 	}
 
 	private static void checkWaterFall(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
-		float current = FluidScenarios.landingInShallowWater(context, server, base);
-		LOGGER.info("Health lost landing through shallow water with a fall of 11.5 blocks with the current rule: {}", current);
-		check(current == 0.0F, "with the current rule the water the landing passed through should take away the fall, "
-				+ "but the player lost " + current + " health");
+		float current = FluidScenarios.fallingThroughWaterAbove(context, server, base);
+		float currentPool = FluidScenarios.landingInShallowWater(context, server, base);
+		LOGGER.info("Health lost falling through water and onto the floor of a shallow pool with the current rule: {} and {}",
+				current, currentPool);
+		check(current == 0.0F && currentPool == 0.0F, "with the current rule any water in the way should take away the fall, "
+				+ "but the player lost " + current + " health falling through it and " + currentPool + " landing in it");
 
 		setVersion(context, Features.WATER_FALL, GameVersion.V1_8_9);
-		float old = FluidScenarios.landingInShallowWater(context, server, base);
-		LOGGER.info("Health lost landing through shallow water with a fall of 11.5 blocks with 1.8.9's rule: {}", old);
-		check(old == FALL_DAMAGE_THROUGH_WATER, "with 1.8.9's rule the water only passed through should not take away the "
-				+ "fall, so the player should lose " + FALL_DAMAGE_THROUGH_WATER + " health, but lost " + old);
+		float old = FluidScenarios.fallingThroughWaterAbove(context, server, base);
+		float oldPool = FluidScenarios.landingInShallowWater(context, server, base);
+		LOGGER.info("Health lost falling through water and onto the floor of a shallow pool with 1.8.9's rule: {} and {}",
+				old, oldPool);
+		check(old == FALL_DAMAGE_THROUGH_WATER, "with 1.8.9's rule water only passed through should not take away the fall, "
+				+ "so the player should lose " + FALL_DAMAGE_THROUGH_WATER + " health, but lost " + old);
+		check(oldPool == 0.0F, "with 1.8.9's rule water the fall ends in should take it away, but the player lost " + oldPool
+				+ " health");
+		double oldSinking = FluidScenarios.fallWhileSinking(context, server, base);
 		setVersion(context, Features.WATER_FALL, GameVersion.CURRENT);
+		double currentSinking = FluidScenarios.fallWhileSinking(context, server, base);
+		LOGGER.info("Fall distance while sinking in water with the current rule and with 1.8.9's: {} and {}", currentSinking, oldSinking);
+		check(currentSinking == 0.0, "with the current rule there should be no fall in water, but it was " + currentSinking);
+		check(oldSinking > 0.0 && oldSinking < 0.1, "with 1.8.9's rule only the last tick's move should count as a fall in water, "
+				+ "but it was " + oldSinking);
 	}
 
+	/** Each landing adds a last move of half a block, which 1.8.9 left out of the fall. */
 	private static void checkFallDamage(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
-		float currentShort = MovementScenarios.landing(context, server, base, 3.0);
-		float currentLong = MovementScenarios.landing(context, server, base, 3.75);
-		LOGGER.info("Health lost by falls of 3.5 and 4.25 blocks with the current rounding: {} and {}", currentShort, currentLong);
-		check(currentShort == 0.0F && currentLong == 1.0F, "with the current rounding falls of 3.5 and 4.25 blocks should "
-				+ "take 0 and 1 health, but took " + currentShort + " and " + currentLong);
+		String current = landings(context, server, base);
+		LOGGER.info("Health lost by falls of 3.5, 3.75, and 4.75 blocks with the current rule: {}", current);
+		check(current.equals("0.0 0.0 1.0"), "with the current rule falls of 3.5, 3.75, and 4.75 blocks should take 0, 0, and 1 "
+				+ "health, but took " + current);
 
 		setVersion(context, Features.FALL_DAMAGE, GameVersion.V1_8_9);
-		float oldShort = MovementScenarios.landing(context, server, base, 3.0);
-		float oldLong = MovementScenarios.landing(context, server, base, 3.75);
-		LOGGER.info("Health lost by falls of 3.5 and 4.25 blocks with 1.8.9's rounding: {} and {}", oldShort, oldLong);
-		check(oldShort == 1.0F && oldLong == 2.0F, "with 1.8.9's rounding falls of 3.5 and 4.25 blocks should take 1 and 2 "
-				+ "health, but took " + oldShort + " and " + oldLong);
+		String old = landings(context, server, base);
+		LOGGER.info("Health lost by falls of 3.5, 3.75, and 4.75 blocks with 1.8.9's rule: {}", old);
+		check(old.equals("0.0 1.0 2.0"), "with 1.8.9's rule falls of 3.5, 3.75, and 4.75 blocks should take 0, 1, and 2 health, "
+				+ "but took " + old);
 		setVersion(context, Features.FALL_DAMAGE, GameVersion.CURRENT);
+	}
+
+	private static String landings(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		return MovementScenarios.landing(context, server, base, 3.0) + " " + MovementScenarios.landing(context, server, base, 3.25)
+				+ " " + MovementScenarios.landing(context, server, base, 4.25);
 	}
 
 	private static void checkBlockPath(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {

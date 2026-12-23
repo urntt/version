@@ -464,19 +464,31 @@ public final class VersionCombatGameTest implements FabricClientGameTest {
 	private static void checkCreativeReach(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
 		server.runCommand("gamemode creative @a");
 		try {
-			// The armor stand's box starts 5.5 blocks away.
-			HitResult.Type current = CombatScenarios.pickStand(context, server, base.south(10), 5.75, 0.0);
-			LOGGER.info("Aiming at an armor stand 5.5 blocks away in creative mode with the current reach: {}", current);
-			check(current == HitResult.Type.MISS, "the current creative reach should not reach 5.5 blocks, but found " + current);
-
-			setVersion(context, Features.CREATIVE_REACH, GameVersion.V1_8_9);
-			HitResult.Type old = CombatScenarios.pickStand(context, server, base.south(10), 5.75, 0.0);
-			LOGGER.info("Aiming at an armor stand 5.5 blocks away in creative mode with 1.8.9's reach: {}", old);
-			check(old == HitResult.Type.ENTITY, "1.8.9's creative reach should reach 5.5 blocks, but found " + old);
+			// In 1.8.9, the reach ends where the view enters the last block it sees into within 5 blocks: here, 4.5 blocks away.
+			checkCreativePick(context, server, base, 4.25, HitResult.Type.ENTITY, HitResult.Type.ENTITY);
+			checkCreativePick(context, server, base, 4.75, HitResult.Type.ENTITY, HitResult.Type.MISS);
+			checkCreativePick(context, server, base, 5.25, HitResult.Type.MISS, HitResult.Type.MISS);
+			// A block there does not take away the air before it, where the armor stand is.
+			BlockPos block = base.south(10).east(5).above();
+			String place = "setblock " + block.getX() + " " + block.getY() + " " + block.getZ();
+			server.runCommand(place + " minecraft:stone");
+			checkCreativePick(context, server, base, 4.25, HitResult.Type.ENTITY, HitResult.Type.ENTITY);
+			server.runCommand(place + " minecraft:air");
 		} finally {
-			setVersion(context, Features.CREATIVE_REACH, GameVersion.CURRENT);
 			server.runCommand("gamemode survival @a");
 		}
+	}
+
+	/** Checks what the player aims at with an armor stand whose near side is {@code distance} blocks away. */
+	private static void checkCreativePick(final ClientGameTestContext context, final TestServerContext server, final BlockPos base,
+			final double distance, final HitResult.Type expectedNow, final HitResult.Type expectedOld) {
+		HitResult.Type current = CombatScenarios.pickStand(context, server, base.south(10), distance + 0.25, 0.0);
+		setVersion(context, Features.CREATIVE_REACH, GameVersion.V1_8_9);
+		HitResult.Type old = CombatScenarios.pickStand(context, server, base.south(10), distance + 0.25, 0.0);
+		setVersion(context, Features.CREATIVE_REACH, GameVersion.CURRENT);
+		LOGGER.info("Aiming at an armor stand {} blocks away in creative mode: {} with the current reach, {} with 1.8.9's", distance, current, old);
+		check(current == expectedNow, "the current creative reach at " + distance + " blocks should find " + expectedNow + ", but found " + current);
+		check(old == expectedOld, "1.8.9's creative reach at " + distance + " blocks should find " + expectedOld + ", but found " + old);
 	}
 
 	private static void checkHandDip(final ClientGameTestContext context) {

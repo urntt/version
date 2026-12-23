@@ -89,7 +89,7 @@ public final class VersionEntitiesGameTest implements FabricClientGameTest {
 		Map<GameVersion, double[]> expected = new LinkedHashMap<>();
 		expected.put(GameVersion.CURRENT, new double[] {0.3125, 0.1875});
 		expected.put(GameVersion.V1_8_9, new double[] {0.25, 0.25});
-		expected.put(GameVersion.V1_7_10, new double[] {0.125, 0.0});
+		expected.put(GameVersion.V1_7_10, new double[] {0.25, 0.125});
 		expected.forEach((version, heights) -> {
 			setVersion(context, Features.DROPPED_ITEMS, version);
 			double flat = dropped(context, new ItemStack(Items.DIAMOND), 1).getFirst().middle().y();
