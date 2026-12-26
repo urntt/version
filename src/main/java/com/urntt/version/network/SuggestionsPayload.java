@@ -11,8 +11,8 @@ import net.minecraft.resources.Identifier;
 
 /**
  * Clientbound: the versions a server with the mod applies, by feature id, which it suggests to the player. Sent when
- * the player joins and whenever the server's versions change. A client treats a server as one with the mod once it
- * receives this payload.
+ * the player joins, or once their client takes it if that is later, and whenever the server's versions change. A client
+ * treats a server as one with the mod once it receives this payload.
  *
  * @param versions the version id of every suggested feature, by feature id
  */

@@ -1,11 +1,13 @@
 package com.urntt.version;
 
 import com.urntt.version.command.VersionCommandExtension;
+import com.urntt.version.network.SuggestionsPayload;
 import com.urntt.version.network.VersionNetworking;
 import com.urntt.version.server.ServerRules;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.networking.v1.ClientboundPlayChannelEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 
 /**
@@ -25,5 +27,11 @@ public final class VersionMod implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STARTING.register(ServerRules::start);
 		ServerLifecycleEvents.SERVER_STOPPED.register(ServerRules::stop);
 		ServerPlayConnectionEvents.JOIN.register((listener, sender, server) -> VersionNetworking.sendSuggestions(listener.player));
+		// Clients of older releases, which join through ViaVersion, only say after that which payloads they take.
+		ClientboundPlayChannelEvents.REGISTER.register((listener, sender, server, channels) -> {
+			if (channels.contains(SuggestionsPayload.TYPE.id())) {
+				VersionNetworking.sendSuggestions(listener.player);
+			}
+		});
 	}
 }

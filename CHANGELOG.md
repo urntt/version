@@ -25,6 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Held Items in First Person: 1.8.9 showed a side of furnaces, dispensers, pumpkins, and chests, turned fence gates by 90 degrees, and held pressure plates in the middle of their space, and so does its 1.8.9 version now.
 - Held Items in Third Person: its 1.8.9 version now holds chests and pressure plates as 1.8.9 did, too.
 - Dropped Items: in 1.7.10, dropped items did not sink into the ground, but blocks and flat items both touched it, and so they do with its 1.7.10 version now.
+- Players of older releases who join a server with the mod through ViaVersion, and have the mod for their release, now receive the server's suggestions as soon as they join, not only once the server's versions change.
 - The client put the settings of every feature together again each time it looked up the version of one, and on servers also compared the server list, many times in every frame, which cost frame rate. It now does so only when a setting or the server changes.
 
 ## [1.1.0+26.4.1] - 2026-12-23

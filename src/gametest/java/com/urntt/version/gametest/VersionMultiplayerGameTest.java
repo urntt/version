@@ -16,6 +16,7 @@ import com.urntt.version.client.config.MultiplayerMode;
 import com.urntt.version.feature.Feature;
 import com.urntt.version.feature.Features;
 import com.urntt.version.feature.GameVersion;
+import com.urntt.version.network.SuggestionsPayload;
 import com.urntt.version.server.ServerRules;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -26,6 +27,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
@@ -40,6 +42,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class VersionMultiplayerGameTest implements FabricClientGameTest {
 	/** Room for three columns of 15 in 1.7.10's player list. */
 	private static final int MAX_PLAYERS = 45;
+	/** Ticks after which a server that has not suggested anything will not do so by itself. */
+	private static final int SILENCE_TICKS = 20;
 
 	@Override
 	public void runTest(final ClientGameTestContext context) {
@@ -58,6 +62,7 @@ public final class VersionMultiplayerGameTest implements FabricClientGameTest {
 				checkServerCombat(context, server);
 				checkPlayerList(context);
 			}
+			checkLateChannel(context, server);
 
 			SilentServer.enabled = true;
 			try (TestDedicatedServerConnection connection = server.connect()) {
@@ -203,8 +208,39 @@ public final class VersionMultiplayerGameTest implements FabricClientGameTest {
 				+ "but " + columns);
 	}
 
+	/**
+	 * A client of an older release that joins through ViaVersion only registers its channels once it is in the world. This
+	 * client does the same when it gets its receiver there.
+	 */
+	private static void checkLateChannel(final ClientGameTestContext context, final TestDedicatedServerContext server) {
+		server.runCommand("version set velocity_cutoff 1.8.9");
+		ClientPlayNetworking.PlayPayloadHandler<SuggestionsPayload> handler = context.computeOnClient(client -> takeReceiver());
+		check(handler != null, "the client should have had a receiver for suggestions");
+		try (TestDedicatedServerConnection connection = server.connect()) {
+			connection.waitForChunksRender();
+			context.waitTicks(SILENCE_TICKS);
+			check(context.computeOnClient(client -> VersionClient.controller().suggestions().isEmpty()),
+					"a client that has not registered the channel should receive no suggestions");
+			context.runOnClient(client -> ClientPlayNetworking.registerGlobalReceiver(SuggestionsPayload.TYPE, handler));
+			waitForSuggestion(context, GameVersion.V1_8_9);
+			LOGGER.info("A client that registers the channel in the world receives the server's suggestions");
+			checkApex(context, APEX_1_8_9, "following the suggestions received after joining");
+			server.runCommand("version set velocity_cutoff current");
+			waitForSuggestion(context, GameVersion.CURRENT);
+		} finally {
+			// It is only missing if a check has failed.
+			context.runOnClient(client -> ClientPlayNetworking.registerGlobalReceiver(SuggestionsPayload.TYPE, handler));
+		}
+	}
+
+	@SuppressWarnings("unchecked")
+	private static ClientPlayNetworking.PlayPayloadHandler<SuggestionsPayload> takeReceiver() {
+		return (ClientPlayNetworking.PlayPayloadHandler<SuggestionsPayload>) ClientPlayNetworking.unregisterGlobalReceiver(
+				SuggestionsPayload.TYPE.id());
+	}
+
 	private static void checkServerWithoutMod(final ClientGameTestContext context) {
-		context.waitTicks(20);
+		context.waitTicks(SILENCE_TICKS);
 		check(context.computeOnClient(client -> VersionClient.controller().suggestions().isEmpty()),
 				"a silent server should not count as a server with the mod");
 		configure(context, config -> config.setVersion(Features.VELOCITY_CUTOFF, GameVersion.V1_8_9));
