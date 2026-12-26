@@ -224,7 +224,7 @@
 	"feature.version.hook_items.description": "Whether a fishing bobber hooks dropped items.",
 	"feature.version.hook_items.1.8.9": "1.8.9: no, it flies through them.",
 	"feature.version.hook_items.current": "Now: yes, and reeling in pulls them to you.",
-	"feature.version.punch_resistance": "Punch and Knockback Resistance",
+	"feature.version.punch_resistance": "Punch Resistance",
 	"feature.version.punch_resistance.description": "How far a bow with Punch pushes someone who resists knockback.",
 	"feature.version.punch_resistance.1.8.9": "1.8.9: as far as anyone else.",
 	"feature.version.punch_resistance.current": "Now: less far, and iron golems not at all.",

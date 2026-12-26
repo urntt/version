@@ -79,7 +79,7 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Sword Blocking | Server rule | Using a sword blocks: you take about half the damage, before armor. | Swords cannot block. |
 | Fishing Rod Hits | Server rule | A bobber hurts the mob it hits by 0, which knocks it back, and then hooks it. Players ignore damage of 0, so they are neither pushed nor hooked, as in vanilla 1.8.9. | The bobber only hooks what it hits. |
 | Fishing for Items | Server rule | A bobber flies through dropped items. | It hooks them, and reeling in pulls them to you. |
-| Punch and Knockback Resistance | Server rule | An arrow from a bow with Punch pushes everyone equally far. | It pushes those who resist knockback less, and iron golems not at all. |
+| Punch Resistance | Server rule | An arrow from a bow with Punch pushes everyone equally far. | It pushes those who resist knockback less, and iron golems not at all. |
 | Slime Block Bounces | Server rule | You bounce as fast as you fell. Dropped items stay on slime blocks. | You bounce a little higher, by where in the tick you landed. Dropped items bounce too. |
 | Falling Through Water | Server rule | Water takes away your fall if you are in it when a tick starts or ends, so a fast fall through a thin layer of it can still hurt. | Water you pass through within a tick takes it away too. |
 | Fall Damage | Server rule | The way you fall in the tick you land in does not count, and the damage is rounded up. | The whole fall counts, and the damage is rounded down. |
