@@ -71,6 +71,7 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 			checkSneakingGap(context, server, base);
 			checkPoses(context, server, base);
 			checkWaterSinking(context, server, base);
+			checkDiving(context, server, base);
 			checkWaterSprintDrag(context, server, base);
 			checkWaterCurrent(context, server, base);
 			checkWaterLadder(context, server, base);
@@ -80,6 +81,7 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 			checkLavaMovement(context, server, base);
 			checkLavaCurrent(context, server, base);
 			checkSoulSand(context, server, base);
+			checkSlimeBounce(context, server, base);
 			checkWaterFall(context, server, base);
 			checkFallDamage(context, server, base);
 			checkBlockPath(context, server, base);
@@ -391,6 +393,35 @@ public final class VersionMovementGameTest implements FabricClientGameTest {
 		check(old < -0.09 && old > -0.1, "with 1.8.9's rule a player should sink at about 0.1 blocks a tick, but the "
 				+ "vertical speed was " + old);
 		setVersion(context, Features.WATER_SINKING, GameVersion.CURRENT);
+	}
+
+	private static void checkDiving(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		double current = FluidScenarios.divingSpeed(context, server, base);
+		setVersion(context, Features.WATER_DESCEND, GameVersion.V1_8_9);
+		double old = FluidScenarios.divingSpeed(context, server, base);
+		setVersion(context, Features.WATER_DESCEND, GameVersion.CURRENT);
+		LOGGER.info("Speed sinking in deep water while sneaking, current: {}; 1.8.9: {}", current, old);
+		check(current < -0.17 && current > -0.19, "the sneak key should pull the player down at about 0.18 blocks a tick now, "
+				+ "but the vertical speed was " + current);
+		check(old < -0.02 && old > -0.03, "with 1.8.9 the player should only sink, at about 0.025 blocks a tick, but the "
+				+ "vertical speed was " + old);
+	}
+
+	/** How high the player bounces who falls 5 blocks: what the bounces of both versions make of it, calculated tick by tick. */
+	private static void checkSlimeBounce(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		BlockPos spot = base.offset(-8, 0, -12);
+		double current = FluidScenarios.bounceOnSlime(context, server, spot, 5.0, false);
+		double currentSneaking = FluidScenarios.bounceOnSlime(context, server, spot, 5.0, true);
+		setVersion(context, Features.SLIME_BOUNCE, GameVersion.V1_8_9);
+		double old = FluidScenarios.bounceOnSlime(context, server, spot, 5.0, false);
+		double oldSneaking = FluidScenarios.bounceOnSlime(context, server, spot, 5.0, true);
+		setVersion(context, Features.SLIME_BOUNCE, GameVersion.CURRENT);
+		LOGGER.info("How high the player bounces off slime after 5 blocks, current: {}, sneaking {}; 1.8.9: {}, sneaking {}", current,
+				currentSneaking, old, oldSneaking);
+		check(Math.abs(current - 3.623) < 1.0E-3 && Math.abs(old - 3.529) < 1.0E-3, "the player should bounce 3.623 blocks high now and "
+				+ "3.529 with 1.8.9, but bounced " + current + " and " + old);
+		check(currentSneaking < 1.0E-6 && oldSneaking < 1.0E-6, "a sneaking player should not bounce, but bounced " + currentSneaking
+				+ " now and " + oldSneaking + " with 1.8.9");
 	}
 
 	private static void checkWaterSprintDrag(final ClientGameTestContext context, final TestServerContext server,

@@ -44,6 +44,7 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Sneak Hitbox | Server rule | Sneaking keeps you 1.8 blocks tall, so you do not fit under 1.5 blocks. | You are 1.5 blocks tall while sneaking. |
 | Swimming and Crawling | Server rule | You never swim or crawl: you stay standing when you sprint under water or end up in a gap one block high. | Sprinting under water makes you swim, and you crawl where you fit neither standing nor sneaking. |
 | Water Sinking | Client feel | You sink four times as fast, up to 0.1 blocks per tick. | You sink up to 0.025 blocks per tick, and not at all while sprinting. |
+| Diving | Client feel | The sneak key does nothing in water; you only sink. | It pulls you down, as strongly as the jump key pulls you up. |
 | Sprinting in Water | Client feel | The water slows you as much as when walking, so sprinting does not make you faster in water. | The water slows you less while sprinting, which almost doubles your speed in water. |
 | Water Currents | Client feel | Flowing water always pushes you with its full strength along the flow. | It pushes you less where it is shallower than 0.4 blocks or where the flows you touch disagree, for example at the edge of a current. |
 | Ladders in Water | Client feel | Walking into a ladder in water does not climb it. | It climbs as on land. |
@@ -77,6 +78,9 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Enchanted Golden Apple | Server rule | Regeneration V for 30 seconds and Absorption I, plus Resistance and Fire Resistance. | Regeneration II for 20 seconds and Absorption IV, plus the same. |
 | Sword Blocking | Server rule | Using a sword blocks: you take about half the damage, before armor. | Swords cannot block. |
 | Fishing Rod Hits | Server rule | A bobber hurts the mob it hits by 0, which knocks it back, and then hooks it. Players ignore damage of 0, so they are neither pushed nor hooked, as in vanilla 1.8.9. | The bobber only hooks what it hits. |
+| Fishing for Items | Server rule | A bobber flies through dropped items. | It hooks them, and reeling in pulls them to you. |
+| Punch and Knockback Resistance | Server rule | An arrow from a bow with Punch pushes everyone equally far. | It pushes those who resist knockback less, and iron golems not at all. |
+| Slime Block Bounces | Server rule | You bounce as fast as you fell. Dropped items stay on slime blocks. | You bounce a little higher, by where in the tick you landed. Dropped items bounce too. |
 | Falling Through Water | Server rule | Water takes away your fall if you are in it when a tick starts or ends, so a fast fall through a thin layer of it can still hurt. | Water you pass through within a tick takes it away too. |
 | Fall Damage | Server rule | The way you fall in the tick you land in does not count, and the damage is rounded up. | The whole fall counts, and the damage is rounded down. |
 | Air Refill | Server rule | Above the water, you get all of your air back at once. | You get it back bit by bit, all of it within 3.75 seconds, and under water too with Water Breathing. |
@@ -99,6 +103,7 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 | Aiming at Redstone Wire | Client feel | Your crosshair hits redstone wire anywhere on the floor of its block. | Only in the middle and on the sides it connects to. |
 | Aiming at Small Blocks | Client feel | Flowers are hit in the middle of the block, even if they are drawn beside it; torches, saplings, levers, tripwire hooks, vines on several sides, and rails on slopes in a bigger box. | Closer to how they look. |
 | Outline of Stairs | Display | The outline goes around the whole block, although you aim at the steps. | It follows the steps. |
+| Aiming With Full Buckets | Server rule | A full bucket ignores blocks you can walk through, so it pours behind grass and flowers. | It aims at what your crosshair is on, so it pours next to or on top of them. |
 | Mining Fatigue | Server rule | Mining Fatigue III and IV slow breaking ten times as much as now. | Each level multiplies the breaking speed by 0.3. |
 | Click Precision | Client feel | The server learns where you clicked a block in sixteenths, rounded down, so a slab placed a little above the middle of a side can go to the bottom half. | The server learns the exact point. |
 | Attack Sounds | Display | Hitting plays no sound of its own. | Strong, weak, sweeping, critical, and knockback hits each have a sound. |
@@ -314,6 +319,7 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 潜行碰撞箱 | 服务端规则 | 潜行时仍然高 1.8 格，所以钻不进 1.5 格高的空隙。 | 潜行时高 1.5 格。 |
 | 游泳和爬行 | 服务端规则 | 不会游泳也不会爬行：在水下疾跑，或者被卡在一格高的空隙里时，你仍然站着。 | 在水下疾跑会游泳，站着和潜行都容不下时会爬行。 |
 | 水中下沉 | 客户端手感 | 下沉快 4 倍，最快每刻 0.1 格。 | 最快每刻下沉 0.025 格，疾跑时不下沉。 |
+| 水中下潜 | 客户端手感 | 在水里按潜行键没有作用，只能自己慢慢下沉。 | 会往下潜，力度和按跳跃键上浮一样。 |
 | 水中疾跑 | 客户端手感 | 水的阻力和走路时一样，所以在水里疾跑不会更快。 | 疾跑时水的阻力更小，在水里的速度几乎翻倍。 |
 | 水流推力 | 客户端手感 | 流动的水总是沿水流方向用全力推你。 | 水浅于 0.4 格，或者碰到的几股水流方向不一致（比如在水流边缘）时，推得更弱。 |
 | 水中爬梯子 | 客户端手感 | 在水里走向梯子不会往上爬。 | 和在陆地上一样能爬。 |
@@ -347,6 +353,9 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 附魔金苹果 | 服务端规则 | 再生 V 30 秒、伤害吸收 I，另有抗性提升和抗火。 | 再生 II 20 秒、伤害吸收 IV，另有同样的抗性提升和抗火。 |
 | 剑格挡 | 服务端规则 | 使用剑会格挡：受到的伤害在算护甲前约减半。 | 剑不能格挡。 |
 | 钓竿击中 | 服务端规则 | 浮漂打中生物时造成 0 伤害，会把它击退，然后钩住。玩家会忽略 0 伤害，所以不会被击退也不会被钩住，和原版 1.8.9 一样。 | 浮漂只钩住打中的东西。 |
+| 钓起掉落物 | 服务端规则 | 浮漂会直接穿过掉落物。 | 会钩住，收竿时把它拉向你。 |
+| 冲击与击退抗性 | 服务端规则 | 冲击附魔的箭把谁都推得一样远。 | 目标的击退抗性越高推得越近，铁傀儡完全推不动。 |
+| 黏液块的弹跳 | 服务端规则 | 按落下的速度弹起，掉落物不会弹。 | 按这一刻里落地的时机计算，弹得稍高一点。掉落物也会弹。 |
 | 穿过水的摔落 | 服务端规则 | 一刻开始或结束时在水里才会抵消摔落，所以快速穿过一层薄水后落地仍可能受伤。 | 一刻之内穿过的水也会抵消。 |
 | 摔落伤害 | 服务端规则 | 落地那一刻下落的距离不算，伤害向上取整。 | 全部距离都算，伤害向下取整。 |
 | 氧气恢复 | 服务端规则 | 离开水后，氧气立刻全部恢复。 | 氧气逐渐恢复，全部恢复最多需要 3.75 秒；有水下呼吸效果时，在水里也会恢复。 |
@@ -369,6 +378,7 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 红石线的选取范围 | 客户端手感 | 整格地面都能点到红石线。 | 只有中间和连出去的方向。 |
 | 小方块的选取范围 | 客户端手感 | 花的范围固定在格子中间，和画出来的位置对不上；火把、树苗、拉杆、绊线钩、连着几面的藤蔓和上坡铁轨大一圈。 | 更贴近看起来的样子。 |
 | 楼梯的选中框 | 显示 | 线框画成一整格，但能点到的范围仍是台阶的形状。 | 沿着台阶的形状画。 |
+| 装满的桶的瞄准 | 服务端规则 | 装满的桶不理会能穿过去的方块，所以会倒在草和花的后面。 | 准星指着什么就是什么，所以会倒在草和花的旁边或上面。 |
 | 挖掘疲劳 | 服务端规则 | 挖掘疲劳 III 级和 IV 级让挖掘比现在慢 10 倍。 | 每一级让挖掘速度乘 0.3。 |
 | 点击位置的精度 | 客户端手感 | 服务器收到的方块点击位置按 1/16 格向下取整，所以点在侧面中间稍上的位置放半砖，可能放到下半。 | 服务器收到精确的位置。 |
 | 攻击音效 | 显示 | 攻击本身没有音效。 | 重击、轻击、横扫、暴击和击退各有音效。 |

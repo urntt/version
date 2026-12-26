@@ -22,7 +22,9 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -30,11 +32,15 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.PositionPath;
 import net.minecraft.world.entity.PositionStep;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.zombie.Husk;
+import net.minecraft.world.entity.projectile.FishingHook;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -42,6 +48,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 /** How the client draws items in the world, and how it follows the positions of others. */
 @SuppressWarnings("UnstableApiUsage")
@@ -57,6 +64,7 @@ final class EntityScenarios {
 	private static final double BELOW_LADDER = 0.5;
 	private static final int PUSH_TICKS = 20;
 	private static final int CROWDED_TICKS = 200;
+	private static final int BOUNCE_TICKS = 60;
 	/** The time at which a dropped item bobs lowest. */
 	private static final float LOWEST = 3.0F * Mth.HALF_PI;
 
@@ -269,6 +277,90 @@ final class EntityScenarios {
 		pig.setNoAi(true);
 		pig.setPos(position);
 		return pig;
+	}
+
+	/** Lets {@code entity} fall onto a slime block from {@code height} blocks above it, and returns how high it bounces. */
+	static double bounceOnSlime(final TestServerContext server, final BlockPos spot, final double height,
+			final Function<ServerLevel, Entity> factory) {
+		return server.computeOnServer(minecraft -> {
+			ServerLevel level = minecraft.overworld();
+			level.setBlockAndUpdate(spot, Blocks.SLIME_BLOCK.defaultBlockState());
+			double top = spot.getY() + 1.0;
+			Entity entity = factory.apply(level);
+			entity.setPos(spot.getX() + 0.5, top + height, spot.getZ() + 0.5);
+			// An item on the ground that does not move sideways only moves in every fourth tick.
+			entity.setDeltaMovement(0.01, 0.0, 0.0);
+			boolean landed = false;
+			double highest = 0.0;
+			for (int tick = 0; tick < BOUNCE_TICKS; tick++) {
+				entity.tick();
+				landed |= entity.onGround();
+				highest = landed ? Math.max(highest, entity.getY() - top) : 0.0;
+			}
+			level.removeBlock(spot, false);
+			TestSupport.check(landed, "the entity should have landed on the slime");
+			return highest;
+		});
+	}
+
+	/**
+	 * An arrow from a bow with Punch II hits a husk that has just been hurt, which leaves out the push of the hit itself.
+	 *
+	 * @return what the enchantment adds to the speed of the husk, which resists {@code resistance} of knockback
+	 */
+	static Vec3 punched(final TestServerContext server, final BlockPos spot, final double resistance) {
+		return server.computeOnServer(minecraft -> {
+			ServerLevel level = minecraft.overworld();
+			Husk husk = new Husk(EntityTypes.HUSK, level);
+			husk.setNoAi(true);
+			husk.setPos(Vec3.atBottomCenterOf(spot));
+			husk.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(resistance);
+			husk.damageCooldownTime = 20;
+			level.addFreshEntity(husk);
+			ItemStack bow = new ItemStack(Items.BOW);
+			bow.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.PUNCH), 2);
+			Arrow arrow = new Arrow(level, husk.getX() - 1.0, husk.getY() + 1.0, husk.getZ(), new ItemStack(Items.ARROW), bow);
+			arrow.setDeltaMovement(1.0, 0.0, 0.0);
+			float health = husk.getHealth();
+			arrow.tick();
+			TestSupport.check(husk.getHealth() < health, "the arrow should have hit");
+			Vec3 speed = husk.getDeltaMovement();
+			husk.discard();
+			arrow.discard();
+			return speed;
+		});
+	}
+
+	/**
+	 * The player, who holds a fishing rod, throws a bobber at a dropped item 5 blocks away, and reels in.
+	 *
+	 * @return what the item's speed is of the way to the player, and what it costs, or {@code null} if the bobber passes it
+	 */
+	static @Nullable Reeled fishForItem(final TestServerContext server) {
+		return server.computeOnServer(minecraft -> {
+			ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
+			ServerLevel level = player.level();
+			ItemEntity item = new ItemEntity(level, player.getX() + 5.0, player.getY(), player.getZ(), new ItemStack(Items.APPLE), 0.0, 0.0, 0.0);
+			level.addFreshEntity(item);
+			FishingHook hook = new FishingHook(player, level, 0, 0);
+			hook.setPos(item.getX() - 1.0, item.getY() + 0.2, item.getZ());
+			hook.setDeltaMovement(0.5, 0.0, 0.0);
+			for (int tick = 0; tick < 6 && hook.getHookedIn() == null; tick++) {
+				hook.tick();
+			}
+			Reeled reeled = null;
+			if (hook.getHookedIn() == item) {
+				double way = player.getX() - hook.getX();
+				int cost = hook.retrieve(player.getMainHandItem());
+				reeled = new Reeled(item.getDeltaMovement().x / way, cost);
+			}
+			hook.discard();
+			item.discard();
+			return reeled;
+		});
+	}
+
+	record Reeled(double share, int cost) {
 	}
 
 	/**

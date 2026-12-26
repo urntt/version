@@ -194,6 +194,18 @@ public final class Features {
 	/** What a fishing bobber does to the mob it hits: in 1.8.9, 0 damage with knockback before hooking it; now it only hooks it. */
 	public static final Feature ROD_HIT = Feature.of("rod_hit", Category.SERVER_RULES, Kind.SERVER_RULE);
 
+	/** Whether a fishing bobber hooks dropped items: not in 1.8.9, where it flew through them. */
+	public static final Feature HOOK_ITEMS = Feature.of("hook_items", Category.SERVER_RULES, Kind.SERVER_RULE);
+
+	/** Whether knockback resistance weakens the push of Punch: not in 1.8.9. */
+	public static final Feature PUNCH_RESISTANCE = Feature.of("punch_resistance", Category.SERVER_RULES, Kind.SERVER_RULE);
+
+	/**
+	 * How slime blocks throw back what lands on them: in 1.8.9 as fast as it fell, except for dropped items, which stayed;
+	 * now by where in the tick it landed, items too.
+	 */
+	public static final Feature SLIME_BOUNCE = Feature.of("slime_bounce", Category.SERVER_RULES, Kind.SERVER_RULE);
+
 	/**
 	 * Whether water only passed through during a tick takes away a player's fall: not in 1.8.9, where only being in water
 	 * at the start of a tick did, so landing fast in shallow water still hurt; now it does.
@@ -217,6 +229,9 @@ public final class Features {
 
 	/** How fast a player sinks in water: in 1.8.9, 0.02 per tick after the drag; now a sixteenth of the gravity, 0.005. */
 	public static final Feature WATER_SINKING = Feature.of("water_sinking", Category.MOVEMENT, Kind.CLIENT_FEEL);
+
+	/** Whether the sneak key pulls the player down in water: not in 1.8.9. */
+	public static final Feature WATER_DESCEND = Feature.of("water_descend", Category.MOVEMENT, Kind.CLIENT_FEEL);
 
 	/** The water's drag on a sprinting player: 0.8 as for walking in 1.8.9; now 0.9, so sprinting is faster in water. */
 	public static final Feature WATER_SPRINT_DRAG = Feature.of("water_sprint_drag", Category.MOVEMENT, Kind.CLIENT_FEEL);
@@ -606,15 +621,19 @@ public final class Features {
 	/** The outline drawn around stairs: in 1.8.9 the whole block, although the player aimed at their shape; now that shape. */
 	public static final Feature STAIR_OUTLINE = Feature.of("stair_outline", Category.BLOCKS, Kind.DISPLAY);
 
+	/** What a full bucket aims at: in 1.8.9 only blocks that players cannot walk through, now what the crosshair is on. */
+	public static final Feature BUCKET_AIM = Feature.of("bucket_aim", Category.BLOCKS, Kind.SERVER_RULE);
+
 	public static final List<Feature> ALL = List.of(VELOCITY_CUTOFF, COLLISION_ORDER, STEP_UP, SNEAK_EDGE,
 			MOVEMENT_BLOCK, LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER,
 			SPRINT_START, SPRINT_LIMIT, SNEAK_SLOWDOWN, SNEAK_EYE, SNEAK_BOX, POSES, SNEAK_CAMERA, BOB_PITCH, HURT_TILT,
 			TARGET_LAG, MOUSE_INPUT, RAW_INPUT, ATTACK_COOLDOWN, SWEEP, CRITS, KNOCKBACK, ATTACK_EXHAUSTION, WEAPONS,
-			SHARPNESS, STRENGTH, ARMOR, PROTECTION, REGEN, NOTCH_APPLE, SWORD_BLOCK, ROD_HIT, WATER_FALL, FALL_DAMAGE, AIR_REFILL,
-			TARGET_MARGIN, CREATIVE_REACH, HAND_DIP, WATER_SINKING, WATER_SPRINT_DRAG, WATER_CURRENT, WATER_LADDER, FLUID_BOX,
+			SHARPNESS, STRENGTH, ARMOR, PROTECTION, REGEN, NOTCH_APPLE, SWORD_BLOCK, ROD_HIT, HOOK_ITEMS, PUNCH_RESISTANCE, SLIME_BOUNCE,
+			WATER_FALL, FALL_DAMAGE, AIR_REFILL,
+			TARGET_MARGIN, CREATIVE_REACH, HAND_DIP, WATER_SINKING, WATER_DESCEND, WATER_SPRINT_DRAG, WATER_CURRENT, WATER_LADDER, FLUID_BOX,
 			FLUID_JUMP, FLUID_LEDGE, LAVA_MOVEMENT, LAVA_CURRENT, SOUL_SAND, BLOCK_PATH, ENTITY_PUSH, LADDER_SHAPE, LILY_PAD_SHAPE,
 			FARMLAND_SHAPE, PANE_SHAPE, END_PORTAL_FRAME_SHAPE, BREWING_STAND_SHAPE, CAULDRON_SHAPE, HOPPER_SHAPE,
-			ANVIL_SHAPE, CROP_OUTLINE, FENCE_OUTLINE, WIRE_OUTLINE, SMALL_OUTLINE, STAIR_OUTLINE, MINING_FATIGUE,
+			ANVIL_SHAPE, CROP_OUTLINE, FENCE_OUTLINE, WIRE_OUTLINE, SMALL_OUTLINE, STAIR_OUTLINE, BUCKET_AIM, MINING_FATIGUE,
 			CLICK_PRECISION, ATTACK_SOUNDS, ARMOR_SOUNDS, CINEMATIC_CAMERA, BOB_TIMING, FIRST_PERSON_ITEMS,
 			THIRD_PERSON_ITEMS, SNEAK_HELD_ITEM, OWN_SNEAK_OFFSET, USE_DIP, USE_SWING, DROP_SWING, HELD_COUNT, ROD_LINE,
 			HURT_TINT, GLINT, PICKUP_ANIM, THROWN_ITEMS, FIREBALLS, DROPPED_ITEMS, FLAT_DROPPED_ITEMS, MINING_WHILE_USING,

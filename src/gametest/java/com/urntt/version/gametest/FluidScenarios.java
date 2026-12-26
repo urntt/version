@@ -30,6 +30,8 @@ final class FluidScenarios {
 	private static final int SINKING_TICKS = 15;
 	/** Ticks the water takes to flow down the channel: five per block, for seven blocks. */
 	private static final int FLOW_TICKS = 60;
+	/** Longer than falling 5 blocks and bouncing up again takes. */
+	private static final int BOUNCE_TICKS = 40;
 	/** The top of a chest and of a bottom slab, above the block's bottom. */
 	private static final double CHEST_HEIGHT = 0.875;
 	private static final double SLAB_HEIGHT = 0.5;
@@ -66,6 +68,17 @@ final class FluidScenarios {
 	 */
 	static double sinkingSpeed(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
 		return whileSinking(context, server, base, player -> player.getDeltaMovement().y);
+	}
+
+	/** The same while the player holds the sneak key. */
+	static double divingSpeed(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		context.getInput().holdKey(options -> options.keyShift);
+		try {
+			return sinkingSpeed(context, server, base);
+		} finally {
+			context.getInput().releaseKey(options -> options.keyShift);
+			context.waitTicks(2);
+		}
 	}
 
 	/** The same column: how far the player falls according to the client while sinking. */
@@ -449,6 +462,35 @@ final class FluidScenarios {
 		server.runCommand(String.format(Locale.ROOT, "tp @a %.5f %.5f %.5f %.1f 0", position.x, position.y, position.z, EAST));
 		context.waitFor(client -> client.player != null && client.player.position().distanceTo(position) < PLACED_DISTANCE);
 		context.runOnClient(client -> client.player.setDeltaMovement(Vec3.ZERO));
+	}
+
+	/**
+	 * The player falls onto slime blocks from {@code height} blocks above them, and sneaks if {@code sneaks}.
+	 *
+	 * @return how high they bounce
+	 */
+	static double bounceOnSlime(final ClientGameTestContext context, final TestServerContext server, final BlockPos spot,
+			final double height, final boolean sneaks) {
+		fill(server, spot.offset(-1, 0, -1), spot.offset(1, 0, 1), "minecraft:slime_block");
+		if (sneaks) {
+			context.getInput().holdKey(options -> options.keyShift);
+			context.waitTicks(2);
+		}
+		double top = spot.getY() + 1.0;
+		place(context, server, Vec3.atBottomCenterOf(spot.above()).add(0.0, height, 0.0));
+		context.runOnClient(client -> client.player.setPos(spot.getX() + 0.5, top + height, spot.getZ() + 0.5));
+		boolean landed = false;
+		double highest = 0.0;
+		for (int tick = 0; tick < BOUNCE_TICKS; tick++) {
+			context.waitTick();
+			landed |= context.computeOnClient(client -> client.player.onGround());
+			highest = landed ? Math.max(highest, context.computeOnClient(client -> client.player.getY()) - top) : 0.0;
+		}
+		TestSupport.check(landed, "the player should have landed on the slime");
+		context.getInput().releaseKey(options -> options.keyShift);
+		teleport(context, server, Vec3.atBottomCenterOf(spot.offset(4, 0, 0)), EAST);
+		clear(server, spot, 1, 1);
+		return highest;
 	}
 
 	/** Clears a box {@code radius} blocks around {@code center} horizontally and {@code height} high, from the ground up. */

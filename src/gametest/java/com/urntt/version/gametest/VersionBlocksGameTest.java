@@ -76,6 +76,7 @@ public final class VersionBlocksGameTest implements FabricClientGameTest {
 			BlockPos spot = BlockScenarios.spot(server, base, 9);
 			checkCarpetAndCake(context, server, spot);
 			checkOutlines(context, server, BlockScenarios.spot(server, base, 9));
+			checkBucketAim(context, server, BlockScenarios.spot(server, base, 9));
 			spot = BlockScenarios.spot(server, base, 9);
 			checkMiningFatigue(context, server, spot);
 			checkClickPrecision(context, server, spot);
@@ -84,6 +85,17 @@ public final class VersionBlocksGameTest implements FabricClientGameTest {
 			checkMiningWhileUsing(context, server, BlockScenarios.spot(server, base, 10));
 		}
 		TestSupport.resetConfig(context);
+	}
+
+	/** Where water ends up that is used on grass in front of open ground: before the grass now, and behind it in 1.8.9. */
+	private static void checkBucketAim(final ClientGameTestContext context, final TestServerContext server, final BlockPos grass) {
+		String current = BlockScenarios.pourOnGrass(context, server, grass);
+		setVersion(context, Features.BUCKET_AIM, GameVersion.V1_8_9);
+		String old = BlockScenarios.pourOnGrass(context, server, grass);
+		setVersion(context, Features.BUCKET_AIM, GameVersion.CURRENT);
+		LOGGER.info("How far behind grass a bucket pours on the server and the client, current: {}; 1.8.9: {}", current, old);
+		check(current.equals("-1 -1") && old.equals("1 1"), "a bucket should pour before the grass now and behind it with 1.8.9, but did at "
+				+ current + " and " + old);
 	}
 
 	private static void checkLadder(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {

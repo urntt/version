@@ -23,8 +23,11 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -61,6 +64,38 @@ final class BlockScenarios {
 	private static final Identifier MARKER = SoundEvents.NOTE_BLOCK_BELL.value().location();
 
 	private BlockScenarios() {
+	}
+
+	/**
+	 * The player, two blocks west of grass, uses a water bucket and looks through the middle of the grass at the ground 0.4
+	 * blocks behind it, once on the server and once on the client.
+	 *
+	 * @return how far east of the grass the water is, on the server and on the client
+	 */
+	static String pourOnGrass(final ClientGameTestContext context, final TestServerContext server, final BlockPos grass) {
+		fill(server, grass, grass, "minecraft:short_grass");
+		teleport(context, server, Vec3.atBottomCenterOf(grass.west(2)), EAST);
+		context.waitFor(client -> client.level.getBlockState(grass).is(Blocks.SHORT_GRASS));
+		String onServer = server.computeOnServer(minecraft -> poured(minecraft.overworld(),
+				minecraft.getPlayerList().getPlayers().getFirst(), grass));
+		context.waitTicks(SETTLE_TICKS);
+		return onServer + " " + context.computeOnClient(client -> poured(client.level, client.player, grass));
+	}
+
+	private static String poured(final Level level, final Player player, final BlockPos grass) {
+		float pitch = player.getXRot();
+		player.setXRot((float) Math.toDegrees(Math.atan2(player.getEyeHeight(), 2.9)));
+		new ItemStack(Items.WATER_BUCKET).use(level, player, InteractionHand.OFF_HAND);
+		player.setXRot(pitch);
+		String found = "nowhere";
+		for (int x = -2; x <= 3; x++) {
+			BlockPos pos = grass.east(x);
+			if (level.getBlockState(pos).is(Blocks.WATER)) {
+				found = Integer.toString(x);
+				level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+			}
+		}
+		return found;
 	}
 
 	/** A block's collision on the client and on the server, and its outline on the client. */

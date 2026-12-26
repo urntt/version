@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Diving: in 1.8.9, the sneak key did not pull you down in water.
+- Slime Block Bounces: in 1.8.9, slime blocks threw you back as fast as you fell, and dropped items stayed on them.
+- Fishing for Items: in 1.8.9, a bobber flew through dropped items.
+- Punch and Knockback Resistance: in 1.8.9, Punch pushed iron golems and others who resist knockback as far as anyone.
+- Aiming With Full Buckets: in 1.8.9, water and lava ended up behind grass and flowers.
+
 ## [1.2.0+26.4.1] - 2026-12-26
 
 ### Added

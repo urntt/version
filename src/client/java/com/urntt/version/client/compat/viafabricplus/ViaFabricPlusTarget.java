@@ -45,6 +45,7 @@ final class ViaFabricPlusTarget implements ViaFabricPlusBridge.Target {
 			// ViaVersion gives swords a blocking component for these servers, which ViaFabricPlus enables down to b1.8.
 			entry(Features.SWORD_BLOCK, ProtocolVersion.v1_8),
 			entry(Features.WATER_SINKING, ProtocolVersion.v1_12_2),
+			entry(Features.WATER_DESCEND, ProtocolVersion.v1_12_2),
 			entry(Features.WATER_SPRINT_DRAG, ProtocolVersion.v1_12_2),
 			entry(Features.WATER_CURRENT, ProtocolVersion.v1_12_2),
 			entry(Features.WATER_LADDER, ProtocolVersion.v1_13_2),
@@ -55,6 +56,7 @@ final class ViaFabricPlusTarget implements ViaFabricPlusBridge.Target {
 			entry(Features.SOUL_SAND, ProtocolVersion.v1_14_4),
 			entry(Features.BLOCK_PATH, ProtocolVersion.v1_21_4),
 			entry(Features.ENTITY_PUSH, ProtocolVersion.v1_8),
+			entry(Features.SLIME_BOUNCE, ProtocolVersion.v26_1),
 			entry(Features.FALL_DAMAGE, ProtocolVersion.v1_21_4),
 			entry(Features.LADDER_SHAPE, ProtocolVersion.v1_8),
 			entry(Features.LILY_PAD_SHAPE, ProtocolVersion.v1_8),

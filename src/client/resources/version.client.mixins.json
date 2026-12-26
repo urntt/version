@@ -68,6 +68,7 @@
 		"movement.LocalPlayerSneakMixin",
 		"movement.LocalPlayerSprintMixin",
 		"movement.LocalPlayerSprintTimerMixin",
+		"movement.LocalPlayerWaterMixin",
 		"movement.PlayerFitInvoker",
 		"movement.PlayerFlyingSpeedMixin"
 	],

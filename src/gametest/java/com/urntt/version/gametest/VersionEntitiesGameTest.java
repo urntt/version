@@ -26,6 +26,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
@@ -33,6 +35,7 @@ import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
@@ -76,8 +79,60 @@ public final class VersionEntitiesGameTest implements FabricClientGameTest {
 			checkPushedMobs(context, server, base.south(6).above(20));
 			checkPushedPlayer(context);
 			checkAirRefill(context, server, base.south(6).above(20));
+			checkSlimeBounce(context, server, base.south(6).above(20));
+			checkPunch(context, server, base.south(6).above(20));
+			checkFishingForItems(context, server);
 		}
 		TestSupport.resetConfig(context);
+	}
+
+	/** How high an armor stand and a dropped item bounce after 5 blocks; the player does it in {@link VersionMovementGameTest}. */
+	private static void checkSlimeBounce(final ClientGameTestContext context, final TestServerContext server, final BlockPos spot) {
+		for (GameVersion version : List.of(GameVersion.CURRENT, GameVersion.V1_8_9)) {
+			boolean old = version == GameVersion.V1_8_9;
+			setVersion(context, Features.SLIME_BOUNCE, version);
+			double stand = EntityScenarios.bounceOnSlime(server, spot, 5.0, level -> new ArmorStand(EntityTypes.ARMOR_STAND, level));
+			double item = EntityScenarios.bounceOnSlime(server, spot, 5.0, VersionEntitiesGameTest::apple);
+			double low = EntityScenarios.bounceOnSlime(server, spot, 0.1, VersionEntitiesGameTest::apple);
+			LOGGER.info("How high slime throws back an armor stand and an item after 5 blocks, and an item after 0.1, with {}: {}, {}, {}",
+					version.displayName(), stand, item, low);
+			checkNear(stand, old ? 3.529 : 3.623, 1.0E-3, "how high an armor stand bounces with " + version.displayName());
+			checkNear(item, old ? 0.0 : 2.119, 1.0E-3, "how high an item bounces with " + version.displayName());
+			checkNear(low, old ? 0.0 : 0.048, 1.0E-3, "how high an item bounces after 0.1 blocks with " + version.displayName());
+		}
+		setVersion(context, Features.SLIME_BOUNCE, GameVersion.CURRENT);
+	}
+
+	private static ItemEntity apple(final Level level) {
+		return new ItemEntity(level, 0.0, 0.0, 0.0, new ItemStack(Items.APPLE));
+	}
+
+	/** What Punch II adds to the speed of husks that resist nothing, half, and all of knockback. */
+	private static void checkPunch(final ClientGameTestContext context, final TestServerContext server, final BlockPos spot) {
+		for (GameVersion version : List.of(GameVersion.CURRENT, GameVersion.V1_8_9)) {
+			setVersion(context, Features.PUNCH_RESISTANCE, version);
+			for (double resistance : new double[] {0.0, 0.5, 1.0}) {
+				Vec3 speed = EntityScenarios.punched(server, spot, resistance);
+				LOGGER.info("What Punch II adds to a husk that resists {} of knockback, with {}: {}", resistance, version.displayName(), speed);
+				double expected = version == GameVersion.V1_8_9 ? 1.2 : 1.2 * (1.0 - resistance);
+				checkNear(speed.x, expected, TOLERANCE, "the push of Punch II against a resistance of " + resistance + " with " + version.displayName());
+				checkNear(speed.y, expected > 0.0 ? 0.1 : 0.0, TOLERANCE, "its lift");
+			}
+		}
+		setVersion(context, Features.PUNCH_RESISTANCE, GameVersion.CURRENT);
+	}
+
+	private static void checkFishingForItems(final ClientGameTestContext context, final TestServerContext server) {
+		CombatScenarios.holdItem(context, server, "minecraft:fishing_rod");
+		EntityScenarios.Reeled current = EntityScenarios.fishForItem(server);
+		setVersion(context, Features.HOOK_ITEMS, GameVersion.V1_8_9);
+		EntityScenarios.Reeled old = EntityScenarios.fishForItem(server);
+		setVersion(context, Features.HOOK_ITEMS, GameVersion.CURRENT);
+		CombatScenarios.holdItem(context, server, "minecraft:air");
+		LOGGER.info("What reeling in a dropped item does, current: {}; 1.8.9: {}", current, old);
+		check(current != null && Math.abs(current.share() - 0.1) < TOLERANCE && current.cost() == 3,
+				"a bobber should hook an item now, pull it by a tenth of the way, and cost 3, but " + current);
+		check(old == null, "with 1.8.9 a bobber should pass an item, but hooked it: " + old);
 	}
 
 	private static List<Drawn> dropped(final ClientGameTestContext context, final ItemStack item, final int count) {
