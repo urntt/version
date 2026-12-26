@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.2.0+26.4.1] - 2026-12-26
+
 ### Added
 
 - Sprint: Time Limit: in 1.7.10 and 1.8.9, sprinting ended after 30 seconds unless the sprint key was held.
