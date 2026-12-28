@@ -169,6 +169,10 @@ final class CameraScenarios {
 	static Tilt hurtFromTheSide(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
 		teleport(context, server, Vec3.atBottomCenterOf(base), SOUTH);
 		context.runOnClient(client -> client.player.animateHurt(0.0F));
+		// Nothing hurts the player for a moment after an earlier fall.
+		while (server.computeOnServer(minecraft -> minecraft.getPlayerList().getPlayers().getFirst().getInvulnerableTime()) > 0) {
+			context.waitTick();
+		}
 		server.runCommand(String.format(Locale.ROOT, "damage @p 1 minecraft:mob_attack at %d %d %d", base.getX() + 5, base.getY(),
 				base.getZ() + 3));
 		// The damage starts the hurt time; the direction comes in a packet of its own, maybe a frame later.

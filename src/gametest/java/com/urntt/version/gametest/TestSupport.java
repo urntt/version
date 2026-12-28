@@ -45,7 +45,8 @@ final class TestSupport {
 	 * Jumps once from flat ground and returns the highest point the player's feet reached above the ground.
 	 */
 	static double jumpApex(final ClientGameTestContext context) {
-		context.waitFor(client -> client.player != null && client.player.onGround());
+		// Other mods, such as OneConfig, may load the resources again, and keys do nothing until that is done.
+		context.waitFor(client -> client.player != null && client.player.onGround() && client.gui.overlay() == null);
 		context.waitTicks(5);
 		double ground = context.computeOnClient(client -> client.player.getY());
 		double highest = ground;
