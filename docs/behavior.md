@@ -235,7 +235,7 @@ ViaFabricPlus and the mod change the shapes of some of the same blocks. A block 
 
 ## Clients of 1.8.9
 
-ViaVersion, ViaBackwards, and ViaRewind let 1.8.9 clients join, on the server or in a proxy, and turn what these lack into something else or leave it out. `older/OlderClient` tells clients with the author's mods for 1.8.9 the rest, right before or after the packet of the game that it belongs to (`mixin/older/ServerConnectionMixin`). Only a client that has registered one of the channels has such an object; packets to all others only pass one check.
+ViaVersion, ViaBackwards, and ViaRewind let 1.8.9 clients join, in ViaProxy or in the client's ViaForge, and turn what these lack into something else or leave it out. `older/OlderClient` tells clients with the author's mods for 1.8.9 the rest, right before or after the packet of the game that it belongs to (`mixin/older/ServerConnectionMixin`). Only a client that has registered one of the channels has such an object; packets to all others only pass one check.
 
 | Channel | To | What |
 | --- | --- | --- |
@@ -247,7 +247,7 @@ ViaVersion, ViaBackwards, and ViaRewind let 1.8.9 clients join, on the server or
 - **Songs.** ViaVersion turns the packet that stops a jukebox into the sound of a door, so for these clients the music would never end. They are told of the end of every song.
 - **Clients.** The question for the content has a format number. A client that does not know it does not answer, and is then told nothing. Names that this release lacks are left out.
 - **Not told.** Particles, the food on campfires, the player's own offhand, and the windows of newer blocks.
-- **Measured.** On a dedicated server, with a client that registers the channels late, one after another: what is told of a scene that is already there, each kind of message with its order and values, that the ordinary packets stay for what the client lacks and are missing where they are replaced, chunks that load again, and that a client without the channels gets only the game's packets. Checked by hand with ViaVersion 5, ViaBackwards, and ViaRewind behind ViaProxy, and a 1.8.9 client with both mods.
+- **Measured.** On a dedicated server, with a client that registers the channels late, one after another: what is told of a scene that is already there, each kind of message with its order and values, that the ordinary packets stay for what the client lacks and are missing where they are replaced, chunks that load again, and that a client without the channels gets only the game's packets. Checked by hand with ViaProxy 3.5.2 and a 1.8.9 client with both mods. With ViaFabric 0.4.22 and ViaVersion 5.13.3 on the server itself, 1.8.9 clients time out 30 seconds after joining, also without the mod. ViaFabric does not start without Fabric API.
 
 ## 1.7.10
 
