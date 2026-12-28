@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Punch Resistance: in 1.8.9, Punch pushed iron golems and others who resist knockback as far as anyone.
 - Aiming With Full Buckets: in 1.8.9, water and lava ended up behind grass and flowers.
 - Players of 1.8.9 who join a server with the mod through ViaVersion see what the translation loses: with [version for 1.8.9](https://github.com/urntt/version-forge), the offhands of others and lingering clouds, and with [version-extra](https://github.com/urntt/version-extra), tridents, blocks, sounds, effects, and more as what they are.
+- Players of 1.8.9 to 1.16.5 can join servers with ViaFabric, where they would otherwise time out after 30 seconds.
 
 ## [1.2.0+26.4.1] - 2026-12-26
 

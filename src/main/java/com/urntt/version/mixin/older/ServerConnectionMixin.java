@@ -2,10 +2,12 @@ package com.urntt.version.mixin.older;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.urntt.version.older.JoiningConnection;
 import com.urntt.version.older.OlderClient;
 import com.urntt.version.older.OlderConnection;
 import io.netty.channel.ChannelFutureListener;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.ServerboundPongPacket;
 import net.minecraft.server.network.ServerCommonPacketListenerImpl;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -41,6 +43,14 @@ public abstract class ServerConnectionMixin implements OlderConnection {
 		if (translated != null) {
 			original.call(translated, listener);
 			client.onSent(translated);
+		}
+	}
+
+	/** See {@link JoiningConnectionMixin}, which cannot do this because the method belongs to this class. */
+	@WrapMethod(method = "handlePong")
+	private void version$keepEarlyAnswer(final ServerboundPongPacket answer, final Operation<Void> original) {
+		if (!(this instanceof JoiningConnection joining && joining.version$keep(answer))) {
+			original.call(answer);
 		}
 	}
 }

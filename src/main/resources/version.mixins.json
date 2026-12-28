@@ -50,6 +50,7 @@
 		"movement.PlayerMixin",
 		"movement.PlayerPoseMixin",
 		"movement.ServerPlayerBlockPathMixin",
+		"older.JoiningConnectionMixin",
 		"older.ServerConnectionMixin",
 		"older.ThrownTridentAccessor"
 	],

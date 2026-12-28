@@ -96,7 +96,7 @@ public final class VersionOlderClientGameTest implements FabricClientGameTest {
 		Properties properties = new Properties();
 		properties.setProperty("gamemode", "creative");
 		try (TestDedicatedServerContext server = context.worldBuilder().createServer(properties);
-				TestDedicatedServerConnection connection = server.connect()) {
+				TestDedicatedServerConnection connection = connectWithEarlyAnswers(server)) {
 			connection.waitForChunksRender();
 			server.runCommand("gamerule spawn_mobs false");
 			teleport(context, server, BASE.getX() + " " + BASE.getY() + " " + BASE.getZ());
@@ -118,6 +118,19 @@ public final class VersionOlderClientGameTest implements FabricClientGameTest {
 				context.runOnClient(client -> List.of(CloudPayload.TYPE, ArmsPayload.TYPE, ContentPayload.TYPE)
 						.forEach(type -> ClientPlayNetworking.unregisterGlobalReceiver(type.id())));
 			}
+		}
+	}
+
+	/** On a server with ViaFabric, clients of 1.16.5 and older have their pings answered before these are sent. They should get in as well. */
+	private static TestDedicatedServerConnection connectWithEarlyAnswers(final TestDedicatedServerContext server) {
+		EarlyAnswers.enable(true);
+		try {
+			TestDedicatedServerConnection connection = server.connect();
+			check(EarlyAnswers.given() == 1, "one ping should have been answered early, not " + EarlyAnswers.given());
+			LOGGER.info("A client whose first ping was answered before it was sent has joined");
+			return connection;
+		} finally {
+			EarlyAnswers.enable(false);
 		}
 	}
 
