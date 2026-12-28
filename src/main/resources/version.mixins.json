@@ -49,7 +49,9 @@
 		"movement.LivingEntityPushMixin",
 		"movement.PlayerMixin",
 		"movement.PlayerPoseMixin",
-		"movement.ServerPlayerBlockPathMixin"
+		"movement.ServerPlayerBlockPathMixin",
+		"older.ServerConnectionMixin",
+		"older.ThrownTridentAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1

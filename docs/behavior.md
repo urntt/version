@@ -233,6 +233,22 @@ A test with ViaFabricPlus checks what the mod takes servers of 1.7.2, 1.7.10, 1.
 
 ViaFabricPlus and the mod change the shapes of some of the same blocks. A block whose class inherits the method that returns its shape is therefore changed in the class that declares the method (`LegacyShapeBlock`): two mods that both add an override to the block's class crash the game or lose one of the two, depending on the load order.
 
+## Clients of 1.8.9
+
+ViaVersion, ViaBackwards, and ViaRewind let 1.8.9 clients join, on the server or in a proxy, and turn what these lack into something else or leave it out. `older/OlderClient` tells clients with the author's mods for 1.8.9 the rest, right before or after the packet of the game that it belongs to (`mixin/older/ServerConnectionMixin`). Only a client that has registered one of the channels has such an object; packets to all others only pass one check.
+
+| Channel | To | What |
+| --- | --- | --- |
+| `version:arms` | urntt/version-forge | Which arm another player uses and swings, and whether they are left-handed, before the packet that shows it. The offhand's item is sent as the main hand's of the entity `-1 - id`, which does not exist, so that ViaVersion translates it. An offhand's swing is sent as the main hand's, the only one that 1.8.9 knows. |
+| `version:cloud` | urntt/version-forge | Lingering clouds, for which 1.8.9 has no entity: place, size, growth, and color. The same message as that of version-forge's own servers. |
+| `version:content` | urntt/version-extra | What the client has, by name: entities with owner, motion, and the looks of tridents; falling blocks; sounds, also those that a client of this release plays by itself for grindstones and smithing tables; the songs of jukeboxes and their end; the gusts of wind charges; effects; and blocks, when a chunk is sent and when they change. `older/ContentMessage` has the format. |
+
+- **Instead of, or next to.** Sounds, songs, wind bursts, and effects that the client has are told instead of sending the packet, since the translation would make a different sound or an explosion of it. Entities and blocks are told after the packet, which the client needs for everything else about them.
+- **Songs.** ViaVersion turns the packet that stops a jukebox into the sound of a door, so for these clients the music would never end. They are told of the end of every song.
+- **Clients.** The question for the content has a format number. A client that does not know it does not answer, and is then told nothing. Names that this release lacks are left out.
+- **Not told.** Particles, the food on campfires, the player's own offhand, and the windows of newer blocks.
+- **Measured.** On a dedicated server, with a client that registers the channels late, one after another: what is told of a scene that is already there, each kind of message with its order and values, that the ordinary packets stay for what the client lacks and are missing where they are replaced, chunks that load again, and that a client without the channels gets only the game's packets. Checked by hand with ViaVersion 5, ViaBackwards, and ViaRewind behind ViaProxy, and a 1.8.9 client with both mods.
+
 ## 1.7.10
 
 Every feature was checked against 1.7.10's code too. Most behaved as in 1.8.9; those that did not are listed here. A feature offers 1.7.10 where 1.7.10 behaved in a way of its own, and leaves out 1.8.9 where 1.8.9 behaved like the current release. The 1.7.10 preset sets every feature to how 1.7.10 behaved (`Feature.behaviorOf`): to 1.7.10 where it is offered, to the current release for the features 1.8 changed and later versions changed back (`Feature.likeCurrentIn`: the target's direction, the item of a sneaking player, and thrown items), and otherwise to the next version that is offered, which 1.7.10 behaved like.

@@ -227,6 +227,15 @@ The mod adds subcommands to vanilla's `/version`, which keeps its own output whe
 
 In singleplayer and LAN worlds, the world follows the host's settings screen instead, and the commands that change settings say so.
 
+### Players of 1.8.9
+
+With ViaVersion, ViaBackwards, and ViaRewind on the server, or [ViaProxy](https://github.com/ViaVersion/ViaProxy) in front of it, 1.8.9 clients can join. Those translate whatever 1.8.9 lacks into something similar. If the server has this mod, it tells players who have the mods for 1.8.9 what the translation loses:
+
+- With [version for 1.8.9](https://github.com/urntt/version-forge): what other players hold in the offhand, how they use it, who is left-handed, and lingering clouds.
+- With [version-extra](https://github.com/urntt/version-extra): the entities, blocks, sounds, songs, and effects that this mod adds to 1.8.9, such as thrown tridents, barrels, and concrete, are shown as what they are.
+
+This needs no settings, changes nothing about how the game works, and other players are not affected.
+
 ### Old servers with ViaFabricPlus
 
 While ViaFabricPlus connects you to a server of 1.8.x or older, the mod treats that server as one that suggests how 1.8.9 behaved, or 1.7.10 if the server is older than 1.8, for every client feel and server rule feature, so the multiplayer mode does not apply there. You can still decline each suggestion with **Follow Server**.
@@ -501,6 +510,15 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | `/version reload` | 重新读取 `config/version-server.json`。 |
 
 在单人游戏和局域网世界里，世界跟随房主的设置界面，修改设置的命令会提示这一点。
+
+### 1.8.9 的玩家
+
+服务器装了 ViaVersion、ViaBackwards 和 ViaRewind，或者前面有 [ViaProxy](https://github.com/ViaVersion/ViaProxy) 时，1.8.9 客户端也能加入。它们会把 1.8.9 没有的东西换成相近的东西。如果服务器装了该模组，它会把转换中丢失的内容告诉装了对应 1.8.9 模组的玩家：
+
+- 装了 [1.8.9 版 version](https://github.com/urntt/version-forge)：能看到其他玩家副手里的物品、他们怎样使用副手、谁是左撇子，以及滞留药水的云。
+- 装了 [version-extra](https://github.com/urntt/version-extra)：那个模组给 1.8.9 添加的实体、方块、音效、歌曲和状态效果，例如投出的三叉戟、木桶和混凝土，会显示成它们本来的样子。
+
+这不需要任何设置，不改变游戏的机制，也不影响其他玩家。
 
 ### 用 ViaFabricPlus 连接旧版服务器
 

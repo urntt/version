@@ -1,5 +1,6 @@
 package com.urntt.version.network;
 
+import com.urntt.version.older.OlderClient;
 import com.urntt.version.server.ServerRules;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -15,6 +16,11 @@ public final class VersionNetworking {
 
 	public static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(SuggestionsPayload.TYPE, SuggestionsPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ContentPayload.TYPE, ContentPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(CloudPayload.TYPE, CloudPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ArmsPayload.TYPE, ArmsPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(KnownContentPayload.TYPE, KnownContentPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(KnownContentPayload.TYPE, (payload, context) -> OlderClient.onContent(context.player(), payload));
 	}
 
 	/** Sends the running server's suggestions to {@code player}, if the player's client has the mod. */

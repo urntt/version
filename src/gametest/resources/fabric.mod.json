@@ -22,6 +22,7 @@
 			"com.urntt.version.gametest.VersionOverlayGameTest",
 			"com.urntt.version.gametest.VersionBlockEntityGameTest",
 			"com.urntt.version.gametest.VersionMultiplayerGameTest",
+			"com.urntt.version.gametest.VersionOlderClientGameTest",
 			"com.urntt.version.gametest.VersionViaFabricPlusGameTest"
 		]
 	},

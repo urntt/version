@@ -3,6 +3,7 @@ package com.urntt.version;
 import com.urntt.version.command.VersionCommandExtension;
 import com.urntt.version.network.SuggestionsPayload;
 import com.urntt.version.network.VersionNetworking;
+import com.urntt.version.older.OlderClient;
 import com.urntt.version.server.ServerRules;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -32,6 +33,7 @@ public final class VersionMod implements ModInitializer {
 			if (channels.contains(SuggestionsPayload.TYPE.id())) {
 				VersionNetworking.sendSuggestions(listener.player);
 			}
+			OlderClient.onChannels(listener.player, channels);
 		});
 	}
 }
