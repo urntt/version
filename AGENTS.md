@@ -137,6 +137,8 @@ The mod version itself follows [Semantic Versioning](https://semver.org/); the `
 - With OneConfig, the configuration tests also cover OneConfig mode, through its config tree, its file, and its screens (`OneConfigScreens`, only called while OneConfig is installed).
 - Run the client game tests without extra mods, with `-PoneConfigRuntime=true`, and with `-PviaFabricPlusRuntime=true`; CI does all three, in parallel jobs, while the optional mods have builds for the targeted Minecraft version. With OneConfig loaded, a failing test does not end the run, so run the tests under a timeout.
 - After porting to a new Minecraft version, run the client game tests. A successful build does not prove that the mixins still have the intended effect.
+- `LogWatch` reads the game's log during all tests, and `VersionLogGameTest`, which runs last, fails if the mod caused a warning or an error in it, for example an exception in what a packet does, which the game only logs. A test that causes one on purpose says so with `LogWatch.expect`.
+- `VersionEverythingGameTest` goes through all blocks, entities, items, and block menus with everything as in an older version, which is how players use the mod. After a larger change, also play with random input and commands for a while, as nobody thinks of every combination.
 - `README.md` describes how to run them, including on a headless machine.
 
 ### CI, releases, and changelog

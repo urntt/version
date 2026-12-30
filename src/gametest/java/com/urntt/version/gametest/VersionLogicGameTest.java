@@ -346,6 +346,7 @@ public final class VersionLogicGameTest implements FabricClientGameTest {
 			check(oneConfig.storedMode() == ConfigMode.ONECONFIG && oneConfig.effectiveMode() == stored,
 					"a stored OneConfig mode is kept and applies " + stored + " mode, was " + oneConfig.effectiveMode());
 
+			LogWatch.expect("^Failed to read config file .*version-logic-test\\.json");
 			Files.writeString(path, "{ not json");
 			VersionConfig broken = VersionConfig.load(path);
 			check(VersionValues.copyOf(broken).equals(VersionValues.DEFAULTS), "an unreadable file means defaults");

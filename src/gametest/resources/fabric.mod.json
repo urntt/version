@@ -5,6 +5,9 @@
 	"name": "version game tests",
 	"environment": "client",
 	"entrypoints": {
+		"main": [
+			"com.urntt.version.gametest.LogWatch"
+		],
 		"fabric-client-gametest": [
 			"com.urntt.version.gametest.VersionLogicGameTest",
 			"com.urntt.version.gametest.VersionConfigScreenGameTest",
@@ -23,7 +26,9 @@
 			"com.urntt.version.gametest.VersionBlockEntityGameTest",
 			"com.urntt.version.gametest.VersionMultiplayerGameTest",
 			"com.urntt.version.gametest.VersionOlderClientGameTest",
-			"com.urntt.version.gametest.VersionViaFabricPlusGameTest"
+			"com.urntt.version.gametest.VersionViaFabricPlusGameTest",
+			"com.urntt.version.gametest.VersionEverythingGameTest",
+			"com.urntt.version.gametest.VersionLogGameTest"
 		]
 	},
 	"mixins": [
