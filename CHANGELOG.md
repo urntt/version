@@ -16,6 +16,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Players of 1.8.9 who join a server with the mod through ViaVersion see what the translation loses: with [version for 1.8.9](https://github.com/urntt/version-forge), the offhands of others and lingering clouds, and with [version-extra](https://github.com/urntt/version-extra), tridents, blocks, sounds, effects, and more as what they are.
 - Players of 1.8.9 to 1.16.5 can join servers with ViaFabric, where they would otherwise time out after 30 seconds.
 
+### Fixed
+
+- A server with the mod logged an error whenever a player with the mod joined, and other mods there could miss which of their messages the player takes.
+
 ## [1.2.0+26.4.1] - 2026-12-26
 
 ### Added
