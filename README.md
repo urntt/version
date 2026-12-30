@@ -229,7 +229,7 @@ In singleplayer and LAN worlds, the world follows the host's settings screen ins
 
 ### Players of 1.8.9
 
-1.8.9 clients can join if the server has [ViaFabric](https://modrinth.com/mod/viafabric), ViaVersion, ViaBackwards, and ViaRewind. They can also join through [ViaProxy](https://github.com/ViaVersion/ViaProxy) in front of the server, or with [ViaForge](https://modrinth.com/mod/viaforge) in their own game. ViaForge is no longer updated, and servers of 26.3 and later sometimes disconnect its players. All of these translate whatever 1.8.9 lacks into something similar. If the server has this mod, it tells players who have the mods for 1.8.9 what the translation loses:
+1.8.9 clients can join if the server has [ViaFabric](https://modrinth.com/mod/viafabric), ViaVersion, ViaBackwards, and ViaRewind. They can also join through [ViaProxy](https://github.com/ViaVersion/ViaProxy) in front of the server, or with [ViaForge](https://github.com/urntt/ViaForge) 4.5.0 or newer in their own game. The original ViaForge is no longer updated, and servers of 26.3 and later sometimes disconnect its players. All of these translate whatever 1.8.9 lacks into something similar. If the server has this mod, it tells players who have the mods for 1.8.9 what the translation loses:
 
 - With [version for 1.8.9](https://github.com/urntt/version-forge): what other players hold in the offhand, how they use it, who is left-handed, and lingering clouds.
 - With [version-extra](https://github.com/urntt/version-extra): the entities, blocks, sounds, songs, and effects that this mod adds to 1.8.9, such as thrown tridents, barrels, and concrete, are shown as what they are.
@@ -515,7 +515,7 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 
 ### 1.8.9 的玩家
 
-服务器装了 [ViaFabric](https://modrinth.com/mod/viafabric)、ViaVersion、ViaBackwards 和 ViaRewind 时，1.8.9 客户端可以直接加入。他们也可以通过架在服务器前面的 [ViaProxy](https://github.com/ViaVersion/ViaProxy) 加入，或者自己装 [ViaForge](https://modrinth.com/mod/viaforge) 加入。ViaForge 已经不再更新，26.3 及以上的服务器有时会断开用它加入的玩家。这些工具会把 1.8.9 没有的东西换成相近的东西。如果服务器装了该模组，它会把转换中丢失的内容告诉装了对应 1.8.9 模组的玩家：
+服务器装了 [ViaFabric](https://modrinth.com/mod/viafabric)、ViaVersion、ViaBackwards 和 ViaRewind 时，1.8.9 客户端可以直接加入。他们也可以通过架在服务器前面的 [ViaProxy](https://github.com/ViaVersion/ViaProxy) 加入，或者自己装 [ViaForge](https://github.com/urntt/ViaForge) 4.5.0 或更新版本加入。原版 ViaForge 已经不再更新，26.3 及以上的服务器有时会断开用它加入的玩家。这些工具会把 1.8.9 没有的东西换成相近的东西。如果服务器装了该模组，它会把转换中丢失的内容告诉装了对应 1.8.9 模组的玩家：
 
 - 装了 [1.8.9 版 version](https://github.com/urntt/version-forge)：能看到其他玩家副手里的物品、他们怎样使用副手、谁是左撇子，以及滞留药水的云。
 - 装了 [version-extra](https://github.com/urntt/version-extra)：那个模组给 1.8.9 添加的实体、方块、音效、歌曲和状态效果，例如投出的三叉戟、木桶和混凝土，会显示成它们本来的样子。
