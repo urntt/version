@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - A server with the mod logged an error whenever a player with the mod joined, and other mods there could miss which of their messages the player takes.
+- Effect List in the Inventory: with 1.8.9, the boxes of the effects covered the left edge of the inventory.
 
 ## [1.2.0+26.4.1] - 2026-12-26
 

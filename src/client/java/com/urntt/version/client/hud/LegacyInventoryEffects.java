@@ -28,13 +28,14 @@ import net.minecraft.world.effect.MobEffectUtil;
  * {@code docs/behavior.md}.
  *
  * <p>1.8.9's survival and creative inventories moved right while the player had effects, and listed them on their
- * left in boxes 140 wide ({@code AbstractInventoryScreen}); they took the new place every tick, so they moved when an
- * effect began or ended while open.
+ * left ({@code AbstractInventoryScreen}); they took the new place every tick, so they moved when an effect began or
+ * ended while open.
  */
 public final class LegacyInventoryEffects {
 	private static final Identifier EFFECT_BACKGROUND_SPRITE = Identifier.withDefaultNamespace(
 			"container/inventory/effect_background");
-	private static final int BOX_WIDTH = 140;
+	/** 1.8.9 draws 140 pixels, but the last 20 of its texture are empty, so nothing covers the inventory. */
+	private static final int BOX_WIDTH = 120;
 	private static final int BOX_HEIGHT = 32;
 	/** How far left of the inventory the list starts. */
 	private static final int LIST_OFFSET = 124;

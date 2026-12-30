@@ -186,7 +186,7 @@ public final class VersionHudGameTest implements FabricClientGameTest {
 				"the current inventory should stay in the middle with its effect on its right, but it is at " + current
 						+ " with " + currentBoxes);
 		check(old == beside && oldBoxes.size() == 1 && oldBoxes.getFirst().x() == beside - 124
-				&& oldBoxes.getFirst().width() == 140, "1.8.9's inventory should move right with its effect in a box 140 "
+				&& oldBoxes.getFirst().width() == 120, "1.8.9's inventory should move right with its effect in a box 120 "
 						+ "wide on its left, but it is at " + old + " with " + oldBoxes);
 		check(!oldHudIcons, "while 1.8.9's inventory lists the effects, the HUD should not draw their icons");
 		LOGGER.info("Whether an inventory {} wide shows its effects, current and 1.8.9: {} and {}", NARROW_WIDTH, currentNarrow,
