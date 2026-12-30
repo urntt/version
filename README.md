@@ -6,18 +6,19 @@ English | [中文](#中文)
 
 A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of how the game feels, which Minecraft version it behaves like, and combine the choices freely. The first goal is the feel of Minecraft 1.8.9 on the latest release: movement and poses, the camera and the mouse, attacking, placing and breaking blocks, first-person animations, the HUD, the server's combat and survival rules, block collision shapes, and sounds.
 
-[docs/behavior.md](docs/behavior.md) lists every difference verified in the code of both versions.
-
-- Every feature can be set on its own to the behavior of 1.8.9 or of the current release, some also to that of 1.7.10, and presets set all of them at once.
+- Every [feature](#features) can be set on its own to the behavior of 1.8.9 or of the current release, some also to that of 1.7.10, and [presets](#presets) set all of them at once. [docs/behavior.md](docs/behavior.md) lists every difference, verified in the code of the versions.
 - Everything starts on the current release's behavior, so installing the mod changes nothing until you choose.
-- The mod works on its own in singleplayer and on servers. Servers can install it too: they then apply the server-side rules to every player and suggest their settings to players who have the mod, who can follow or decline each suggestion.
+- The mod works on its own in singleplayer and on servers. [Servers](#servers) can install it too: they then apply the server-side rules to every player and suggest their settings to players who have the mod, who can follow or decline each suggestion.
+- For Minecraft 1.8.9, there are two mods for Forge: [version for 1.8.9](https://github.com/urntt/version-forge) brings newer behavior there, and [version-extra](https://github.com/urntt/version-extra) newer blocks and items.
+
+**Contents:** [Risks](#risks) · [Features](#features) · [Installation](#installation) · [Usage](#usage) · [Servers](#servers) · [Development](#development) · [License](#license)
 
 ## Risks
 
 **Read this before using the mod in multiplayer.**
 
 - **Anti-cheat.** Many features change how your player moves, when your attacks happen, which entities your hits reach, or how you collide with blocks. Servers that run anti-cheat systems may detect this and set your movement back, kick you, or ban you, and using these features may break a server's rules. The mod does not try to hide itself from or bypass any anti-cheat. Check each server's rules first, and use it in multiplayer at your own risk.
-- **Disabled on servers by default.** On servers without the mod, every feature that changes movement, timing, hit detection, or server-side rules stays off until you allow the server in the multiplayer settings. Features that only change what you see or hear are not limited. There are two exceptions. In OneConfig mode, the mod is off until you turn it on there, and then applies on every server. While [ViaFabricPlus](https://modrinth.com/mod/viafabricplus) connects you to a server of 1.8.x or older, the features follow 1.8.9 there, as that server expects; turn off **Follow Server** for a feature to keep your own choice.
+- **Disabled on servers by default.** On servers without the mod, every feature that changes movement, timing, hit detection, or server-side rules stays off until you allow the server in the [multiplayer settings](#usage). Features that only change what you see or hear are not limited. There are two exceptions. In [OneConfig mode](#usage), the mod is off until you turn it on there, and then applies on every server. While [ViaFabricPlus](https://modrinth.com/mod/viafabricplus) connects you to a server of 1.8.x or older, the features follow 1.8.9 there, as [that server expects](#old-servers-with-viafabricplus); turn off **Follow Server** for a feature to keep your own choice.
 - **Disagreeing with the server.** If you choose a different version than the server uses, or decline a server's suggestion, your game and the server work by different rules. Expect rubber-banding, blocks that reappear, hits that do not count, or getting stuck.
 - **Server-side rules affect everyone.** On a server or in a world where the server-side features are on, they change the rules for every player and every mob, for example combat balance, armor, regeneration, and golden apples.
 - **Not the old game.** The old behavior is reproduced inside the current game, not by running old code, so some details cannot be identical. [docs/behavior.md](docs/behavior.md) describes each one.
@@ -25,161 +26,199 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 
 ## Features
 
-| Feature | Kind | 1.8.9 | Current release |
-| --- | --- | --- | --- |
-| Velocity Cutoff | Client feel | Each axis of your speed is set to 0 on its own below 0.005 blocks per tick, so your highest jump is 1.24919 blocks. | Your horizontal speed is set to 0 below 0.003, and your vertical speed below 0.003, so your highest jump is 1.25220 blocks. |
-| Collision Order | Client feel | Blocks stop your movement up and down first, then east and west, then north and south. | Up and down first, then along the axis you move farther along. Moving diagonally into a corner leaves you in a different place. |
-| Step-Up | Client feel | You are lifted 0.6 blocks from where you were before the move, so landing right next to a full block steps you onto it. | The tops of nearby blocks are tried from where you land, so you stay in front of a full block. |
-| Sneak Edge | Client feel | Sneaking only holds you on edges while you are on the ground, and lets you walk down onto anything up to one block below. | You may only walk down 0.6 blocks while sneaking, also just after leaving the ground. |
-| Ground Block | Client feel | The block under your center decides how slippery the ground is, even if you stand on another one. On the edge of ice with your center over air, you slide no farther than on other blocks. | The block that actually holds you up decides it. |
-| Ladder Jump | Client feel | Only walking into a ladder climbs it. | Holding jump climbs it too. |
-| Position Updates | Client feel | Your game tells the server where you are after you move 0.03 blocks, or once a second. | After 0.0002 blocks, or once a second. |
-| Sprint: Walls | Client feel | Touching any wall stops sprinting. | Only running into a wall stops it; brushing along one at a small angle does not. |
-| Sprint: Slow Input | Client feel | Sneaking or using an item, for example drawing a bow, stops sprinting. | They only keep you from starting to sprint. |
-| Sprint: Blindness and Water | Client feel | Neither blindness nor shallow water stops sprinting, and you can start sprinting in shallow water. Blindness only keeps you from starting. | Both stop sprinting and keep you from starting. |
-| Sprint: Double Tap | Client feel | Double-tapping forward only starts sprinting on the ground, and only using an item cancels the first tap. | It also works in the air, and walking backward or sneaking also cancels the first tap. |
-| Sprint: Time Limit | Client feel | Sprinting ends after 30 seconds, and you walk on unless you hold the sprint key. | You can sprint for as long as you like. |
-| Sneak Slowdown | Client feel | You are slow exactly while you hold the sneak key, also while flying. | You slow down a tick after you press the key and speed up again a tick after you let go, and sneaking does not slow you while flying. |
-| Sneak Eye Height | Server rule | Your eyes are 1.54 blocks high while sneaking, only 0.08 lower than standing. | 1.27 blocks. |
-| Sneak Hitbox | Server rule | Sneaking keeps you 1.8 blocks tall, so you do not fit under 1.5 blocks. | You are 1.5 blocks tall while sneaking. |
-| Swimming and Crawling | Server rule | You never swim or crawl: you stay standing when you sprint under water or end up in a gap one block high. | Sprinting under water makes you swim, and you crawl where you fit neither standing nor sneaking. |
-| Water Sinking | Client feel | You sink four times as fast, up to 0.1 blocks per tick. | You sink up to 0.025 blocks per tick, and not at all while sprinting. |
-| Diving | Client feel | The sneak key does nothing in water; you only sink. | It pulls you down, as strongly as the jump key pulls you up. |
-| Sprinting in Water | Client feel | The water slows you as much as when walking, so sprinting does not make you faster in water. | The water slows you less while sprinting, which almost doubles your speed in water. |
-| Water Currents | Client feel | Flowing water always pushes you with its full strength along the flow. | It pushes you less where it is shallower than 0.4 blocks or where the flows you touch disagree, for example at the edge of a current. |
-| Ladders in Water | Client feel | Walking into a ladder in water does not climb it. | It climbs as on land. |
-| Fluid Box | Client feel | Water counts only where its block reaches the middle of your body, more than 0.4 blocks from your feet and head, at any depth, even below your feet; lava also only more than 0.1 blocks in from your sides. | Any water or lava that reaches above your feet touches you. |
-| Jumping in Fluids | Client feel | Holding jump in water or lava always swims up, also where it is shallow. | You jump from the ground where the water or lava reaches 0.4 blocks above your feet or less. |
-| Leaving Fluids | Client feel | At a wall with room above, you are lifted out of water or lava without jumping. | Only while you jump or swim. |
-| Shallow Lava | Client feel | Shallow lava slows your falling and rising as much as deep lava. | Lava 0.4 blocks deep or less slows them less, and you sink a little faster. |
-| Lava Currents | Client feel | Flowing lava does not push you. | It pushes you slowly along the flow. |
-| Soul Sand | Client feel | Every soul sand block you touch slows you, so walking on the seam between two slows you twice. | Only the block you stand on slows you, once. |
-| Blocks Along a Move | Client feel | Only the blocks you are in after a move act on you, so a fast move through a cobweb, a ladder, or a vine passes them by. | Every block along the move acts on you: a cobweb you pass through stops you, and it or a climbable block takes away your fall. |
-| Entity Pushing | Server rule | Mobs push each other apart from 0.2 blocks away, on ladders too. Nothing pushes you. | Mobs push each other apart when they touch, except on ladders. Mobs and other players also push you. |
-| Sneak Camera | Display | The camera moves to your eye height at once, for example when you start sneaking. | It glides there over a few ticks. |
-| Bobbing Pitch | Display | View bobbing also tilts the camera up or down while you are in the air, more the faster you rise or fall. | It does not. |
-| Hurt Tilt | Display | The camera always tilts the same way when you are hurt. | The tilt depends on where the hit came from. |
-| Targeting Delay | Client feel | Your clicks aim where you looked at the last tick, so right after a quick turn you can still hit what you turned away from. | Your clicks aim where the camera looks. |
-| Mouse Input System | Display | While the mouse is captured, the game reads the cursor and puts it back in the middle of the window every frame, as LWJGL 2 did on Windows, so Windows' pointer speed and "Enhance pointer precision" apply. | The game reads the mouse's own movement (SDL3's relative mode). |
-| Raw Input | Display | With the current input system, the system's pointer speed and acceleration apply too (Windows and macOS). | Raw input: they do not. |
-| Cinematic Camera Timing | Display | The cinematic camera follows the mouse once per tick, so the view starts turning up to a tick after you move the mouse. | It follows every frame, from the frame you move the mouse in. |
-| Bobbing Timing | Display | View bobbing follows your speed right after you move. | It follows a tick later. |
-| Attack Cooldown | Server rule | No cooldown and no attack indicator: every hit deals full damage, however quickly you click. | Quick hits deal less damage. |
-| Sweeping | Server rule | Sword hits only hurt the target. | Sword hits on the ground at full strength also hurt the mobs next to the target. |
-| Critical Hits | Server rule | A falling hit is critical even while sprinting. | Not while sprinting, and only at full strength. |
-| Knockback | Server rule | Hits push their target up in the air too; knockback resistance is a chance to ignore a push completely; sprinting and the Knockback enchantment add their push on top, with a little lift, at any attack strength. | Hits only lift a target on the ground; resistance weakens every push; the extra push of sprinting needs full strength. |
-| Attack Exhaustion | Server rule | A hit costs 0.3 exhaustion. | 0.1 exhaustion. |
-| Weapon Damage | Server rule | Swords add 4, axes 3, pickaxes 2 and shovels 1 to your damage, plus 0 for wood and gold, 1 for stone, 2 for iron and 3 for diamond. | The current values, where axes hit hardest. |
-| Sharpness | Server rule | Sharpness adds 1.25 damage per level. | 1, plus 0.5 per level above I. |
-| Strength and Weakness | Server rule | Strength multiplies your attack damage by 1 + 1.3 per level; Weakness takes 0.5. | Strength adds 3 per level; Weakness takes 4. |
-| Armor | Server rule | Each armor point takes 4% of any hit, without toughness. | Armor takes less of a big hit; toughness helps. |
-| Protection Enchantments | Server rule | The armor's protection enchantments add up with a random part, to at most 80% less damage. | A fixed amount per level, to at most 80%. |
-| Natural Regeneration | Server rule | From 18 food you heal 1 health every 4 seconds for 3 exhaustion; full food does not heal faster. | Full food heals quickly from saturation; the slow healing costs 6 exhaustion. |
-| Enchanted Golden Apple | Server rule | Regeneration V for 30 seconds and Absorption I, plus Resistance and Fire Resistance. | Regeneration II for 20 seconds and Absorption IV, plus the same. |
-| Sword Blocking | Server rule | Using a sword blocks: you take about half the damage, before armor. | Swords cannot block. |
-| Fishing Rod Hits | Server rule | A bobber hurts the mob it hits by 0, which knocks it back, and then hooks it. Players ignore damage of 0, so they are neither pushed nor hooked, as in vanilla 1.8.9. | The bobber only hooks what it hits. |
-| Fishing for Items | Server rule | A bobber flies through dropped items. | It hooks them, and reeling in pulls them to you. |
-| Punch Resistance | Server rule | An arrow from a bow with Punch pushes everyone equally far. | It pushes those who resist knockback less, and iron golems not at all. |
-| Slime Block Bounces | Server rule | You bounce as fast as you fell. Dropped items stay on slime blocks. | You bounce a little higher, by where in the tick you landed. Dropped items bounce too. |
-| Falling Through Water | Server rule | Water takes away your fall if you are in it when a tick starts or ends, so a fast fall through a thin layer of it can still hurt. | Water you pass through within a tick takes it away too. |
-| Fall Damage | Server rule | The way you fall in the tick you land in does not count, and the damage is rounded up. | The whole fall counts, and the damage is rounded down. |
-| Air Refill | Server rule | Above the water, you get all of your air back at once. | You get it back bit by bit, all of it within 3.75 seconds, and under water too with Water Breathing. |
-| Position Precision | Server rule | The server tells you where others are to 1/32 of a block, once they moved by 1/8 along an axis or every 3 seconds, so you see them up to 1/8 of a block off. | To 1/4096 of a block, at almost every move. |
-| Targeting Margin | Client feel | Every entity counts as 0.1 blocks bigger on each side when you aim at it. | Only the entity's own box counts. |
-| Creative Reach | Client feel | In creative mode you reach entities up to where you look into the last block of air within 5 blocks, which is 4 to 5 blocks away. | Always up to 5 blocks. |
-| Movement of Others | Client feel | Players and mobs move straight to the newest position from the server, in 3 ticks, so stops, turns, and jumps look different. | They follow every step they took, one after the other. |
-| Hand Dip | Display | Your first-person hand stays up after a swing. | It dips and rises again with the attack cooldown. |
-| Ladder Shape | Server rule | Ladders are 2/16 of a block thick. | 3/16 thick. |
-| Lily Pad Shape | Server rule | Lily pads are the whole block wide and 0.25/16 high, and boats pass through them. | 14/16 wide and 1.5/16 high. |
-| Farmland Shape | Server rule | Farmland collides as a whole block, so you stand 1/16 above it. | You stand on its top, 15/16 high. |
-| Pane and Bars Shape | Server rule | A glass pane or iron bars that connect to nothing are a cross the whole block wide. | They are a thin post. |
-| End Portal Frame Shape | Server rule | The eye on an end portal frame is 6/16 wide, and the outline leaves it out. | It is 8/16 wide. |
-| Brewing Stand Shape | Server rule | A brewing stand's base is the whole block wide, and its outline is only the base. | The base is 14/16 wide. |
-| Cauldron Shape | Server rule | A cauldron's floor is 5/16 high, with no gaps under it. | The floor is 4/16 high, on legs. |
-| Hopper Shape | Server rule | A hopper has a solid base 10/16 high, with the bowl's floor on it. | It has a narrow funnel below a bowl whose floor is 11/16 up. |
-| Anvil Shape | Server rule | An anvil is one box, 12/16 wide. | It has a base, a waist, and a top 10/16 wide. |
-| Aiming at Crops | Client feel | Your crosshair only hits the lowest 4/16 of a crop's block, at any age. | It hits crops as high as they look. |
-| Aiming at Fences and Walls | Client feel | One box around every connection, so your crosshair also hits the empty corners between them. | Only the post and the parts it connects with. |
-| Aiming at Redstone Wire | Client feel | Your crosshair hits redstone wire anywhere on the floor of its block. | Only in the middle and on the sides it connects to. |
-| Aiming at Small Blocks | Client feel | Flowers are hit in the middle of the block, even if they are drawn beside it; torches, saplings, levers, tripwire hooks, vines on several sides, and rails on slopes in a bigger box. | Closer to how they look. |
-| Outline of Stairs | Display | The outline goes around the whole block, although you aim at the steps. | It follows the steps. |
-| Aiming With Full Buckets | Server rule | A full bucket ignores blocks you can walk through, so it pours behind grass and flowers. | It aims at what your crosshair is on, so it pours next to or on top of them. |
-| Mining Fatigue | Server rule | Mining Fatigue III and IV slow breaking ten times as much as now. | Each level multiplies the breaking speed by 0.3. |
-| Click Precision | Client feel | The server learns where you clicked a block in sixteenths, rounded down, so a slab placed a little above the middle of a side can go to the bottom half. | The server learns the exact point. |
-| Attack Sounds | Display | Hitting plays no sound of its own. | Strong, weak, sweeping, critical, and knockback hits each have a sound. |
-| Armor Sounds | Display | Putting on armor is silent. | Each armor material has a sound. |
-| Spawner Mob | Display | A spawner draws every mob at the same size, lower in the cage. | Large mobs are shrunk to fit. |
-| Beacon Beam | Display | A beacon's glow is wider, the beam turns a little slower, keeps its width from afar, and ends at the top of the world. | It widens from afar and reaches far into the sky. |
-| End Portal Surface | Display | Sixteen layers on the portal's top only, whose texture shifts as you move, as if they lay deep below. | A pattern fixed on the screen, on the top and the bottom. |
-| Held Items in First Person | Display | Fishing rods are held like other items, a little higher; trapdoors and daylight detectors a little lower, and pressure plates in the middle of their space. Furnaces, pumpkins, and chests show a side, and fence gates are turned by 90 degrees. It also offers 1.7.10, see below. | Fishing rods are held lower and further in, and blocks with a front face you. |
-| Held Items in Third Person | Display | Flat items in other players' and mobs' hands face the other way, bows are larger, and fishing rods, fences, fence gates, buttons, anvils, carpets, pressure plates, and chests sit differently. Arms that block with a sword do not follow the head. | The positions since 1.9. |
-| Sneaking Held Item | Display | A sneaking player's item slides along the arm, about half a pixel out of the hand. | It stays in the hand. |
-| Sneaking Bodies | Display | Your sneaking body is not drawn lower in third person and in the inventory; only other players are. | You are drawn 2/16 lower too. |
-| Fishing Line | Display | In first person, the line starts at a fixed point near your eyes, whatever your field of view. | It starts at the tip of the rod on your screen. |
-| Enchantment Glint | Display | Two layers of upright stripes move quickly against each other over enchanted items and armor. | One slow pattern of crossed stripes. |
-| Item Pickup | Display | An item that is picked up flies to half a block above the feet. | It flies to the middle of the body, 0.81 blocks above your feet. |
-| Thrown Items | Display | Snowballs, ender pearls, potions, and other thrown items are 1/8 of a block lower and mirrored. | They look as in your inventory. |
-| Fireballs | Display | The fireballs of ghasts are 2 blocks wide and those of blazes half a block, and they look equally bright from every side. | They are a quarter smaller, and darker from some sides. |
-| Dropped Items | Display | Dropped flat items touch the ground, blocks stay 1/8 of a block above it, and flat copies in a stack are lined up. | All stay 1/16 above the ground, and copies in a stack are shifted at random. |
-| Hand Dip on Use | Display | Your hand only dips when a use changes the item or uses it up, so not when you block, eat, draw a bow, or cast a rod. | It dips at every use. |
-| Swing on Use | Display | Your arm only swings for clicks on blocks, fishing rods, and lighting creepers, so not when you throw an item, fill a bucket, or feed an animal. Other players still see it swing. | It swings for most uses. |
-| Swing on Drop | Display | Your arm does not swing when you drop an item. Other players still see it swing. | It swings. |
-| Effect Icons on the HUD | Display | The HUD shows no effect icons; effects are only listed in the inventory. | Icons in the top right corner. |
-| Effect List in the Inventory | Display | The inventory moves right and lists your effects on its left. | The list is on the right, shortened when narrow. |
-| Recipe Book | Display | The inventory, crafting table, and furnaces have no recipe book or its button. | A button opens the recipe book. |
-| Offhand Slot | Display | The hotbar shows no offhand slot; the offhand still works. | It is shown while you hold something in it. |
-| Hunger Bar in Vehicles | Display | The hunger bar is hidden in every vehicle, also in boats and minecarts. | Only the health of a mount takes its place. |
-| Air Bubbles | Display | Air bubbles show only underwater, without empty bubbles or a popping sound. | They also show while your air refills, with empty bubbles and a sound. |
-| Crosshair in Third Person | Display | The crosshair is drawn in third person too. | Only in first person. |
-| Chat Position | Display | The chat ends 28 pixels above the bottom of the screen, next to the hearts. | 40 pixels, above the hearts and the armor. |
-| Durability Bar | Display | A damaged item's bar goes from red to green through olive, over a dark track. | It goes from red to green through yellow. |
-| Tooltip Attributes | Display | Tooltips list attributes as blue "+N" lines, the item's own amounts with Sharpness counted, and leave out attributes 1.8.9 did not have, such as the attack speed. | Green lines under a heading for the slot, with the base values added. |
+Each part has a table: [Movement](#movement), [Camera and Mouse](#camera-and-mouse), [Combat Feel](#combat-feel), [Server Combat and Survival](#server-combat-and-survival), [Blocks and Sounds](#blocks-and-sounds), [Animations](#animations), and [HUD and Screens](#hud-and-screens). They are the sections of the settings screen. The columns go from the oldest version to the newest; 26.4.1 is what the game does without the mod. [docs/behavior.md](docs/behavior.md) has the details of every feature.
 
-### 1.7.10
-
-Most features behaved the same in 1.7.10 as in 1.8.9. The **All 1.7.10** preset sets every feature to how 1.7.10 behaved: to 1.7.10 where a feature offers it, and otherwise to 1.8.9 or the current release, whichever 1.7.10 was like. These features differ in 1.7.10. Where 1.8.9 behaved like the current release, they offer no 1.8.9, and the All 1.8.9 preset leaves them on the current release:
-
-| Feature | Kind | 1.7.10 | 1.8.9 |
-| --- | --- | --- | --- |
-| Step-Up | Client feel | As in 1.8.9, but only onto blocks up to 0.5 high. | See above. |
-| Sprint: Double Tap | Client feel | As in 1.8.9, and letting go of sneak twice while walking works too. | See above. |
-| Sneak Eye Height | Server rule | 1.54 blocks for you, but 1.62 on the server, so your arrows start a little higher than you aim. | See above. |
-| Sprint-Flying | Client feel | Sprinting does not make you fly faster. | As now: twice as fast. |
-| Sneak Camera | Display | The camera moves down within a tick when you sneak, and back up over a few ticks. | See above. |
-| Knockback | Server rule | As in 1.8.9, but a player who is hit keeps the speed on the server, so the hits of a combo add up and push further. | The server takes a player's speed back after each hit. |
-| Arrows in Water | Server rule | Arrows keep 80% of their speed each tick in water, so they go twice as far. | As now: 60%. |
-| Food in Peaceful | Server rule | Peaceful difficulty only restores health. | As now: health and food. |
-| Delay After a Miss | Client feel | A click that hits nothing has no consequences. | As now: holding attack does nothing for 10 ticks afterwards, and a second click within the same tick is lost. |
-| Blocks Behind Entities | Client feel | When an entity out of reach is in front of a block within reach, you target the block. | As now: you target nothing. |
-| Mob Movement | Client feel | Your game moves mobs by their speed itself, so they fly off at once when they are hit, and the server corrects them. | As now: mobs only follow the server. |
-| Mining Fatigue | Server rule | Each level takes away 20% of the breaking speed, all of it from level V on. | See above. |
-| Carpets and Cakes | Server rule | Carpets have no height to stand on, and cakes are 7/16 high. | As now: 1/16 and 8/16. |
-| Held Items in Third Person | Display | Every item sits differently, a fishing rod that is cast looks like a stick, and arms that block with a sword do not follow the head. | See above. |
-| Sneaking Bodies | Display | As in 1.8.9, but everyone is drawn 3/16 higher, so other players stand on the ground. | See above. |
-| Hand on Item Changes | Display | Your hand stays up when the count, name, or enchantments of the item in it change, such as after picking up more blocks. | As now: it goes down and up again. |
-| Fishing Line | Display | In first person, the line starts further ahead of your eyes than in 1.8.9; in third person, slightly further from the body. | See above. |
-| Hurt Tint | Display | Hurt and dying mobs and players turn 40% red. | As now: 30%. |
-| Enchantment Glint | Display | The stripes are wide and dim on held items, and bright in screens. | See above. |
-| Item Pickup | Display | An item you pick up flies to 1.12 blocks above your feet, but one that others pick up to half a block below their feet. | See above. |
-| Dropped Items | Display | Dropped flat items and blocks both touch the ground, and stacks show other numbers of copies. | See above. |
-| Flat Dropped Items | Display | With fast graphics, dropped flat items are sprites that always face you. Fast graphics were an option, so presets leave this alone. | As now: they spin and have depth. |
-| Heart Flash | Display | Your hearts flash twice within half a second of damage, without the hearts you lost, and not when you heal. | As now: for a second after damage, and half a second if you heal in that time, with the lost hearts shown. |
-| Player List | Display | The list you see while you hold its key (Tab) is a grid with a slot for every player the server has room for, without heads, a header, or a footer. | As now: only the players who are there, with all of these. |
-| Mining While Using Items | Client feel | Holding attack keeps breaking blocks while you block, eat, or draw a bow, swinging your arm, and you can start to use an item while mining. | As now: mining stops while you use an item, and you cannot use one while mining. |
-| Swing While Using Items | Display | The first-person swing turns the item in its blocking, eating, or bow pose. | As now: the pose stays still. |
-| Held Items in First Person | Display | Items sit further left, most of all fishing rods and swords in a block-hit; blocks are turned by 90 degrees, so furnaces, pumpkins, and chests show their backs. | See above. |
-
-To block-hit as in 1.7.10, choose the All 1.7.10 preset, or set the last three of these to 1.7.10 and Sword Blocking, Hand Dip, and Hand Dip on Use to 1.8.9. As in 1.7.10, your arm swings at blocks while you block; clicks at players or in the air do nothing until you stop blocking. If you want to see a swing for those clicks too, check **Swing on Clicks** next to Swing While Using Items. No Minecraft version did this: the swing is only drawn on your screen, hits nothing, and is not sent to the server, so other players do not see it.
+### Kinds
 
 Each feature has a kind, which decides where it applies:
 
 - **Display** features only change what you see, hear, or how your mouse feels. They apply everywhere.
-- **Client feel** features change your movement, timing, or hits. On servers without the mod they follow the multiplayer mode; servers with the mod suggest a version.
+- **Client feel** features change your movement, timing, or hits. On servers without the mod they follow the [multiplayer mode](#usage); [servers with the mod](#servers) suggest a version.
 - **Server rule** features are computed by the server. On a server with the mod, its setting applies to everyone.
+
+### Presets
+
+A preset sets every feature to how one version behaved: **All 1.7.10**, **All 1.8.9**, or **All 26.4.1**. You can still change each feature afterwards. Where two versions behaved the same, a feature only offers the newer of the two, and the older column says so. The preset of the older version then uses the newer one: All 1.8.9, for example, leaves Hurt Tint on 26.4.1.
+
+### Movement
+
+Details: [docs/behavior.md](docs/behavior.md#movement)
+
+| Feature | Kind | 1.7.10 | 1.8.9 | 26.4.1 |
+| --- | --- | --- | --- | --- |
+| Velocity Cutoff | Client feel | As 1.8.9. | Each axis of your speed is set to 0 on its own below 0.005 blocks per tick, so your highest jump is 1.24919 blocks. | Your horizontal speed is set to 0 below 0.003, and your vertical speed below 0.003, so your highest jump is 1.25220 blocks. |
+| Collision Order | Client feel | As 1.8.9. | Blocks stop your movement up and down first, then east and west, then north and south. | Up and down first, then along the axis you move farther along. Moving diagonally into a corner leaves you in a different place. |
+| Step-Up | Client feel | As in 1.8.9, but only onto blocks up to 0.5 high. | You are lifted 0.6 blocks from where you were before the move, so landing right next to a full block steps you onto it. | The tops of nearby blocks are tried from where you land, so you stay in front of a full block. |
+| Sneak Edge | Client feel | As 1.8.9. | Sneaking only holds you on edges while you are on the ground, and lets you walk down onto anything up to one block below. | You may only walk down 0.6 blocks while sneaking, also just after leaving the ground. |
+| Ground Block | Client feel | As 1.8.9. | The block under your center decides how slippery the ground is, even if you stand on another one. On the edge of ice with your center over air, you slide no farther than on other blocks. | The block that actually holds you up decides it. |
+| Ladder Jump | Client feel | As 1.8.9. | Only walking into a ladder climbs it. | Holding jump climbs it too. |
+| Position Updates | Client feel | As 1.8.9. | Your game tells the server where you are after you move 0.03 blocks, or once a second. | After 0.0002 blocks, or once a second. |
+| Sprint: Walls | Client feel | As 1.8.9. | Touching any wall stops sprinting. | Only running into a wall stops it; brushing along one at a small angle does not. |
+| Sprint: Slow Input | Client feel | As 1.8.9. | Sneaking or using an item, for example drawing a bow, stops sprinting. | They only keep you from starting to sprint. |
+| Sprint: Blindness and Water | Client feel | As 1.8.9. | Neither blindness nor shallow water stops sprinting, and you can start sprinting in shallow water. Blindness only keeps you from starting. | Both stop sprinting and keep you from starting. |
+| Sprint: Double Tap | Client feel | As in 1.8.9, and letting go of sneak twice while walking works too. | Double-tapping forward only starts sprinting on the ground, and only using an item cancels the first tap. | It also works in the air, and walking backward or sneaking also cancels the first tap. |
+| Sprint: Time Limit | Client feel | As 1.8.9. | Sprinting ends after 30 seconds, and you walk on unless you hold the sprint key. | You can sprint for as long as you like. |
+| Sneak Slowdown | Client feel | As 1.8.9. | You are slow exactly while you hold the sneak key, also while flying. | You slow down a tick after you press the key and speed up again a tick after you let go, and sneaking does not slow you while flying. |
+| Sneak Eye Height | Server rule | 1.54 blocks for you, but 1.62 on the server, so your arrows start a little higher than you aim. | Your eyes are 1.54 blocks high while sneaking, only 0.08 lower than standing. | 1.27 blocks. |
+| Sneak Hitbox | Server rule | As 1.8.9. | Sneaking keeps you 1.8 blocks tall, so you do not fit under 1.5 blocks. | You are 1.5 blocks tall while sneaking. |
+| Swimming and Crawling | Server rule | As 1.8.9. | You never swim or crawl: you stay standing when you sprint under water or end up in a gap one block high. | Sprinting under water makes you swim, and you crawl where you fit neither standing nor sneaking. |
+| Water Sinking | Client feel | As 1.8.9. | You sink four times as fast, up to 0.1 blocks per tick. | You sink up to 0.025 blocks per tick, and not at all while sprinting. |
+| Diving | Client feel | As 1.8.9. | The sneak key does nothing in water; you only sink. | It pulls you down, as strongly as the jump key pulls you up. |
+| Sprinting in Water | Client feel | As 1.8.9. | The water slows you as much as when walking, so sprinting does not make you faster in water. | The water slows you less while sprinting, which almost doubles your speed in water. |
+| Water Currents | Client feel | As 1.8.9. | Flowing water always pushes you with its full strength along the flow. | It pushes you less where it is shallower than 0.4 blocks or where the flows you touch disagree, for example at the edge of a current. |
+| Ladders in Water | Client feel | As 1.8.9. | Walking into a ladder in water does not climb it. | It climbs as on land. |
+| Fluid Box | Client feel | As 1.8.9. | Water counts only where its block reaches the middle of your body, more than 0.4 blocks from your feet and head, at any depth, even below your feet; lava also only more than 0.1 blocks in from your sides. | Any water or lava that reaches above your feet touches you. |
+| Jumping in Fluids | Client feel | As 1.8.9. | Holding jump in water or lava always swims up, also where it is shallow. | You jump from the ground where the water or lava reaches 0.4 blocks above your feet or less. |
+| Leaving Fluids | Client feel | As 1.8.9. | At a wall with room above, you are lifted out of water or lava without jumping. | Only while you jump or swim. |
+| Shallow Lava | Client feel | As 1.8.9. | Shallow lava slows your falling and rising as much as deep lava. | Lava 0.4 blocks deep or less slows them less, and you sink a little faster. |
+| Lava Currents | Client feel | As 1.8.9. | Flowing lava does not push you. | It pushes you slowly along the flow. |
+| Soul Sand | Client feel | As 1.8.9. | Every soul sand block you touch slows you, so walking on the seam between two slows you twice. | Only the block you stand on slows you, once. |
+| Blocks Along a Move | Client feel | As 1.8.9. | Only the blocks you are in after a move act on you, so a fast move through a cobweb, a ladder, or a vine passes them by. | Every block along the move acts on you: a cobweb you pass through stops you, and it or a climbable block takes away your fall. |
+| Entity Pushing | Server rule | As 1.8.9. | Mobs push each other apart from 0.2 blocks away, on ladders too. Nothing pushes you. | Mobs push each other apart when they touch, except on ladders. Mobs and other players also push you. |
+| Sprint-Flying | Client feel | Sprinting does not make you fly faster. | As 26.4.1. | Sprinting makes you fly twice as fast. |
+
+With urntt's [sprint](https://github.com/urntt/sprint) mod installed, its settings win where both mods change the same rule: with its Sprint While Sneaking on, sneaking does not stop sprinting, and with its Keep Sprinting at Walls on, walls do not.
+
+### Camera and Mouse
+
+Details: [docs/behavior.md](docs/behavior.md#camera-and-mouse)
+
+| Feature | Kind | 1.7.10 | 1.8.9 | 26.4.1 |
+| --- | --- | --- | --- | --- |
+| Sneak Camera | Display | The camera moves down within a tick when you sneak, and back up over a few ticks. | The camera moves to your eye height at once, for example when you start sneaking. | It glides there over a few ticks. |
+| Bobbing Pitch | Display | As 1.8.9. | View bobbing also tilts the camera up or down while you are in the air, more the faster you rise or fall. | It does not. |
+| Hurt Tilt | Display | As 1.8.9. | The camera always tilts the same way when you are hurt. | The tilt depends on where the hit came from. |
+| Targeting Delay | Client feel | As 26.4.1. | Your clicks aim where you looked at the last tick, so right after a quick turn you can still hit what you turned away from. | Your clicks aim where the camera looks. |
+| Mouse Input System | Display | As 1.8.9. | While the mouse is captured, the game reads the cursor and puts it back in the middle of the window every frame, as LWJGL 2 did on Windows, so Windows' pointer speed and "Enhance pointer precision" apply. | The game reads the mouse's own movement (SDL3's relative mode). |
+| Raw Input | Display | As 1.8.9. | With the current input system, the system's pointer speed and acceleration apply too (Windows and macOS). | Raw input: they do not. |
+| Cinematic Camera Timing | Display | As 1.8.9. | The cinematic camera follows the mouse once per tick, so the view starts turning up to a tick after you move the mouse. | It follows every frame, from the frame you move the mouse in. |
+| Bobbing Timing | Display | As 1.8.9. | View bobbing follows your speed right after you move. | It follows a tick later. |
+
+### Combat Feel
+
+Details: [docs/behavior.md](docs/behavior.md#combat-feel)
+
+| Feature | Kind | 1.7.10 | 1.8.9 | 26.4.1 |
+| --- | --- | --- | --- | --- |
+| Targeting Margin | Client feel | As 1.8.9. | Every entity counts as 0.1 blocks bigger on each side when you aim at it. | Only the entity's own box counts. |
+| Creative Reach | Client feel | As 1.8.9. | In creative mode you reach entities up to where you look into the last block of air within 5 blocks, which is 4 to 5 blocks away. | Always up to 5 blocks. |
+| Hand Dip | Display | As 1.8.9. | Your first-person hand stays up after a swing. | It dips and rises again with the attack cooldown. |
+| Delay After a Miss | Client feel | A click that hits nothing has no consequences. | As 26.4.1. | After a click that hits nothing, holding attack does nothing for 10 ticks, and a second click within the same tick is lost. |
+| Blocks Behind Entities | Client feel | When an entity out of reach is in front of a block within reach, you target the block. | As 26.4.1. | When an entity out of reach is in front of a block within reach, you target nothing. |
+| Mob Movement | Client feel | Your game moves mobs by their speed itself, so they fly off at once when they are hit, and the server corrects them. | As 26.4.1. | Mobs only follow the server. |
+| Movement of Others | Client feel | As 1.8.9. | Players and mobs move straight to the newest position from the server, in 3 ticks, so stops, turns, and jumps look different. | They follow every step they took, one after the other. |
+
+### Server Combat and Survival
+
+Details: [docs/behavior.md](docs/behavior.md#server-combat-and-survival-rules)
+
+| Feature | Kind | 1.7.10 | 1.8.9 | 26.4.1 |
+| --- | --- | --- | --- | --- |
+| Attack Cooldown | Server rule | As 1.8.9. | No cooldown and no attack indicator: every hit deals full damage, however quickly you click. | Quick hits deal less damage. |
+| Sweeping | Server rule | As 1.8.9. | Sword hits only hurt the target. | Sword hits on the ground at full strength also hurt the mobs next to the target. |
+| Critical Hits | Server rule | As 1.8.9. | A falling hit is critical even while sprinting. | Not while sprinting, and only at full strength. |
+| Knockback | Server rule | As in 1.8.9, but a player who is hit keeps the speed on the server, so the hits of a combo add up and push further. | Hits push their target up in the air too; knockback resistance is a chance to ignore a push completely; sprinting and the Knockback enchantment add their push on top, with a little lift, at any attack strength. | Hits only lift a target on the ground; resistance weakens every push; the extra push of sprinting needs full strength. |
+| Attack Exhaustion | Server rule | As 1.8.9. | A hit costs 0.3 exhaustion. | 0.1 exhaustion. |
+| Weapon Damage | Server rule | As 1.8.9. | Swords add 4, axes 3, pickaxes 2 and shovels 1 to your damage, plus 0 for wood and gold, 1 for stone, 2 for iron and 3 for diamond. | The current values, where axes hit hardest. |
+| Sharpness | Server rule | As 1.8.9. | Sharpness adds 1.25 damage per level. | 1, plus 0.5 per level above I. |
+| Strength and Weakness | Server rule | As 1.8.9. | Strength multiplies your attack damage by 1 + 1.3 per level; Weakness takes 0.5. | Strength adds 3 per level; Weakness takes 4. |
+| Armor | Server rule | As 1.8.9. | Each armor point takes 4% of any hit, without toughness. | Armor takes less of a big hit; toughness helps. |
+| Protection Enchantments | Server rule | As 1.8.9. | The armor's protection enchantments add up with a random part, to at most 80% less damage. | A fixed amount per level, to at most 80%. |
+| Natural Regeneration | Server rule | As 1.8.9. | From 18 food you heal 1 health every 4 seconds for 3 exhaustion; full food does not heal faster. | Full food heals quickly from saturation; the slow healing costs 6 exhaustion. |
+| Enchanted Golden Apple | Server rule | As 1.8.9. | Regeneration V for 30 seconds and Absorption I, plus Resistance and Fire Resistance. | Regeneration II for 20 seconds and Absorption IV, plus the same. |
+| Sword Blocking | Server rule | As 1.8.9. | Using a sword blocks: you take about half the damage, before armor. | Swords cannot block. |
+| Fishing Rod Hits | Server rule | As 1.8.9. | A bobber hurts the mob it hits by 0, which knocks it back, and then hooks it. Players ignore damage of 0, so they are neither pushed nor hooked, as in vanilla 1.8.9. | The bobber only hooks what it hits. |
+| Fishing for Items | Server rule | As 1.8.9. | A bobber flies through dropped items. | It hooks them, and reeling in pulls them to you. |
+| Punch Resistance | Server rule | As 1.8.9. | An arrow from a bow with Punch pushes everyone equally far. | It pushes those who resist knockback less, and iron golems not at all. |
+| Slime Block Bounces | Server rule | As 1.8.9; there are no slime blocks. | You bounce as fast as you fell. Dropped items stay on slime blocks. | You bounce a little higher, by where in the tick you landed. Dropped items bounce too. |
+| Falling Through Water | Server rule | As 1.8.9. | Water takes away your fall if you are in it when a tick starts or ends, so a fast fall through a thin layer of it can still hurt. | Water you pass through within a tick takes it away too. |
+| Fall Damage | Server rule | As 1.8.9. | The way you fall in the tick you land in does not count, and the damage is rounded up. | The whole fall counts, and the damage is rounded down. |
+| Air Refill | Server rule | As 1.8.9. | Above the water, you get all of your air back at once. | You get it back bit by bit, all of it within 3.75 seconds, and under water too with Water Breathing. |
+| Position Precision | Server rule | As 1.8.9. | The server tells you where others are to 1/32 of a block, once they moved by 1/8 along an axis or every 3 seconds, so you see them up to 1/8 of a block off. | To 1/4096 of a block, at almost every move. |
+| Arrows in Water | Server rule | Arrows keep 80% of their speed each tick in water, so they go twice as far. | As 26.4.1. | Arrows keep 60% of their speed each tick in water. |
+| Food in Peaceful | Server rule | Peaceful difficulty only restores health. | As 26.4.1. | Peaceful difficulty restores health and food. |
 
 Weapon Damage applies from the next time you or a mob take the weapon in hand, and Strength and Weakness from the next time they start; item tooltips show the chosen weapon damage at once.
 
-With urntt's [sprint](https://github.com/urntt/sprint) mod installed, its settings win where both mods change the same rule: with its Sprint While Sneaking on, sneaking does not stop sprinting, and with its Keep Sprinting at Walls on, walls do not.
+### Blocks and Sounds
+
+Details: [docs/behavior.md](docs/behavior.md#blocks-and-sounds)
+
+| Feature | Kind | 1.7.10 | 1.8.9 | 26.4.1 |
+| --- | --- | --- | --- | --- |
+| Ladder Shape | Server rule | As 1.8.9. | Ladders are 2/16 of a block thick. | 3/16 thick. |
+| Lily Pad Shape | Server rule | As 1.8.9. | Lily pads are the whole block wide and 0.25/16 high, and boats pass through them. | 14/16 wide and 1.5/16 high. |
+| Farmland Shape | Server rule | As 1.8.9. | Farmland collides as a whole block, so you stand 1/16 above it. | You stand on its top, 15/16 high. |
+| Pane and Bars Shape | Server rule | As 1.8.9. | A glass pane or iron bars that connect to nothing are a cross the whole block wide. | They are a thin post. |
+| End Portal Frame Shape | Server rule | As 1.8.9. | The eye on an end portal frame is 6/16 wide, and the outline leaves it out. | It is 8/16 wide. |
+| Brewing Stand Shape | Server rule | As 1.8.9. | A brewing stand's base is the whole block wide, and its outline is only the base. | The base is 14/16 wide. |
+| Cauldron Shape | Server rule | As 1.8.9. | A cauldron's floor is 5/16 high, with no gaps under it. | The floor is 4/16 high, on legs. |
+| Hopper Shape | Server rule | As 1.8.9. | A hopper has a solid base 10/16 high, with the bowl's floor on it. | It has a narrow funnel below a bowl whose floor is 11/16 up. |
+| Anvil Shape | Server rule | As 1.8.9. | An anvil is one box, 12/16 wide. | It has a base, a waist, and a top 10/16 wide. |
+| Aiming at Crops | Client feel | As 1.8.9. | Your crosshair only hits the lowest 4/16 of a crop's block, at any age. | It hits crops as high as they look. |
+| Aiming at Fences and Walls | Client feel | As 1.8.9. | One box around every connection, so your crosshair also hits the empty corners between them. | Only the post and the parts it connects with. |
+| Aiming at Redstone Wire | Client feel | As 1.8.9. | Your crosshair hits redstone wire anywhere on the floor of its block. | Only in the middle and on the sides it connects to. |
+| Aiming at Small Blocks | Client feel | As 1.8.9. | Flowers are hit in the middle of the block, even if they are drawn beside it; torches, saplings, levers, tripwire hooks, vines on several sides, and rails on slopes in a bigger box. | Closer to how they look. |
+| Outline of Stairs | Display | As 1.8.9. | The outline goes around the whole block, although you aim at the steps. | It follows the steps. |
+| Aiming With Full Buckets | Server rule | As 1.8.9. | A full bucket ignores blocks you can walk through, so it pours behind grass and flowers. | It aims at what your crosshair is on, so it pours next to or on top of them. |
+| Mining Fatigue | Server rule | Each level takes away 20% of the breaking speed, all of it from level V on. | Mining Fatigue III and IV slow breaking ten times as much as now. | Each level multiplies the breaking speed by 0.3. |
+| Click Precision | Client feel | As 1.8.9. | The server learns where you clicked a block in sixteenths, rounded down, so a slab placed a little above the middle of a side can go to the bottom half. | The server learns the exact point. |
+| Attack Sounds | Display | As 1.8.9. | Hitting plays no sound of its own. | Strong, weak, sweeping, critical, and knockback hits each have a sound. |
+| Armor Sounds | Display | As 1.8.9. | Putting on armor is silent. | Each armor material has a sound. |
+| Mining While Using Items | Client feel | Holding attack keeps breaking blocks while you block, eat, or draw a bow, swinging your arm, and you can start to use an item while mining. | As 26.4.1. | Mining stops while you use an item, and you cannot use one while mining. |
+| Spawner Mob | Display | As 1.8.9. | A spawner draws every mob at the same size, lower in the cage. | Large mobs are shrunk to fit. |
+| Beacon Beam | Display | As 1.8.9. | A beacon's glow is wider, the beam turns a little slower, keeps its width from afar, and ends at the top of the world. | It widens from afar and reaches far into the sky. |
+| End Portal Surface | Display | As 1.8.9. | Sixteen layers on the portal's top only, whose texture shifts as you move, as if they lay deep below. | A pattern fixed on the screen, on the top and the bottom. |
+| Carpets and Cakes | Server rule | Carpets have no height to stand on, and cakes are 7/16 high. | As 26.4.1. | Carpets are 1/16 high, and cakes 8/16. |
+
+### Animations
+
+Details: [docs/behavior.md](docs/behavior.md#animations)
+
+| Feature | Kind | 1.7.10 | 1.8.9 | 26.4.1 |
+| --- | --- | --- | --- | --- |
+| Held Items in First Person | Display | Items sit further left, most of all fishing rods and swords in a block-hit; blocks are turned by 90 degrees, so furnaces, pumpkins, and chests show their backs. | Fishing rods are held like other items, a little higher; trapdoors and daylight detectors a little lower, and pressure plates in the middle of their space. Furnaces, pumpkins, and chests show a side, and fence gates are turned by 90 degrees. | Fishing rods are held lower and further in, and blocks with a front face you. |
+| Held Items in Third Person | Display | Every item sits differently, a fishing rod that is cast looks like a stick, and arms that block with a sword do not follow the head. | Flat items in other players' and mobs' hands face the other way, bows are larger, and fishing rods, fences, fence gates, buttons, anvils, carpets, pressure plates, and chests sit differently. Arms that block with a sword do not follow the head. | The positions since 1.9. |
+| Sneaking Held Item | Display | As 26.4.1. | A sneaking player's item slides along the arm, about half a pixel out of the hand. | It stays in the hand. |
+| Sneaking Bodies | Display | As in 1.8.9, but everyone is drawn 3/16 higher, so other players stand on the ground. | Your sneaking body is not drawn lower in third person and in the inventory; only other players are. | You are drawn 2/16 lower too. |
+| Hand Dip on Use | Display | As 1.8.9. | Your hand only dips when a use changes the item or uses it up, so not when you block, eat, draw a bow, or cast a rod. | It dips at every use. |
+| Swing on Use | Display | As 1.8.9. | Your arm only swings for clicks on blocks, fishing rods, and lighting creepers, so not when you throw an item, fill a bucket, or feed an animal. Other players still see it swing. | It swings for most uses. |
+| Swing on Drop | Display | As 1.8.9. | Your arm does not swing when you drop an item. Other players still see it swing. | It swings. |
+| Hand on Item Changes | Display | Your hand stays up when the count, name, or enchantments of the item in it change, such as after picking up more blocks. | As 26.4.1. | Your hand goes down and up again whenever the item in it changes, such as after picking up more blocks. |
+| Fishing Line | Display | In first person, the line starts further ahead of your eyes than in 1.8.9; in third person, slightly further from the body. | In first person, the line starts at a fixed point near your eyes, whatever your field of view. | It starts at the tip of the rod on your screen. |
+| Hurt Tint | Display | Hurt and dying mobs and players turn 40% red. | As 26.4.1. | Hurt and dying mobs and players turn 30% red. |
+| Enchantment Glint | Display | The stripes are wide and dim on held items, and bright in screens. | Two layers of upright stripes move quickly against each other over enchanted items and armor. | One slow pattern of crossed stripes. |
+| Item Pickup | Display | An item you pick up flies to 1.12 blocks above your feet, but one that others pick up to half a block below their feet. | An item that is picked up flies to half a block above the feet. | It flies to the middle of the body, 0.81 blocks above your feet. |
+| Thrown Items | Display | As 26.4.1. | Snowballs, ender pearls, potions, and other thrown items are 1/8 of a block lower and mirrored. | They look as in your inventory. |
+| Fireballs | Display | As 1.8.9. | The fireballs of ghasts are 2 blocks wide and those of blazes half a block, and they look equally bright from every side. | They are a quarter smaller, and darker from some sides. |
+| Dropped Items | Display | Dropped flat items and blocks both touch the ground, and stacks show other numbers of copies. | Dropped flat items touch the ground, blocks stay 1/8 of a block above it, and flat copies in a stack are lined up. | All stay 1/16 above the ground, and copies in a stack are shifted at random. |
+| Flat Dropped Items | Display | With fast graphics, dropped flat items are sprites that always face you. Fast graphics were an option, so presets leave this alone. | As 26.4.1. | Dropped flat items spin and have depth. |
+| Swing While Using Items | Display | The first-person swing turns the item in its blocking, eating, or bow pose. | As 26.4.1. | The pose for blocking, eating, or drawing a bow stays still. |
+
+### HUD and Screens
+
+Details: [docs/behavior.md](docs/behavior.md#hud-and-screens)
+
+| Feature | Kind | 1.7.10 | 1.8.9 | 26.4.1 |
+| --- | --- | --- | --- | --- |
+| Effect Icons on the HUD | Display | As 1.8.9. | The HUD shows no effect icons; effects are only listed in the inventory. | Icons in the top right corner. |
+| Effect List in the Inventory | Display | As 1.8.9. | The inventory moves right and lists your effects on its left. | The list is on the right, shortened when narrow. |
+| Recipe Book | Display | As 1.8.9. | The inventory, crafting table, and furnaces have no recipe book or its button. | A button opens the recipe book. |
+| Offhand Slot | Display | As 1.8.9. | The hotbar shows no offhand slot; the offhand still works. | It is shown while you hold something in it. |
+| Heart Flash | Display | Your hearts flash twice within half a second of damage, without the hearts you lost, and not when you heal. | As 26.4.1. | Your hearts flash for a second after damage, and half a second if you heal in that time, with the lost hearts shown. |
+| Hunger Bar in Vehicles | Display | As 1.8.9. | The hunger bar is hidden in every vehicle, also in boats and minecarts. | Only the health of a mount takes its place. |
+| Air Bubbles | Display | As 1.8.9. | Air bubbles show only underwater, without empty bubbles or a popping sound. | They also show while your air refills, with empty bubbles and a sound. |
+| Crosshair in Third Person | Display | As 1.8.9. | The crosshair is drawn in third person too. | Only in first person. |
+| Chat Position | Display | As 1.8.9. | The chat ends 28 pixels above the bottom of the screen, next to the hearts. | 40 pixels, above the hearts and the armor. |
+| Player List | Display | The list you see while you hold its key (Tab) is a grid with a slot for every player the server has room for, without heads, a header, or a footer. | As 26.4.1. | The list you see while you hold its key (Tab) shows only the players who are there, with their heads, and the server's header and footer. |
+| Durability Bar | Display | As 1.8.9. | A damaged item's bar goes from red to green through olive, over a dark track. | It goes from red to green through yellow. |
+| Tooltip Attributes | Display | As 1.8.9. | Tooltips list attributes as blue "+N" lines, the item's own amounts with Sharpness counted, and leave out attributes 1.8.9 did not have, such as the attack speed. | Green lines under a heading for the slot, with the base values added. |
+
+### Block-Hitting
+
+To block-hit as in 1.7.10, choose the All 1.7.10 preset, or set Mining While Using Items, Swing While Using Items, and Held Items in First Person to 1.7.10, and Sword Blocking, Hand Dip, and Hand Dip on Use to 1.8.9. As in 1.7.10, your arm swings at blocks while you block; clicks at players or in the air do nothing until you stop blocking.
+
+If you want to see a swing for those clicks too, check **Swing on Clicks** next to Swing While Using Items. No Minecraft version did this: the swing is only drawn on your screen, hits nothing, and is not sent to the server, so other players do not see it.
 
 ## Installation
 
@@ -203,9 +242,9 @@ The mod adds two key bindings in **Options → Controls → Key Binds**, both un
 The configuration screen, from top to bottom:
 
 - **Mode.** **Disabled**: every feature behaves like the current release, and the toggle key changes nothing. **Custom**: the settings on the screen apply. **OneConfig**, only offered when OneConfig is installed: the settings on the mod's OneConfig page apply. Until you choose a mode, OneConfig mode applies when OneConfig is installed and custom mode otherwise.
-- **Presets.** **All 26.4.1**, **All 1.8.9**, and **All 1.7.10** set every feature at once. You can still change each one afterwards.
+- **[Presets](#presets).** **All 26.4.1**, **All 1.8.9**, and **All 1.7.10** set every feature at once. You can still change each one afterwards.
 - **version.** The main toggle, the same one the toggle key switches.
-- **One section per category**, with a button per feature that chooses its version. Its tooltip explains the feature, how the chosen version behaves, and its kind. Next to client feel and server rule features, the **Follow Server** checkbox decides whether a server with the mod chooses the version for you (checked by default). Clear it to keep your own choice, even though your game and the server then disagree. Next to Swing While Using Items, the **Swing on Clicks** checkbox adds a swing no Minecraft version had; it can only be changed while that feature is on 1.7.10.
+- **One section per category**, with a button per feature that chooses its version. Its tooltip explains the feature, how the chosen version behaves, and its [kind](#kinds). Next to client feel and server rule features, the **Follow Server** checkbox decides whether a server with the mod chooses the version for you (checked by default). Clear it to keep your own choice, even though your game and the server then disagree. Next to Swing While Using Items, the **[Swing on Clicks](#block-hitting)** checkbox adds a swing no Minecraft version had; it can only be changed while that feature is on 1.7.10.
 - **Defaults**, **Reset to Default**, and **Multiplayer**, as in the author's other mods: the state of the main toggle a reset restores in singleplayer and on servers, whether every world or the first world after restarting the game starts from it, and the **Multiplayer Mode** (**Disabled** by default, **Whitelist**, or **Blacklist**) with its **Server List**, which decides on which servers without the mod the client feel and server rule features may work.
 
 In OneConfig mode, the mod's own screen shows OneConfig's values greyed out, with a button that opens the mod's OneConfig page. That page has the main toggle, the presets, the version and **Follow Server** settings of every feature, and **Swing on Clicks**. The main toggle is off at first, and the toggle key switches it. There are no defaults, reset rules, or multiplayer settings: once you turn the main toggle on, the features apply in singleplayer and on every server. Use OneConfig's profiles to vary them by server. If you remove OneConfig, the custom settings apply until you install it again or choose another mode.
@@ -229,18 +268,18 @@ In singleplayer and LAN worlds, the world follows the host's settings screen ins
 
 ### Players of 1.8.9
 
-1.8.9 clients can join if the server has [ViaFabric](https://modrinth.com/mod/viafabric), ViaVersion, ViaBackwards, and ViaRewind. They can also join through [ViaProxy](https://github.com/ViaVersion/ViaProxy) in front of the server, or with [ViaForge](https://github.com/urntt/ViaForge) 4.5.0 or newer in their own game. The original ViaForge is no longer updated, and servers of 26.3 and later sometimes disconnect its players. All of these translate whatever 1.8.9 lacks into something similar. If the server has this mod, it tells players who have the mods for 1.8.9 what the translation loses:
+1.8.9 clients can join if the server has [ViaFabric](https://modrinth.com/mod/viafabric), [ViaVersion](https://github.com/ViaVersion/ViaVersion), [ViaBackwards](https://github.com/ViaVersion/ViaBackwards), and [ViaRewind](https://github.com/ViaVersion/ViaRewind). They can also join through [ViaProxy](https://github.com/ViaVersion/ViaProxy) in front of the server, or with [ViaForge](https://github.com/urntt/ViaForge) 4.5.0 or newer in their own game. The original [ViaForge](https://github.com/urntt/ViaForge) is no longer updated, and servers of 26.3 and later sometimes disconnect its players. All of these translate whatever 1.8.9 lacks into something similar. If the server has this mod, it tells players who have the mods for 1.8.9 what the translation loses:
 
 - With [version for 1.8.9](https://github.com/urntt/version-forge): what other players hold in the offhand, how they use it, who is left-handed, and lingering clouds.
 - With [version-extra](https://github.com/urntt/version-extra): the entities, blocks, sounds, songs, and effects that this mod adds to 1.8.9, such as thrown tridents, barrels, and concrete, are shown as what they are.
 
 This needs no settings, changes nothing about how the game works, and other players are not affected.
 
-Without this mod, a server with ViaFabric currently lets players of 1.16.5 and older time out 30 seconds after they join, because ViaBackwards answers a question of Fabric API before Fabric API listens for the answer. The mod notices when that happens, and passes the answer on in time. Players whose answer comes as usual are not affected.
+Without this mod, a server with [ViaFabric](https://modrinth.com/mod/viafabric) currently lets players of 1.16.5 and older time out 30 seconds after they join, because ViaBackwards answers a question of Fabric API before Fabric API listens for the answer. The mod notices when that happens, and passes the answer on in time. Players whose answer comes as usual are not affected.
 
 ### Old servers with ViaFabricPlus
 
-While ViaFabricPlus connects you to a server of 1.8.x or older, the mod treats that server as one that suggests how 1.8.9 behaved, or 1.7.10 if the server is older than 1.8, for every client feel and server rule feature, so the multiplayer mode does not apply there. You can still decline each suggestion with **Follow Server**.
+While ViaFabricPlus connects you to a server of 1.8.x or older, the mod treats that server as one that suggests how 1.8.9 behaved, or 1.7.10 if the server is older than 1.8, for every client feel and server rule feature, so the [multiplayer mode](#usage) does not apply there. You can still decline each suggestion with **Follow Server**.
 
 ViaFabricPlus already reproduces many of these behaviors itself, such as the velocity cutoff, sneaking, water movement, sword blocking, and most block shapes. The mod leaves those to it on the servers ViaFabricPlus applies them to, so nothing is applied twice, and your own choice for them has no effect there. [docs/behavior.md](docs/behavior.md#viafabricplus) lists them. Everything else, such as the camera, the animations, and the HUD, keeps following the mod.
 
@@ -254,7 +293,7 @@ Building requires the JDK version set by `java_version` in `gradle.properties`.
 
 The jar is written to `build/libs/`.
 
-Run the client game tests, which start Minecraft and measure every feature in both of its versions in singleplayer and on a local dedicated server, and check the configuration, the settings screen and its tooltips, the key bindings, the server's suggestions, the command, and the multiplayer modes:
+Run the client game tests, which start Minecraft and measure every feature in each of its versions in singleplayer and on a local dedicated server, and check the configuration, the settings screen and its tooltips, the key bindings, the server's suggestions, the command, and the multiplayer modes:
 
 ```bash
 ./gradlew runClientGameTest
@@ -292,18 +331,19 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 
 一个 Minecraft: Java Edition 的 Fabric 模组。游戏手感的每一部分都可以单独选择按哪个 Minecraft 版本的样子运行，并且可以自由组合。第一个目标是在最新版里还原 Minecraft 1.8.9 的手感，包括移动与姿态、视角与鼠标、攻击、放置和挖掘方块、第一人称动画、HUD、服务器的战斗与生存规则、方块碰撞箱和音效。
 
-[docs/behavior.md](docs/behavior.md) 列出了在两个版本的代码里核实过的每一处差异。
-
-- 每项功能都可以单独设为 1.8.9 或当前版本的行为，预设可以一次设置全部功能。
+- 每项[功能](#功能)都可以单独设为 1.8.9 或当前版本的行为，有些还可以设为 1.7.10 的，[预设](#预设)可以一次设置全部功能。[docs/behavior.md](docs/behavior.md)（英文）列出了在各版本的代码里核实过的每一处差异。
 - 所有功能默认都是当前版本的行为，装上模组后，在你选择之前什么都不会改变。
-- 模组在单人游戏和服务器上都能单独使用。服务器也可以安装它：服务器会对所有玩家应用服务端规则，并把自己的设置作为建议发给装了模组的玩家，玩家可以逐项选择接受或不接受。
+- 模组在单人游戏和服务器上都能单独使用。[服务器](#服务器)也可以安装它：服务器会对所有玩家应用服务端规则，并把自己的设置作为建议发给装了模组的玩家，玩家可以逐项选择接受或不接受。
+- Minecraft 1.8.9 另有两个 Forge 模组：[1.8.9 版 version](https://github.com/urntt/version-forge) 把新版本的行为带到 1.8.9，[version-extra](https://github.com/urntt/version-extra) 加入新版本的方块和物品。
+
+**目录：** [风险](#风险) · [功能](#功能) · [安装](#安装) · [使用](#使用) · [服务器](#服务器) · [开发](#开发) · [许可证](#许可证)
 
 ## 风险
 
 **在多人游戏中使用前请先阅读。**
 
 - **反作弊。** 许多功能会改变你的移动方式、攻击时机、攻击能打到哪些实体，以及你和方块的碰撞。运行反作弊系统的服务器可能会检测到这些改动，导致你的移动被拉回、被踢出或被封禁，使用这些功能也可能违反服务器规则。该模组不会尝试隐藏自己或绕过任何反作弊系统。请先查看各服务器的规则，并自行承担在多人游戏中使用的风险。
-- **在服务器上默认禁用。** 在没装该模组的服务器上，所有会改变移动、时机、命中判定或服务端规则的功能都保持关闭，直到你在多人游戏设置中允许该服务器。只改变画面或声音的功能不受限制。有两种例外：在 OneConfig 模式下，模组默认关闭，你在 OneConfig 里打开后会在所有服务器上生效；用 [ViaFabricPlus](https://modrinth.com/mod/viafabricplus) 连接 1.8.x 或更早版本的服务器时，各项功能会按该服务器所期望的 1.8.9 生效，如果想保留自己的选择，请关闭对应功能的**跟随服务器**。
+- **在服务器上默认禁用。** 在没装该模组的服务器上，所有会改变移动、时机、命中判定或服务端规则的功能都保持关闭，直到你在[多人游戏设置](#使用)中允许该服务器。只改变画面或声音的功能不受限制。有两种例外：在 [OneConfig 模式](#使用)下，模组默认关闭，你在 OneConfig 里打开后会在所有服务器上生效；用 [ViaFabricPlus](https://modrinth.com/mod/viafabricplus) 连接 1.8.x 或更早版本的服务器时，各项功能会按[该服务器所期望](#用-viafabricplus-连接旧版服务器)的 1.8.9 生效，如果想保留自己的选择，请关闭对应功能的**跟随服务器**。
 - **与服务器不一致。** 如果你选择了和服务器不同的版本，或者不接受服务器的建议，你的游戏和服务器会按不同的规则运行，可能出现被拉回、方块重新出现、攻击不生效或被卡住等问题。
 - **服务端规则影响所有人。** 在开启了服务端功能的服务器或世界里，规则会对所有玩家和生物生效，例如战斗平衡、护甲、生命恢复和金苹果。
 - **不是旧版游戏本身。** 旧版行为是在当前版本的游戏里复刻的，并不是运行旧代码，所以有些细节无法完全相同。[docs/behavior.md](docs/behavior.md) 逐项说明了这些细节。
@@ -311,161 +351,199 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 
 ## 功能
 
-| 功能 | 类别 | 1.8.9 | 当前版本 |
-| --- | --- | --- | --- |
-| 小速度归零 | 客户端手感 | 速度的每个方向分别在低于每刻 0.005 格时归零，所以最高跳 1.24919 格。 | 水平速度低于 0.003 时归零，竖直速度低于 0.003 时归零，所以最高跳 1.25220 格。 |
-| 碰撞顺序 | 客户端手感 | 方块先挡住上下方向的移动，再挡东西方向，再挡南北方向。 | 先上下，再先处理移动得更多的那个方向。斜着走进墙角时，停下的位置不同。 |
-| 上台阶 | 客户端手感 | 从移动前的位置把你抬高 0.6 格，所以紧贴着一整格方块落地时会走上去。 | 从落地后的位置依次尝试附近方块的顶面，所以会停在整格方块前面。 |
-| 潜行边缘 | 客户端手感 | 潜行只在站在地面上时防止掉落，并且可以走下到下方一格以内的任何东西上。 | 潜行时只能往下走 0.6 格，刚离开地面时也生效。 |
-| 脚下方块 | 客户端手感 | 地面有多滑，由身体中心正下方的方块决定，即使你其实站在别的方块上。中心悬空站在冰的边上时，滑得和在普通方块上一样远。 | 由实际托住你的方块决定。 |
-| 跳跃爬梯子 | 客户端手感 | 只有贴着梯子往前走才会往上爬。 | 按住跳跃也会往上爬。 |
-| 位置更新 | 客户端手感 | 你移动 0.03 格后，或者每秒一次，游戏才把你的位置告诉服务器。 | 移动 0.0002 格后，或者每秒一次。 |
-| 疾跑：撞墙 | 客户端手感 | 碰到任何墙都会停止疾跑。 | 只有迎面撞墙才会停止；以很小的角度贴着墙擦过不会。 |
-| 疾跑：减速输入 | 客户端手感 | 潜行或使用物品（比如拉弓）会停止疾跑。 | 它们只是让你不能开始疾跑。 |
-| 疾跑：失明和浅水 | 客户端手感 | 失明和浅水都不会停止疾跑，在浅水里也能开始疾跑。失明只是让你不能开始疾跑。 | 两者都会停止疾跑，也让你不能开始疾跑。 |
-| 疾跑：双击前进 | 客户端手感 | 双击前进只在地面上才会开始疾跑，只有使用物品会让第一下作废。 | 空中也可以，往后走或潜行也会让第一下作废。 |
-| 疾跑：限时 | 客户端手感 | 疾跑 30 秒后会自己停下，没按住疾跑键的话就变回走路。 | 可以一直疾跑。 |
-| 潜行减速 | 客户端手感 | 按住潜行键时变慢，一松开就恢复，飞行时也一样。 | 按下后晚一刻才变慢，松开后晚一刻才恢复；飞行时潜行不会让你变慢。 |
-| 潜行视线高度 | 服务端规则 | 潜行时眼睛高 1.54 格，只比站立时低 0.08 格。 | 1.27 格。 |
-| 潜行碰撞箱 | 服务端规则 | 潜行时仍然高 1.8 格，所以钻不进 1.5 格高的空隙。 | 潜行时高 1.5 格。 |
-| 游泳和爬行 | 服务端规则 | 不会游泳也不会爬行：在水下疾跑，或者被卡在一格高的空隙里时，你仍然站着。 | 在水下疾跑会游泳，站着和潜行都容不下时会爬行。 |
-| 水中下沉 | 客户端手感 | 下沉快 4 倍，最快每刻 0.1 格。 | 最快每刻下沉 0.025 格，疾跑时不下沉。 |
-| 水中下潜 | 客户端手感 | 在水里按潜行键没有作用，只能自己慢慢下沉。 | 会往下潜，力度和按跳跃键上浮一样。 |
-| 水中疾跑 | 客户端手感 | 水的阻力和走路时一样，所以在水里疾跑不会更快。 | 疾跑时水的阻力更小，在水里的速度几乎翻倍。 |
-| 水流推力 | 客户端手感 | 流动的水总是沿水流方向用全力推你。 | 水浅于 0.4 格，或者碰到的几股水流方向不一致（比如在水流边缘）时，推得更弱。 |
-| 水中爬梯子 | 客户端手感 | 在水里走向梯子不会往上爬。 | 和在陆地上一样能爬。 |
-| 液体判定范围 | 客户端手感 | 水所在的方块要伸进你身体中间、离脚底和头顶都超过 0.4 格的部分才算，不管多深，比脚底低也算；岩浆还要离身体两侧超过 0.1 格。 | 高过你脚底的水和岩浆都算碰到你。 |
-| 液体中跳跃 | 客户端手感 | 在水或岩浆里按住跳跃总是往上游，浅的地方也一样。 | 水或岩浆高出脚底不超过 0.4 格时，会从地上正常起跳。 |
-| 液体中上岸 | 客户端手感 | 贴着上方有空间的墙时，不按跳跃也会被抬出水或岩浆。 | 只在按住跳跃或游泳时。 |
-| 浅岩浆中的移动 | 客户端手感 | 浅岩浆让你下落和上升慢得和深岩浆一样。 | 深度不超过 0.4 格的岩浆慢得少一些，下沉也稍快。 |
-| 岩浆流推力 | 客户端手感 | 流动的岩浆不会推你。 | 会沿着流向慢慢推你。 |
-| 灵魂沙 | 客户端手感 | 碰到的每一块灵魂沙都让你减速，所以走在两块的接缝上减速两次。 | 只有脚下那一块让你减速一次。 |
-| 移动途中的方块 | 客户端手感 | 只有移动结束时身处的方块才对你起作用，所以高速穿过蜘蛛网、梯子或藤蔓时不受影响。 | 移动路径上的每一个方块都起作用：穿过的蜘蛛网会让你停下，它和可攀爬的方块会抵消摔落。 |
-| 实体推挤 | 服务端规则 | 生物相距 0.2 格就会互相推开，在梯子上也一样。没有东西会推动你。 | 生物碰到时才互相推开，在梯子上不会。生物和其他玩家也会推动你。 |
-| 潜行镜头 | 显示 | 镜头立刻移动到视线高度，比如刚开始潜行时。 | 用几刻的时间平滑移动过去。 |
-| 视角摇晃俯仰 | 显示 | 在空中时，视角摇晃还会让镜头上下倾斜，上升或下落越快倾斜越多。 | 不会。 |
-| 受伤倾斜 | 显示 | 受伤时镜头总是往同一个方向倾斜。 | 倾斜方向取决于攻击来自哪边。 |
-| 选目标延迟 | 客户端手感 | 点击瞄准的是你上一刻看着的方向，所以快速转身后还能打到刚转开的东西。 | 点击瞄准的是镜头看着的方向。 |
-| 鼠标输入方式 | 显示 | 鼠标被锁定时，游戏读取光标位置，并在每帧把光标放回窗口中央，和 LWJGL 2 在 Windows 上一样，所以会套用 Windows 的指针速度和“提高指针精确度”。 | 游戏直接读取鼠标本身的移动（SDL3 相对模式）。 |
-| 原始输入 | 显示 | 使用现在的输入方式时，也会套用系统的指针速度和加速（Windows 和 macOS）。 | 原始输入，不套用。 |
-| 电影视角的时机 | 显示 | 电影视角每刻跟随一次鼠标，所以移动鼠标后最多晚一刻视角才开始转。 | 每帧都跟随，移动鼠标的那一帧就开始转。 |
-| 视角摇晃的时机 | 显示 | 视角摇晃在你移动之后马上跟上速度。 | 晚一刻才跟上。 |
-| 攻击冷却 | 服务端规则 | 没有冷却，也没有蓄力条：不管点得多快，每一下都是满伤害。 | 连续快打时伤害更低。 |
-| 横扫 | 服务端规则 | 剑只伤到目标。 | 在地面上满蓄力时，剑也会伤到目标旁边的生物。 |
-| 暴击 | 服务端规则 | 疾跑时下落攻击也能暴击。 | 疾跑时不能暴击，而且要满蓄力。 |
-| 击退 | 服务端规则 | 在空中被打也会往上飞；击退抗性是完全不被击退的概率；疾跑和击退附魔的额外击退直接叠加，还会往上推一点，而且不要求满蓄力。 | 只有在地面上才会往上推；击退抗性按比例减弱每次击退；疾跑的额外击退要满蓄力。 |
-| 攻击饥饿消耗 | 服务端规则 | 每次命中消耗 0.3 点饥饿值。 | 0.1 点。 |
-| 武器伤害 | 服务端规则 | 剑加 4、斧加 3、镐加 2、锹加 1，木和金再加 0，石加 1，铁加 2，钻石加 3。 | 现在的数值，斧的伤害最高。 |
-| 锋利 | 服务端规则 | 锋利每级加 1.25 伤害。 | 1 级加 1，之后每级再加 0.5。 |
-| 力量和虚弱 | 服务端规则 | 力量每级让攻击伤害乘以 1 + 1.3；虚弱减 0.5。 | 力量每级加 3；虚弱减 4。 |
-| 护甲 | 服务端规则 | 每点护甲固定减少 4% 的伤害，没有韧性。 | 伤害越大，护甲减得越少；韧性有帮助。 |
-| 保护附魔 | 服务端规则 | 护甲上的保护类附魔叠加时带随机成分，最多减伤 80%。 | 每级固定，最多减伤 80%。 |
-| 自然回血 | 服务端规则 | 饱食度 18 以上时每 4 秒回 1 点血，消耗 3 点饥饿值；饱食度满时不会回得更快。 | 饱食度满时用饱和度快速回血；慢速回血消耗 6 点。 |
-| 附魔金苹果 | 服务端规则 | 再生 V 30 秒、伤害吸收 I，另有抗性提升和抗火。 | 再生 II 20 秒、伤害吸收 IV，另有同样的抗性提升和抗火。 |
-| 剑格挡 | 服务端规则 | 使用剑会格挡：受到的伤害在算护甲前约减半。 | 剑不能格挡。 |
-| 钓竿击中 | 服务端规则 | 浮漂打中生物时造成 0 伤害，会把它击退，然后钩住。玩家会忽略 0 伤害，所以不会被击退也不会被钩住，和原版 1.8.9 一样。 | 浮漂只钩住打中的东西。 |
-| 钓起掉落物 | 服务端规则 | 浮漂会直接穿过掉落物。 | 会钩住，收竿时把它拉向你。 |
-| 冲击与击退抗性 | 服务端规则 | 冲击附魔的箭把谁都推得一样远。 | 目标的击退抗性越高推得越近，铁傀儡完全推不动。 |
-| 黏液块的弹跳 | 服务端规则 | 按落下的速度弹起，掉落物不会弹。 | 按这一刻里落地的时机计算，弹得稍高一点。掉落物也会弹。 |
-| 穿过水的摔落 | 服务端规则 | 一刻开始或结束时在水里才会抵消摔落，所以快速穿过一层薄水后落地仍可能受伤。 | 一刻之内穿过的水也会抵消。 |
-| 摔落伤害 | 服务端规则 | 落地那一刻下落的距离不算，伤害向上取整。 | 全部距离都算，伤害向下取整。 |
-| 氧气恢复 | 服务端规则 | 离开水后，氧气立刻全部恢复。 | 氧气逐渐恢复，全部恢复最多需要 3.75 秒；有水下呼吸效果时，在水里也会恢复。 |
-| 位置的精度 | 服务端规则 | 服务器告诉你的位置精确到 1/32 格，某个方向移动满 1/8 格或每 3 秒才发送一次，所以你看到的人最多和真实位置差 1/8 格。 | 精确到 1/4096 格，几乎一动就发送。 |
-| 判定框外扩 | 客户端手感 | 瞄准时，每个实体各方向都算大 0.1 格。 | 只算实体本身的碰撞箱。 |
-| 创造模式攻击距离 | 客户端手感 | 创造模式下，能打到视线进入 5 格内最后一格空气的地方为止的实体，也就是 4 到 5 格。 | 总是 5 格。 |
-| 其他人的移动 | 客户端手感 | 玩家和生物直线走向服务器发来的最新位置，3 刻走完，所以急停、变向和跳跃看起来不同。 | 沿着他们走过的每一步，一步步跟上。 |
-| 挥手后手臂下沉 | 显示 | 第一人称下挥手后手一直举着。 | 随攻击冷却下沉再抬起。 |
-| 梯子的形状 | 服务端规则 | 梯子厚 2/16 格。 | 厚 3/16 格。 |
-| 睡莲的形状 | 服务端规则 | 睡莲占满整格宽，高 0.25/16，船可以穿过。 | 宽 14/16，高 1.5/16。 |
-| 耕地的形状 | 服务端规则 | 耕地的碰撞箱是一整格，所以你站得比它高 1/16。 | 站在它 15/16 高的表面上。 |
-| 玻璃板和铁栏杆的形状 | 服务端规则 | 不连接任何方块的玻璃板或铁栏杆是满格宽的十字。 | 是一根细柱。 |
-| 末地传送门框架的形状 | 服务端规则 | 末地传送门框架上的眼睛宽 6/16，选中框不包括它。 | 宽 8/16。 |
-| 酿造台的形状 | 服务端规则 | 酿造台的底座占满整格宽，选中框只有底座。 | 底座宽 14/16。 |
-| 炼药锅的形状 | 服务端规则 | 炼药锅锅底高 5/16，下面没有空隙。 | 锅底高 4/16，下面是支脚。 |
-| 漏斗的形状 | 服务端规则 | 漏斗下半是 10/16 高的整块，碗底就在它上面。 | 下面是窄漏斗口，碗底在 11/16。 |
-| 铁砧的形状 | 服务端规则 | 铁砧是一个宽 12/16 的长方体。 | 分成底座、腰和宽 10/16 的顶面。 |
-| 作物的选取范围 | 客户端手感 | 准星只能点到作物最下面 4/16 格，不管长到多大。 | 和看起来一样高。 |
-| 栅栏和墙的选取范围 | 客户端手感 | 一个长方体罩住所有连接，拐角处的空当也会被点到。 | 只有柱子和连出去的部分。 |
-| 红石线的选取范围 | 客户端手感 | 整格地面都能点到红石线。 | 只有中间和连出去的方向。 |
-| 小方块的选取范围 | 客户端手感 | 花的范围固定在格子中间，和画出来的位置对不上；火把、树苗、拉杆、绊线钩、连着几面的藤蔓和上坡铁轨大一圈。 | 更贴近看起来的样子。 |
-| 楼梯的选中框 | 显示 | 线框画成一整格，但能点到的范围仍是台阶的形状。 | 沿着台阶的形状画。 |
-| 装满的桶的瞄准 | 服务端规则 | 装满的桶不理会能穿过去的方块，所以会倒在草和花的后面。 | 准星指着什么就是什么，所以会倒在草和花的旁边或上面。 |
-| 挖掘疲劳 | 服务端规则 | 挖掘疲劳 III 级和 IV 级让挖掘比现在慢 10 倍。 | 每一级让挖掘速度乘 0.3。 |
-| 点击位置的精度 | 客户端手感 | 服务器收到的方块点击位置按 1/16 格向下取整，所以点在侧面中间稍上的位置放半砖，可能放到下半。 | 服务器收到精确的位置。 |
-| 攻击音效 | 显示 | 攻击本身没有音效。 | 重击、轻击、横扫、暴击和击退各有音效。 |
-| 盔甲穿戴音效 | 显示 | 穿上盔甲没有声音。 | 每种盔甲材料各有音效。 |
-| 刷怪笼里的生物 | 显示 | 刷怪笼里所有生物一样大，位置更低。 | 大生物会缩小到放得下。 |
-| 信标光柱 | 显示 | 信标的外层光晕更宽，光柱转得稍慢，远看不变宽，到世界顶部为止。 | 远处会变宽，一直延伸到很高的天上。 |
-| 末地传送门表面 | 显示 | 只在顶面画 16 层，图案随视角移动，像在很深的下面。 | 图案固定在屏幕上，顶面和底面都画。 |
-| 第一人称手持物品 | 显示 | 钓竿和其他物品拿法一样，稍高一些；活板门和阳光探测器稍低，压力板在方块空间的正中。熔炉、南瓜和箱子露出侧面，栅栏门转了 90 度。它还提供 1.7.10，见下文。 | 钓竿拿得更低、更靠里，有正面的方块正面朝向你。 |
-| 第三人称手持物品 | 显示 | 别的玩家和生物手里的平面物品朝向相反，弓更大，钓竿、栅栏、栅栏门、按钮、铁砧、地毯、压力板和箱子的拿法不同。用剑格挡的手臂不跟着头转。 | 1.9 以来的拿法。 |
-| 潜行时的手持物品 | 显示 | 潜行玩家手里的物品沿手臂滑开，偏离手约半个像素。 | 物品留在手里。 |
-| 潜行时的身体 | 显示 | 第三人称和物品栏里，自己潜行时的身体不会画得更低，只有别的玩家会。 | 你自己也往下画 2/16 格。 |
-| 鱼线 | 显示 | 第一人称时，鱼线从眼睛附近的固定位置开始，不管视野多大。 | 从屏幕上钓竿的尖端开始。 |
-| 附魔光效 | 显示 | 附魔物品和盔甲上有两层竖条纹，朝不同方向快速移动。 | 一层缓慢移动的交叉条纹。 |
-| 捡起物品 | 显示 | 捡起的物品飞向脚上方 0.5 格处。 | 飞向身体中间，你自己是脚上方 0.81 格。 |
-| 扔出的物品 | 显示 | 雪球、末影珍珠、药水等扔出的物品低 1/8 格，并且左右相反。 | 和物品栏里的样子一样。 |
-| 火球 | 显示 | 恶魂的火球宽 2 格，烈焰人的宽半格，从哪个方向看都一样亮。 | 小四分之一，从有些方向看会偏暗。 |
-| 掉落物 | 显示 | 平面的掉落物贴着地面，方块离地 1/8 格，一叠平面物品前后对齐。 | 都离地 1/16 格，一叠物品随机错开。 |
-| 使用物品时手下沉 | 显示 | 只有物品用掉或变了，手才会往下沉一下；格挡、吃喝、拉弓和甩钓竿时不会。 | 每次使用都会。 |
-| 点右键时挥手 | 显示 | 只有点击方块、使用钓竿和点燃苦力怕时才会挥手，所以扔东西、用桶装水或喂动物时不会。其他玩家仍会看到你挥手。 | 大多数使用都会挥手。 |
-| 丢物品时挥手 | 显示 | 丢出物品时不挥手。其他玩家仍会看到你挥手。 | 会挥手。 |
-| HUD 上的效果图标 | 显示 | HUD 不显示效果图标，效果只在物品栏里列出。 | 在右上角显示图标。 |
-| 物品栏里的效果列表 | 显示 | 物品栏右移，效果列在它的左边。 | 效果列在右边，空间不够时缩短。 |
-| 配方书 | 显示 | 物品栏、工作台和熔炉里没有配方书和它的按钮。 | 有打开配方书的按钮。 |
-| 副手栏 | 显示 | 快捷栏旁不显示副手栏，副手照常可用。 | 副手有物品时显示。 |
-| 乘坐时的饱食度 | 显示 | 坐在任何东西上都不显示饱食度，船和矿车也一样。 | 只有坐骑的血量会取代它。 |
-| 氧气泡 | 显示 | 氧气泡只在水下显示，没有空泡，也没有破裂音效。 | 氧气恢复时也显示，有空泡和音效。 |
-| 第三人称的准星 | 显示 | 第三人称下也显示准星。 | 只在第一人称显示。 |
-| 聊天栏位置 | 显示 | 聊天栏在屏幕底部往上 28 像素处，和血条一样高。 | 40 像素处，在血条和护甲上方。 |
-| 耐久条 | 显示 | 受损物品的耐久条从红到绿，中间是橄榄色，下面有暗色底条。 | 从红到绿，中间是黄色。 |
-| 物品提示的属性 | 显示 | 物品提示用蓝色的“+N”行列出属性，是物品本身的数值并算上锋利，不列 1.8.9 没有的属性，比如攻击速度。 | 绿色的行放在部位标题下，加上了基础值。 |
+每个部分一张表：[移动](#移动)、[视角与鼠标](#视角与鼠标)、[攻击手感](#攻击手感)、[服务端战斗与生存](#服务端战斗与生存)、[方块和音效](#方块和音效)、[动画](#动画)、[HUD 与界面](#hud-与界面)，和设置界面的分节一样。各列按版本从旧到新排列；26.4.1 就是不装模组时的样子。[docs/behavior.md](docs/behavior.md)（英文）详细说明了每一项。
 
-### 1.7.10（中文）
-
-大多数功能在 1.7.10 里和 1.8.9 一样。**全部 1.7.10** 预设把每项功能都设成 1.7.10 的样子：提供 1.7.10 的功能设为 1.7.10，其余的设为 1.8.9 或当前版本，哪个和 1.7.10 一样就用哪个。下面这些功能在 1.7.10 里不一样。其中在 1.8.9 里和当前版本相同的，不提供 1.8.9，“全部 1.8.9”预设会让它们保持当前版本：
-
-| 功能 | 类别 | 1.7.10 | 1.8.9 |
-| --- | --- | --- | --- |
-| 上台阶 | 客户端手感 | 和 1.8.9 一样，但只能走上不高于 0.5 格的方块。 | 见上文。 |
-| 疾跑：双击前进 | 客户端手感 | 和 1.8.9 一样，而且前进时连续松开两次潜行键也可以。 | 见上文。 |
-| 潜行视线高度 | 服务端规则 | 你自己是 1.54 格，服务器上仍是 1.62 格，所以射出的箭比瞄准的位置稍高。 | 见上文。 |
-| 疾跑飞行 | 客户端手感 | 飞行时疾跑不会更快。 | 和现在一样：快一倍。 |
-| 潜行镜头 | 显示 | 潜行时镜头一刻内降下去，再用几刻的时间升回来。 | 见上文。 |
-| 击退 | 服务端规则 | 和 1.8.9 一样，但被击中的玩家在服务器上会保留速度，所以连击的几下会叠加，推得更远。 | 每次击中后，服务器都会把玩家的速度还原。 |
-| 水中的箭 | 服务端规则 | 箭在水里每刻保留 80% 的速度，所以能射远一倍。 | 和现在一样：60%。 |
-| 和平难度的饥饿值 | 服务端规则 | 和平难度只恢复生命值。 | 和现在一样：恢复生命值和饥饿值。 |
-| 打空后的延迟 | 客户端手感 | 打空没有任何影响。 | 和现在一样：之后 10 刻内按住攻击键没有反应，同一刻里的第二次点击也会作废。 |
-| 实体身后的方块 | 客户端手感 | 够不着的实体后面有个够得着的方块时，会瞄中方块。 | 和现在一样：什么都瞄不中。 |
-| 生物的移动 | 客户端手感 | 你的游戏自己按速度移动生物，所以生物被打中后马上飞出去，再由服务器纠正。 | 和现在一样：生物只跟随服务器。 |
-| 挖掘疲劳 | 服务端规则 | 每一级让挖掘速度减少 20%，V 级起完全挖不动。 | 见上文。 |
-| 地毯和蛋糕 | 服务端规则 | 地毯没有高度，蛋糕高 7/16 格。 | 和现在一样：1/16 格和 8/16 格。 |
-| 第三人称手持物品 | 显示 | 所有物品的拿法都不同，抛出的钓竿画成木棍，用剑格挡的手臂不跟着头转。 | 见上文。 |
-| 潜行时的身体 | 显示 | 和 1.8.9 一样，但所有人都高 3/16 格，所以别的玩家正好站在地上。 | 见上文。 |
-| 物品变化时的手 | 显示 | 手里物品的数量、名字或附魔变了时，手不会放下，例如又捡到同种方块时。 | 和现在一样：放下再举起。 |
-| 鱼线 | 显示 | 第一人称时，鱼线的起点比 1.8.9 更靠前；第三人称时离身体稍远一点。 | 见上文。 |
-| 受伤变红 | 显示 | 受伤和死亡的生物和玩家变得 40% 红。 | 和现在一样：30%。 |
-| 附魔光效 | 显示 | 条纹在手里又宽又暗，在界面里很亮。 | 见上文。 |
-| 捡起物品 | 显示 | 自己捡起的物品飞向脚上方 1.12 格处，别人捡起的飞向对方脚下 0.5 格处。 | 见上文。 |
-| 掉落物 | 显示 | 平面的掉落物和方块都贴着地面，一叠显示的个数也不同。 | 见上文。 |
-| 平面掉落物 | 显示 | 用“快速”画质时，平面的掉落物是始终朝向你的平面图。这在当时是一个选项，所以预设不会改这一项。 | 和现在一样：有厚度，会旋转。 |
-| 血条闪烁 | 显示 | 受伤后半秒内血条闪两下，不显示刚失去的心，回血时不闪。 | 和现在一样：受伤后闪一秒，这期间回血则再闪半秒，并显示刚失去的心。 |
-| 玩家列表 | 显示 | 按住 Tab 时，列表按服务器的最大人数画满格子，没有头像、页眉和页脚。 | 和现在一样：只列出在线的玩家，并带有这些。 |
-| 使用物品时挖掘 | 客户端手感 | 格挡、吃喝或拉弓时按住攻击键会继续挖掘，同时挥手；挖掘时也能开始使用物品。 | 和现在一样：使用物品时不挖掘，挖掘时也不能使用物品。 |
-| 使用物品时挥手 | 显示 | 第一人称的挥手会让物品在格挡、吃喝或拉弓的姿势里转动。 | 和现在一样：姿势保持不动。 |
-| 第一人称手持物品 | 显示 | 物品更靠左，钓竿和格挡挥击时的剑最明显；方块转了 90 度，所以熔炉、南瓜和箱子露出的是背面。 | 见上文。 |
-
-想要 1.7.10 的格挡挥击（block-hitting），选“全部 1.7.10”预设，或者把这里的最后三项设为 1.7.10，再把剑格挡、挥手后手臂下沉和使用物品时手下沉设为 1.8.9。和 1.7.10 一样，格挡时对着方块才会挥手；对着玩家或空气点击，松开格挡之前没有反应。如果想让这些点击也显示挥手，请勾选“使用物品时挥手”旁边的**点击时也挥手**。没有哪个 Minecraft 版本是这样：它只显示在你自己的画面上，打不到任何东西，也不会告诉服务器，所以其他玩家看不到。
+### 类别
 
 每项功能都有一个类别，决定它在哪里生效：
 
 - **显示**类功能只改变你看到、听到的内容或鼠标手感，在哪里都生效。
-- **客户端手感**类功能改变你的移动、时机或命中。在没装模组的服务器上受多人游戏模式限制；装了模组的服务器会给出建议的版本。
+- **客户端手感**类功能改变你的移动、时机或命中。在没装模组的服务器上受[多人游戏模式](#使用)限制；[装了模组的服务器](#服务器)会给出建议的版本。
 - **服务端规则**类功能由服务器计算。在装了模组的服务器上，服务器的设置对所有人生效。
+
+### 预设
+
+预设把每项功能都设成某个版本的样子：**全部 1.7.10**、**全部 1.8.9** 或**全部 26.4.1**。之后仍可以逐项修改。两个版本一样时，功能只提供其中较新的那个，旧版本那一列会写明；旧版本的预设这时会用较新的那个，例如“全部 1.8.9”会让“受伤变红”保持 26.4.1。
+
+### 移动
+
+详细说明（英文）：[docs/behavior.md](docs/behavior.md#movement)
+
+| 功能 | 类别 | 1.7.10 | 1.8.9 | 26.4.1 |
+| --- | --- | --- | --- | --- |
+| 小速度归零 | 客户端手感 | 和 1.8.9 一样。 | 速度的每个方向分别在低于每刻 0.005 格时归零，所以最高跳 1.24919 格。 | 水平速度低于 0.003 时归零，竖直速度低于 0.003 时归零，所以最高跳 1.25220 格。 |
+| 碰撞顺序 | 客户端手感 | 和 1.8.9 一样。 | 方块先挡住上下方向的移动，再挡东西方向，再挡南北方向。 | 先上下，再先处理移动得更多的那个方向。斜着走进墙角时，停下的位置不同。 |
+| 上台阶 | 客户端手感 | 和 1.8.9 一样，但只能走上不高于 0.5 格的方块。 | 从移动前的位置把你抬高 0.6 格，所以紧贴着一整格方块落地时会走上去。 | 从落地后的位置依次尝试附近方块的顶面，所以会停在整格方块前面。 |
+| 潜行边缘 | 客户端手感 | 和 1.8.9 一样。 | 潜行只在站在地面上时防止掉落，并且可以走下到下方一格以内的任何东西上。 | 潜行时只能往下走 0.6 格，刚离开地面时也生效。 |
+| 脚下方块 | 客户端手感 | 和 1.8.9 一样。 | 地面有多滑，由身体中心正下方的方块决定，即使你其实站在别的方块上。中心悬空站在冰的边上时，滑得和在普通方块上一样远。 | 由实际托住你的方块决定。 |
+| 跳跃爬梯子 | 客户端手感 | 和 1.8.9 一样。 | 只有贴着梯子往前走才会往上爬。 | 按住跳跃也会往上爬。 |
+| 位置更新 | 客户端手感 | 和 1.8.9 一样。 | 你移动 0.03 格后，或者每秒一次，游戏才把你的位置告诉服务器。 | 移动 0.0002 格后，或者每秒一次。 |
+| 疾跑：撞墙 | 客户端手感 | 和 1.8.9 一样。 | 碰到任何墙都会停止疾跑。 | 只有迎面撞墙才会停止；以很小的角度贴着墙擦过不会。 |
+| 疾跑：减速输入 | 客户端手感 | 和 1.8.9 一样。 | 潜行或使用物品（比如拉弓）会停止疾跑。 | 它们只是让你不能开始疾跑。 |
+| 疾跑：失明和浅水 | 客户端手感 | 和 1.8.9 一样。 | 失明和浅水都不会停止疾跑，在浅水里也能开始疾跑。失明只是让你不能开始疾跑。 | 两者都会停止疾跑，也让你不能开始疾跑。 |
+| 疾跑：双击前进 | 客户端手感 | 和 1.8.9 一样，而且前进时连续松开两次潜行键也可以。 | 双击前进只在地面上才会开始疾跑，只有使用物品会让第一下作废。 | 空中也可以，往后走或潜行也会让第一下作废。 |
+| 疾跑：限时 | 客户端手感 | 和 1.8.9 一样。 | 疾跑 30 秒后会自己停下，没按住疾跑键的话就变回走路。 | 可以一直疾跑。 |
+| 潜行减速 | 客户端手感 | 和 1.8.9 一样。 | 按住潜行键时变慢，一松开就恢复，飞行时也一样。 | 按下后晚一刻才变慢，松开后晚一刻才恢复；飞行时潜行不会让你变慢。 |
+| 潜行视线高度 | 服务端规则 | 你自己是 1.54 格，服务器上仍是 1.62 格，所以射出的箭比瞄准的位置稍高。 | 潜行时眼睛高 1.54 格，只比站立时低 0.08 格。 | 1.27 格。 |
+| 潜行碰撞箱 | 服务端规则 | 和 1.8.9 一样。 | 潜行时仍然高 1.8 格，所以钻不进 1.5 格高的空隙。 | 潜行时高 1.5 格。 |
+| 游泳和爬行 | 服务端规则 | 和 1.8.9 一样。 | 不会游泳也不会爬行：在水下疾跑，或者被卡在一格高的空隙里时，你仍然站着。 | 在水下疾跑会游泳，站着和潜行都容不下时会爬行。 |
+| 水中下沉 | 客户端手感 | 和 1.8.9 一样。 | 下沉快 4 倍，最快每刻 0.1 格。 | 最快每刻下沉 0.025 格，疾跑时不下沉。 |
+| 水中下潜 | 客户端手感 | 和 1.8.9 一样。 | 在水里按潜行键没有作用，只能自己慢慢下沉。 | 会往下潜，力度和按跳跃键上浮一样。 |
+| 水中疾跑 | 客户端手感 | 和 1.8.9 一样。 | 水的阻力和走路时一样，所以在水里疾跑不会更快。 | 疾跑时水的阻力更小，在水里的速度几乎翻倍。 |
+| 水流推力 | 客户端手感 | 和 1.8.9 一样。 | 流动的水总是沿水流方向用全力推你。 | 水浅于 0.4 格，或者碰到的几股水流方向不一致（比如在水流边缘）时，推得更弱。 |
+| 水中爬梯子 | 客户端手感 | 和 1.8.9 一样。 | 在水里走向梯子不会往上爬。 | 和在陆地上一样能爬。 |
+| 液体判定范围 | 客户端手感 | 和 1.8.9 一样。 | 水所在的方块要伸进你身体中间、离脚底和头顶都超过 0.4 格的部分才算，不管多深，比脚底低也算；岩浆还要离身体两侧超过 0.1 格。 | 高过你脚底的水和岩浆都算碰到你。 |
+| 液体中跳跃 | 客户端手感 | 和 1.8.9 一样。 | 在水或岩浆里按住跳跃总是往上游，浅的地方也一样。 | 水或岩浆高出脚底不超过 0.4 格时，会从地上正常起跳。 |
+| 液体中上岸 | 客户端手感 | 和 1.8.9 一样。 | 贴着上方有空间的墙时，不按跳跃也会被抬出水或岩浆。 | 只在按住跳跃或游泳时。 |
+| 浅岩浆中的移动 | 客户端手感 | 和 1.8.9 一样。 | 浅岩浆让你下落和上升慢得和深岩浆一样。 | 深度不超过 0.4 格的岩浆慢得少一些，下沉也稍快。 |
+| 岩浆流推力 | 客户端手感 | 和 1.8.9 一样。 | 流动的岩浆不会推你。 | 会沿着流向慢慢推你。 |
+| 灵魂沙 | 客户端手感 | 和 1.8.9 一样。 | 碰到的每一块灵魂沙都让你减速，所以走在两块的接缝上减速两次。 | 只有脚下那一块让你减速一次。 |
+| 移动途中的方块 | 客户端手感 | 和 1.8.9 一样。 | 只有移动结束时身处的方块才对你起作用，所以高速穿过蜘蛛网、梯子或藤蔓时不受影响。 | 移动路径上的每一个方块都起作用：穿过的蜘蛛网会让你停下，它和可攀爬的方块会抵消摔落。 |
+| 实体推挤 | 服务端规则 | 和 1.8.9 一样。 | 生物相距 0.2 格就会互相推开，在梯子上也一样。没有东西会推动你。 | 生物碰到时才互相推开，在梯子上不会。生物和其他玩家也会推动你。 |
+| 疾跑飞行 | 客户端手感 | 飞行时疾跑不会更快。 | 和 26.4.1 一样。 | 飞行时疾跑快一倍。 |
+
+同时装了 urntt 的 [sprint](https://github.com/urntt/sprint) 模组时，两个模组改同一条规则的地方以 sprint 的设置为准：打开它的“潜行时可疾跑”后，潜行不会停止疾跑；打开“撞墙不停止疾跑”后，撞墙也不会。
+
+### 视角与鼠标
+
+详细说明（英文）：[docs/behavior.md](docs/behavior.md#camera-and-mouse)
+
+| 功能 | 类别 | 1.7.10 | 1.8.9 | 26.4.1 |
+| --- | --- | --- | --- | --- |
+| 潜行镜头 | 显示 | 潜行时镜头一刻内降下去，再用几刻的时间升回来。 | 镜头立刻移动到视线高度，比如刚开始潜行时。 | 用几刻的时间平滑移动过去。 |
+| 视角摇晃俯仰 | 显示 | 和 1.8.9 一样。 | 在空中时，视角摇晃还会让镜头上下倾斜，上升或下落越快倾斜越多。 | 不会。 |
+| 受伤倾斜 | 显示 | 和 1.8.9 一样。 | 受伤时镜头总是往同一个方向倾斜。 | 倾斜方向取决于攻击来自哪边。 |
+| 选目标延迟 | 客户端手感 | 和 26.4.1 一样。 | 点击瞄准的是你上一刻看着的方向，所以快速转身后还能打到刚转开的东西。 | 点击瞄准的是镜头看着的方向。 |
+| 鼠标输入方式 | 显示 | 和 1.8.9 一样。 | 鼠标被锁定时，游戏读取光标位置，并在每帧把光标放回窗口中央，和 LWJGL 2 在 Windows 上一样，所以会套用 Windows 的指针速度和“提高指针精确度”。 | 游戏直接读取鼠标本身的移动（SDL3 相对模式）。 |
+| 原始输入 | 显示 | 和 1.8.9 一样。 | 使用现在的输入方式时，也会套用系统的指针速度和加速（Windows 和 macOS）。 | 原始输入，不套用。 |
+| 电影视角的时机 | 显示 | 和 1.8.9 一样。 | 电影视角每刻跟随一次鼠标，所以移动鼠标后最多晚一刻视角才开始转。 | 每帧都跟随，移动鼠标的那一帧就开始转。 |
+| 视角摇晃的时机 | 显示 | 和 1.8.9 一样。 | 视角摇晃在你移动之后马上跟上速度。 | 晚一刻才跟上。 |
+
+### 攻击手感
+
+详细说明（英文）：[docs/behavior.md](docs/behavior.md#combat-feel)
+
+| 功能 | 类别 | 1.7.10 | 1.8.9 | 26.4.1 |
+| --- | --- | --- | --- | --- |
+| 判定框外扩 | 客户端手感 | 和 1.8.9 一样。 | 瞄准时，每个实体各方向都算大 0.1 格。 | 只算实体本身的碰撞箱。 |
+| 创造模式攻击距离 | 客户端手感 | 和 1.8.9 一样。 | 创造模式下，能打到视线进入 5 格内最后一格空气的地方为止的实体，也就是 4 到 5 格。 | 总是 5 格。 |
+| 挥手后手臂下沉 | 显示 | 和 1.8.9 一样。 | 第一人称下挥手后手一直举着。 | 随攻击冷却下沉再抬起。 |
+| 打空后的延迟 | 客户端手感 | 打空没有任何影响。 | 和 26.4.1 一样。 | 什么都没打中之后，按住攻击键 10 刻内没有反应，同一刻里的第二次点击也会作废。 |
+| 实体身后的方块 | 客户端手感 | 够不着的实体后面有个够得着的方块时，会瞄中方块。 | 和 26.4.1 一样。 | 够得着的方块前面有个够不着的实体时，什么都瞄不中。 |
+| 生物的移动 | 客户端手感 | 你的游戏自己按速度移动生物，所以生物被打中后马上飞出去，再由服务器纠正。 | 和 26.4.1 一样。 | 生物只跟随服务器。 |
+| 其他人的移动 | 客户端手感 | 和 1.8.9 一样。 | 玩家和生物直线走向服务器发来的最新位置，3 刻走完，所以急停、变向和跳跃看起来不同。 | 沿着他们走过的每一步，一步步跟上。 |
+
+### 服务端战斗与生存
+
+详细说明（英文）：[docs/behavior.md](docs/behavior.md#server-combat-and-survival-rules)
+
+| 功能 | 类别 | 1.7.10 | 1.8.9 | 26.4.1 |
+| --- | --- | --- | --- | --- |
+| 攻击冷却 | 服务端规则 | 和 1.8.9 一样。 | 没有冷却，也没有蓄力条：不管点得多快，每一下都是满伤害。 | 连续快打时伤害更低。 |
+| 横扫 | 服务端规则 | 和 1.8.9 一样。 | 剑只伤到目标。 | 在地面上满蓄力时，剑也会伤到目标旁边的生物。 |
+| 暴击 | 服务端规则 | 和 1.8.9 一样。 | 疾跑时下落攻击也能暴击。 | 疾跑时不能暴击，而且要满蓄力。 |
+| 击退 | 服务端规则 | 和 1.8.9 一样，但被击中的玩家在服务器上会保留速度，所以连击的几下会叠加，推得更远。 | 在空中被打也会往上飞；击退抗性是完全不被击退的概率；疾跑和击退附魔的额外击退直接叠加，还会往上推一点，而且不要求满蓄力。 | 只有在地面上才会往上推；击退抗性按比例减弱每次击退；疾跑的额外击退要满蓄力。 |
+| 攻击饥饿消耗 | 服务端规则 | 和 1.8.9 一样。 | 每次命中消耗 0.3 点饥饿值。 | 0.1 点。 |
+| 武器伤害 | 服务端规则 | 和 1.8.9 一样。 | 剑加 4、斧加 3、镐加 2、锹加 1，木和金再加 0，石加 1，铁加 2，钻石加 3。 | 现在的数值，斧的伤害最高。 |
+| 锋利 | 服务端规则 | 和 1.8.9 一样。 | 锋利每级加 1.25 伤害。 | 1 级加 1，之后每级再加 0.5。 |
+| 力量和虚弱 | 服务端规则 | 和 1.8.9 一样。 | 力量每级让攻击伤害乘以 1 + 1.3；虚弱减 0.5。 | 力量每级加 3；虚弱减 4。 |
+| 护甲 | 服务端规则 | 和 1.8.9 一样。 | 每点护甲固定减少 4% 的伤害，没有韧性。 | 伤害越大，护甲减得越少；韧性有帮助。 |
+| 保护附魔 | 服务端规则 | 和 1.8.9 一样。 | 护甲上的保护类附魔叠加时带随机成分，最多减伤 80%。 | 每级固定，最多减伤 80%。 |
+| 自然回血 | 服务端规则 | 和 1.8.9 一样。 | 饱食度 18 以上时每 4 秒回 1 点血，消耗 3 点饥饿值；饱食度满时不会回得更快。 | 饱食度满时用饱和度快速回血；慢速回血消耗 6 点。 |
+| 附魔金苹果 | 服务端规则 | 和 1.8.9 一样。 | 再生 V 30 秒、伤害吸收 I，另有抗性提升和抗火。 | 再生 II 20 秒、伤害吸收 IV，另有同样的抗性提升和抗火。 |
+| 剑格挡 | 服务端规则 | 和 1.8.9 一样。 | 使用剑会格挡：受到的伤害在算护甲前约减半。 | 剑不能格挡。 |
+| 钓竿击中 | 服务端规则 | 和 1.8.9 一样。 | 浮漂打中生物时造成 0 伤害，会把它击退，然后钩住。玩家会忽略 0 伤害，所以不会被击退也不会被钩住，和原版 1.8.9 一样。 | 浮漂只钩住打中的东西。 |
+| 钓起掉落物 | 服务端规则 | 和 1.8.9 一样。 | 浮漂会直接穿过掉落物。 | 会钩住，收竿时把它拉向你。 |
+| 冲击与击退抗性 | 服务端规则 | 和 1.8.9 一样。 | 冲击附魔的箭把谁都推得一样远。 | 目标的击退抗性越高推得越近，铁傀儡完全推不动。 |
+| 黏液块的弹跳 | 服务端规则 | 和 1.8.9 一样；没有黏液块。 | 按落下的速度弹起，掉落物不会弹。 | 按这一刻里落地的时机计算，弹得稍高一点。掉落物也会弹。 |
+| 穿过水的摔落 | 服务端规则 | 和 1.8.9 一样。 | 一刻开始或结束时在水里才会抵消摔落，所以快速穿过一层薄水后落地仍可能受伤。 | 一刻之内穿过的水也会抵消。 |
+| 摔落伤害 | 服务端规则 | 和 1.8.9 一样。 | 落地那一刻下落的距离不算，伤害向上取整。 | 全部距离都算，伤害向下取整。 |
+| 氧气恢复 | 服务端规则 | 和 1.8.9 一样。 | 离开水后，氧气立刻全部恢复。 | 氧气逐渐恢复，全部恢复最多需要 3.75 秒；有水下呼吸效果时，在水里也会恢复。 |
+| 位置的精度 | 服务端规则 | 和 1.8.9 一样。 | 服务器告诉你的位置精确到 1/32 格，某个方向移动满 1/8 格或每 3 秒才发送一次，所以你看到的人最多和真实位置差 1/8 格。 | 精确到 1/4096 格，几乎一动就发送。 |
+| 水中的箭 | 服务端规则 | 箭在水里每刻保留 80% 的速度，所以能射远一倍。 | 和 26.4.1 一样。 | 箭在水里每刻保留 60% 的速度。 |
+| 和平难度的饥饿值 | 服务端规则 | 和平难度只恢复生命值。 | 和 26.4.1 一样。 | 和平难度会恢复生命值和饥饿值。 |
 
 武器伤害从你或生物下一次把武器拿到手上时生效，力量和虚弱从下一次获得效果时生效；物品提示会马上显示所选的武器伤害。
 
-同时装了 urntt 的 [sprint](https://github.com/urntt/sprint) 模组时，两个模组改同一条规则的地方以 sprint 的设置为准：打开它的“潜行时可疾跑”后，潜行不会停止疾跑；打开“撞墙不停止疾跑”后，撞墙也不会。
+### 方块和音效
+
+详细说明（英文）：[docs/behavior.md](docs/behavior.md#blocks-and-sounds)
+
+| 功能 | 类别 | 1.7.10 | 1.8.9 | 26.4.1 |
+| --- | --- | --- | --- | --- |
+| 梯子的形状 | 服务端规则 | 和 1.8.9 一样。 | 梯子厚 2/16 格。 | 厚 3/16 格。 |
+| 睡莲的形状 | 服务端规则 | 和 1.8.9 一样。 | 睡莲占满整格宽，高 0.25/16，船可以穿过。 | 宽 14/16，高 1.5/16。 |
+| 耕地的形状 | 服务端规则 | 和 1.8.9 一样。 | 耕地的碰撞箱是一整格，所以你站得比它高 1/16。 | 站在它 15/16 高的表面上。 |
+| 玻璃板和铁栏杆的形状 | 服务端规则 | 和 1.8.9 一样。 | 不连接任何方块的玻璃板或铁栏杆是满格宽的十字。 | 是一根细柱。 |
+| 末地传送门框架的形状 | 服务端规则 | 和 1.8.9 一样。 | 末地传送门框架上的眼睛宽 6/16，选中框不包括它。 | 宽 8/16。 |
+| 酿造台的形状 | 服务端规则 | 和 1.8.9 一样。 | 酿造台的底座占满整格宽，选中框只有底座。 | 底座宽 14/16。 |
+| 炼药锅的形状 | 服务端规则 | 和 1.8.9 一样。 | 炼药锅锅底高 5/16，下面没有空隙。 | 锅底高 4/16，下面是支脚。 |
+| 漏斗的形状 | 服务端规则 | 和 1.8.9 一样。 | 漏斗下半是 10/16 高的整块，碗底就在它上面。 | 下面是窄漏斗口，碗底在 11/16。 |
+| 铁砧的形状 | 服务端规则 | 和 1.8.9 一样。 | 铁砧是一个宽 12/16 的长方体。 | 分成底座、腰和宽 10/16 的顶面。 |
+| 作物的选取范围 | 客户端手感 | 和 1.8.9 一样。 | 准星只能点到作物最下面 4/16 格，不管长到多大。 | 和看起来一样高。 |
+| 栅栏和墙的选取范围 | 客户端手感 | 和 1.8.9 一样。 | 一个长方体罩住所有连接，拐角处的空当也会被点到。 | 只有柱子和连出去的部分。 |
+| 红石线的选取范围 | 客户端手感 | 和 1.8.9 一样。 | 整格地面都能点到红石线。 | 只有中间和连出去的方向。 |
+| 小方块的选取范围 | 客户端手感 | 和 1.8.9 一样。 | 花的范围固定在格子中间，和画出来的位置对不上；火把、树苗、拉杆、绊线钩、连着几面的藤蔓和上坡铁轨大一圈。 | 更贴近看起来的样子。 |
+| 楼梯的选中框 | 显示 | 和 1.8.9 一样。 | 线框画成一整格，但能点到的范围仍是台阶的形状。 | 沿着台阶的形状画。 |
+| 装满的桶的瞄准 | 服务端规则 | 和 1.8.9 一样。 | 装满的桶不理会能穿过去的方块，所以会倒在草和花的后面。 | 准星指着什么就是什么，所以会倒在草和花的旁边或上面。 |
+| 挖掘疲劳 | 服务端规则 | 每一级让挖掘速度减少 20%，V 级起完全挖不动。 | 挖掘疲劳 III 级和 IV 级让挖掘比现在慢 10 倍。 | 每一级让挖掘速度乘 0.3。 |
+| 点击位置的精度 | 客户端手感 | 和 1.8.9 一样。 | 服务器收到的方块点击位置按 1/16 格向下取整，所以点在侧面中间稍上的位置放半砖，可能放到下半。 | 服务器收到精确的位置。 |
+| 攻击音效 | 显示 | 和 1.8.9 一样。 | 攻击本身没有音效。 | 重击、轻击、横扫、暴击和击退各有音效。 |
+| 盔甲穿戴音效 | 显示 | 和 1.8.9 一样。 | 穿上盔甲没有声音。 | 每种盔甲材料各有音效。 |
+| 使用物品时挖掘 | 客户端手感 | 格挡、吃喝或拉弓时按住攻击键会继续挖掘，同时挥手；挖掘时也能开始使用物品。 | 和 26.4.1 一样。 | 使用物品时挖掘会停下，挖掘时也不能使用物品。 |
+| 刷怪笼里的生物 | 显示 | 和 1.8.9 一样。 | 刷怪笼里所有生物一样大，位置更低。 | 大生物会缩小到放得下。 |
+| 信标光柱 | 显示 | 和 1.8.9 一样。 | 信标的外层光晕更宽，光柱转得稍慢，远看不变宽，到世界顶部为止。 | 远处会变宽，一直延伸到很高的天上。 |
+| 末地传送门表面 | 显示 | 和 1.8.9 一样。 | 只在顶面画 16 层，图案随视角移动，像在很深的下面。 | 图案固定在屏幕上，顶面和底面都画。 |
+| 地毯和蛋糕 | 服务端规则 | 地毯没有高度，蛋糕高 7/16 格。 | 和 26.4.1 一样。 | 地毯高 1/16 格，蛋糕高 8/16 格。 |
+
+### 动画
+
+详细说明（英文）：[docs/behavior.md](docs/behavior.md#animations)
+
+| 功能 | 类别 | 1.7.10 | 1.8.9 | 26.4.1 |
+| --- | --- | --- | --- | --- |
+| 第一人称手持物品 | 显示 | 物品更靠左，钓竿和格挡挥击时的剑最明显；方块转了 90 度，所以熔炉、南瓜和箱子露出的是背面。 | 钓竿和其他物品拿法一样，稍高一些；活板门和阳光探测器稍低，压力板在方块空间的正中。熔炉、南瓜和箱子露出侧面，栅栏门转了 90 度。 | 钓竿拿得更低、更靠里，有正面的方块正面朝向你。 |
+| 第三人称手持物品 | 显示 | 所有物品的拿法都不同，抛出的钓竿画成木棍，用剑格挡的手臂不跟着头转。 | 别的玩家和生物手里的平面物品朝向相反，弓更大，钓竿、栅栏、栅栏门、按钮、铁砧、地毯、压力板和箱子的拿法不同。用剑格挡的手臂不跟着头转。 | 1.9 以来的拿法。 |
+| 潜行时的手持物品 | 显示 | 和 26.4.1 一样。 | 潜行玩家手里的物品沿手臂滑开，偏离手约半个像素。 | 物品留在手里。 |
+| 潜行时的身体 | 显示 | 和 1.8.9 一样，但所有人都高 3/16 格，所以别的玩家正好站在地上。 | 第三人称和物品栏里，自己潜行时的身体不会画得更低，只有别的玩家会。 | 你自己也往下画 2/16 格。 |
+| 使用物品时手下沉 | 显示 | 和 1.8.9 一样。 | 只有物品用掉或变了，手才会往下沉一下；格挡、吃喝、拉弓和甩钓竿时不会。 | 每次使用都会。 |
+| 点右键时挥手 | 显示 | 和 1.8.9 一样。 | 只有点击方块、使用钓竿和点燃苦力怕时才会挥手，所以扔东西、用桶装水或喂动物时不会。其他玩家仍会看到你挥手。 | 大多数使用都会挥手。 |
+| 丢物品时挥手 | 显示 | 和 1.8.9 一样。 | 丢出物品时不挥手。其他玩家仍会看到你挥手。 | 会挥手。 |
+| 物品变化时的手 | 显示 | 手里物品的数量、名字或附魔变了时，手不会放下，例如又捡到同种方块时。 | 和 26.4.1 一样。 | 手里的物品一变，手就放下再举起，例如又捡到同种方块时。 |
+| 鱼线 | 显示 | 第一人称时，鱼线的起点比 1.8.9 更靠前；第三人称时离身体稍远一点。 | 第一人称时，鱼线从眼睛附近的固定位置开始，不管视野多大。 | 从屏幕上钓竿的尖端开始。 |
+| 受伤变红 | 显示 | 受伤和死亡的生物和玩家变得 40% 红。 | 和 26.4.1 一样。 | 受伤和死亡的生物和玩家变得 30% 红。 |
+| 附魔光效 | 显示 | 条纹在手里又宽又暗，在界面里很亮。 | 附魔物品和盔甲上有两层竖条纹，朝不同方向快速移动。 | 一层缓慢移动的交叉条纹。 |
+| 捡起物品 | 显示 | 自己捡起的物品飞向脚上方 1.12 格处，别人捡起的飞向对方脚下 0.5 格处。 | 捡起的物品飞向脚上方 0.5 格处。 | 飞向身体中间，你自己是脚上方 0.81 格。 |
+| 扔出的物品 | 显示 | 和 26.4.1 一样。 | 雪球、末影珍珠、药水等扔出的物品低 1/8 格，并且左右相反。 | 和物品栏里的样子一样。 |
+| 火球 | 显示 | 和 1.8.9 一样。 | 恶魂的火球宽 2 格，烈焰人的宽半格，从哪个方向看都一样亮。 | 小四分之一，从有些方向看会偏暗。 |
+| 掉落物 | 显示 | 平面的掉落物和方块都贴着地面，一叠显示的个数也不同。 | 平面的掉落物贴着地面，方块离地 1/8 格，一叠平面物品前后对齐。 | 都离地 1/16 格，一叠物品随机错开。 |
+| 平面掉落物 | 显示 | 用“快速”画质时，平面的掉落物是始终朝向你的平面图。这在当时是一个选项，所以预设不会改这一项。 | 和 26.4.1 一样。 | 平面的掉落物有厚度，会旋转。 |
+| 使用物品时挥手 | 显示 | 第一人称的挥手会让物品在格挡、吃喝或拉弓的姿势里转动。 | 和 26.4.1 一样。 | 格挡、吃喝或拉弓时，姿势保持不动。 |
+
+### HUD 与界面
+
+详细说明（英文）：[docs/behavior.md](docs/behavior.md#hud-and-screens)
+
+| 功能 | 类别 | 1.7.10 | 1.8.9 | 26.4.1 |
+| --- | --- | --- | --- | --- |
+| HUD 上的效果图标 | 显示 | 和 1.8.9 一样。 | HUD 不显示效果图标，效果只在物品栏里列出。 | 在右上角显示图标。 |
+| 物品栏里的效果列表 | 显示 | 和 1.8.9 一样。 | 物品栏右移，效果列在它的左边。 | 效果列在右边，空间不够时缩短。 |
+| 配方书 | 显示 | 和 1.8.9 一样。 | 物品栏、工作台和熔炉里没有配方书和它的按钮。 | 有打开配方书的按钮。 |
+| 副手栏 | 显示 | 和 1.8.9 一样。 | 快捷栏旁不显示副手栏，副手照常可用。 | 副手有物品时显示。 |
+| 血条闪烁 | 显示 | 受伤后半秒内血条闪两下，不显示刚失去的心，回血时不闪。 | 和 26.4.1 一样。 | 受伤后闪一秒，这期间回血则再闪半秒，并显示刚失去的心。 |
+| 乘坐时的饱食度 | 显示 | 和 1.8.9 一样。 | 坐在任何东西上都不显示饱食度，船和矿车也一样。 | 只有坐骑的血量会取代它。 |
+| 氧气泡 | 显示 | 和 1.8.9 一样。 | 氧气泡只在水下显示，没有空泡，也没有破裂音效。 | 氧气恢复时也显示，有空泡和音效。 |
+| 第三人称的准星 | 显示 | 和 1.8.9 一样。 | 第三人称下也显示准星。 | 只在第一人称显示。 |
+| 聊天栏位置 | 显示 | 和 1.8.9 一样。 | 聊天栏在屏幕底部往上 28 像素处，和血条一样高。 | 40 像素处，在血条和护甲上方。 |
+| 玩家列表 | 显示 | 按住 Tab 时，列表按服务器的最大人数画满格子，没有头像、页眉和页脚。 | 和 26.4.1 一样。 | 按住 Tab 时，只列出在线的玩家，带头像，以及服务器的页眉和页脚。 |
+| 耐久条 | 显示 | 和 1.8.9 一样。 | 受损物品的耐久条从红到绿，中间是橄榄色，下面有暗色底条。 | 从红到绿，中间是黄色。 |
+| 物品提示的属性 | 显示 | 和 1.8.9 一样。 | 物品提示用蓝色的“+N”行列出属性，是物品本身的数值并算上锋利，不列 1.8.9 没有的属性，比如攻击速度。 | 绿色的行放在部位标题下，加上了基础值。 |
+
+### 格挡挥击
+
+想要 1.7.10 的格挡挥击（block-hitting），选“全部 1.7.10”预设，或者把“使用物品时挖掘”“使用物品时挥手”“第一人称手持物品”设为 1.7.10，再把“剑格挡”“挥手后手臂下沉”“使用物品时手下沉”设为 1.8.9。和 1.7.10 一样，格挡时对着方块才会挥手；对着玩家或空气点击，松开格挡之前没有反应。
+
+如果想让这些点击也显示挥手，请勾选“使用物品时挥手”旁边的**点击时也挥手**。没有哪个 Minecraft 版本是这样：它只显示在你自己的画面上，打不到任何东西，也不会告诉服务器，所以其他玩家看不到。
 
 ## 安装
 
@@ -489,9 +567,9 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 配置界面从上到下依次是：
 
 - **模式。** **禁用**：所有功能都和当前版本一样，切换键也不会改变任何设置。**自定义**：使用界面上的设置。**OneConfig**（安装了 OneConfig 才能选择）：使用该模组的 OneConfig 页面上的设置。在你选择模式之前，装了 OneConfig 就使用 OneConfig 模式，否则使用自定义模式。
-- **预设。** **全部 26.4.1**、**全部 1.8.9** 和**全部 1.7.10** 会一次设置所有功能，之后仍可以逐项修改。
+- **[预设](#预设)。** **全部 26.4.1**、**全部 1.8.9** 和**全部 1.7.10** 会一次设置所有功能，之后仍可以逐项修改。
 - **version。** 总开关，就是切换键切换的那个设置。
-- **每个类别一节**，每项功能一个按钮，用来选择它的版本。按钮的提示会说明这项功能、所选版本的行为以及它的类别。客户端手感和服务端规则类功能旁边还有**跟随服务器**复选框，决定是否由装了模组的服务器替你选择版本（默认勾选）。取消勾选后会使用你自己的选择，即使你的游戏会和服务器不一致。“使用物品时挥手”旁边的**点击时也挥手**复选框会加上一种任何 Minecraft 版本都没有的挥手，只有这项功能设为 1.7.10 时才能修改。
+- **每个类别一节**，每项功能一个按钮，用来选择它的版本。按钮的提示会说明这项功能、所选版本的行为以及它的[类别](#类别)。客户端手感和服务端规则类功能旁边还有**跟随服务器**复选框，决定是否由装了模组的服务器替你选择版本（默认勾选）。取消勾选后会使用你自己的选择，即使你的游戏会和服务器不一致。“使用物品时挥手”旁边的**[点击时也挥手](#格挡挥击)**复选框会加上一种任何 Minecraft 版本都没有的挥手，只有这项功能设为 1.7.10 时才能修改。
 - **默认值**、**重置为默认**和**多人游戏**，和作者其他模组一样：重置时在单人游戏和服务器上恢复的总开关状态；是否每个世界都从默认状态开始，或者重新启动游戏后的第一个世界从默认状态开始；以及**多人游戏模式**（默认**禁用**，可选**白名单**或**黑名单**）和**服务器列表**，决定在哪些没装模组的服务器上，客户端手感和服务端规则类功能可以生效。
 
 在 OneConfig 模式下，该模组自己的界面会变灰，显示 OneConfig 中的值，并提供一个按钮打开该模组的 OneConfig 页面。那个页面上有总开关、预设、每项功能的版本和**跟随服务器**设置，以及**点击时也挥手**。总开关默认关闭，切换键切换的就是它。那里没有默认值、重置规则和多人游戏设置：打开总开关后，各项功能在单人游戏和所有服务器上都生效，可以用 OneConfig 的配置档按服务器区分。如果卸载了 OneConfig，会使用自定义设置，直到你重新安装它或选择其他模式。
@@ -515,18 +593,18 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 
 ### 1.8.9 的玩家
 
-服务器装了 [ViaFabric](https://modrinth.com/mod/viafabric)、ViaVersion、ViaBackwards 和 ViaRewind 时，1.8.9 客户端可以直接加入。他们也可以通过架在服务器前面的 [ViaProxy](https://github.com/ViaVersion/ViaProxy) 加入，或者自己装 [ViaForge](https://github.com/urntt/ViaForge) 4.5.0 或更新版本加入。原版 ViaForge 已经不再更新，26.3 及以上的服务器有时会断开用它加入的玩家。这些工具会把 1.8.9 没有的东西换成相近的东西。如果服务器装了该模组，它会把转换中丢失的内容告诉装了对应 1.8.9 模组的玩家：
+服务器装了 [ViaFabric](https://modrinth.com/mod/viafabric)、[ViaVersion](https://github.com/ViaVersion/ViaVersion)、[ViaBackwards](https://github.com/ViaVersion/ViaBackwards) 和 [ViaRewind](https://github.com/ViaVersion/ViaRewind) 时，1.8.9 客户端可以直接加入。他们也可以通过架在服务器前面的 [ViaProxy](https://github.com/ViaVersion/ViaProxy) 加入，或者自己装 [ViaForge](https://github.com/urntt/ViaForge) 4.5.0 或更新版本加入。原版 [ViaForge](https://github.com/urntt/ViaForge) 已经不再更新，26.3 及以上的服务器有时会断开用它加入的玩家。这些工具会把 1.8.9 没有的东西换成相近的东西。如果服务器装了该模组，它会把转换中丢失的内容告诉装了对应 1.8.9 模组的玩家：
 
 - 装了 [1.8.9 版 version](https://github.com/urntt/version-forge)：能看到其他玩家副手里的物品、他们怎样使用副手、谁是左撇子，以及滞留药水的云。
 - 装了 [version-extra](https://github.com/urntt/version-extra)：那个模组给 1.8.9 添加的实体、方块、音效、歌曲和状态效果，例如投出的三叉戟、木桶和混凝土，会显示成它们本来的样子。
 
 这不需要任何设置，不改变游戏的机制，也不影响其他玩家。
 
-没装该模组时，装了 ViaFabric 的服务器目前会让 1.16.5 及更早版本的玩家在加入 30 秒后超时：Fabric API 会问一个问题，而 ViaBackwards 在它开始等回复之前就回复了。该模组发现这种情况时，会及时把回复转交过去。回复正常到达的玩家不受影响。
+没装该模组时，装了 [ViaFabric](https://modrinth.com/mod/viafabric) 的服务器目前会让 1.16.5 及更早版本的玩家在加入 30 秒后超时：Fabric API 会问一个问题，而 ViaBackwards 在它开始等回复之前就回复了。该模组发现这种情况时，会及时把回复转交过去。回复正常到达的玩家不受影响。
 
 ### 用 ViaFabricPlus 连接旧版服务器
 
-用 ViaFabricPlus 连接 1.8.x 或更早版本的服务器时，该模组会把它当作一个建议所有客户端手感和服务端规则类功能都和 1.8.9 一样的服务器；比 1.8 更早的服务器则建议和 1.7.10 一样，所以多人游戏模式在那里不起作用。你仍然可以用**跟随服务器**逐项拒绝建议。
+用 ViaFabricPlus 连接 1.8.x 或更早版本的服务器时，该模组会把它当作一个建议所有客户端手感和服务端规则类功能都和 1.8.9 一样的服务器；比 1.8 更早的服务器则建议和 1.7.10 一样，所以[多人游戏模式](#使用)在那里不起作用。你仍然可以用**跟随服务器**逐项拒绝建议。
 
 ViaFabricPlus 自己已经复刻了其中许多行为，例如小速度归零、潜行、水中的移动、剑格挡和大部分方块的碰撞箱。在 ViaFabricPlus 会应用这些行为的服务器上，该模组会把它们交给 ViaFabricPlus，避免重复生效，你对这些功能的选择在那里也不起作用。[docs/behavior.md](docs/behavior.md#viafabricplus) 列出了这些功能。其余功能（例如视角、动画和 HUD）仍然由该模组控制。
 
