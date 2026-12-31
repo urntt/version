@@ -342,6 +342,9 @@ public final class Features {
 	/** When view bobbing follows the speed: in 1.8.9 after the tick's movement; now before it, one tick later. */
 	public static final Feature BOB_TIMING = Feature.of("bob_timing", Category.CAMERA, Kind.DISPLAY);
 
+	/** How much the water in front of the camera hides while the player's eyes are under water: half in 1.8.9; now a tenth. */
+	public static final Feature WATER_OVERLAY = Feature.of("water_overlay", Category.CAMERA, Kind.DISPLAY);
+
 	/**
 	 * How items sit in the hand in first person: as now in 1.8.9, except fishing rods and the like, which 1.8.9 held
 	 * like other items, 0.1 blocks higher, and trapdoors and daylight detectors, 0.0125 blocks lower. 1.7.10 held flat
@@ -634,7 +637,7 @@ public final class Features {
 			FLUID_JUMP, FLUID_LEDGE, LAVA_MOVEMENT, LAVA_CURRENT, SOUL_SAND, BLOCK_PATH, ENTITY_PUSH, LADDER_SHAPE, LILY_PAD_SHAPE,
 			FARMLAND_SHAPE, PANE_SHAPE, END_PORTAL_FRAME_SHAPE, BREWING_STAND_SHAPE, CAULDRON_SHAPE, HOPPER_SHAPE,
 			ANVIL_SHAPE, CROP_OUTLINE, FENCE_OUTLINE, WIRE_OUTLINE, SMALL_OUTLINE, STAIR_OUTLINE, BUCKET_AIM, MINING_FATIGUE,
-			CLICK_PRECISION, ATTACK_SOUNDS, ARMOR_SOUNDS, CINEMATIC_CAMERA, BOB_TIMING, FIRST_PERSON_ITEMS,
+			CLICK_PRECISION, ATTACK_SOUNDS, ARMOR_SOUNDS, CINEMATIC_CAMERA, BOB_TIMING, WATER_OVERLAY, FIRST_PERSON_ITEMS,
 			THIRD_PERSON_ITEMS, SNEAK_HELD_ITEM, OWN_SNEAK_OFFSET, USE_DIP, USE_SWING, DROP_SWING, HELD_COUNT, ROD_LINE,
 			HURT_TINT, GLINT, PICKUP_ANIM, THROWN_ITEMS, FIREBALLS, DROPPED_ITEMS, FLAT_DROPPED_ITEMS, MINING_WHILE_USING,
 			SWING_WHILE_USING, HUD_EFFECTS, INVENTORY_EFFECTS, RECIPE_BOOK, OFFHAND_SLOT, HEART_FLASH, BOAT_FOOD,

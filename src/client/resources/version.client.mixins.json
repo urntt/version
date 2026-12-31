@@ -37,6 +37,7 @@
 		"camera.EntityPickMixin",
 		"camera.GameRendererMixin",
 		"camera.InputConstantsMixin",
+		"camera.LevelExtractorMixin",
 		"camera.LocalPlayerCameraMixin",
 		"camera.LocalPlayerPickMixin",
 		"camera.MouseHandlerMixin",

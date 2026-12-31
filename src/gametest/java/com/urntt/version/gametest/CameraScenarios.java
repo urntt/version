@@ -24,6 +24,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.phys.AABB;
@@ -396,6 +397,20 @@ final class CameraScenarios {
 		context.getInput().releaseKey(options -> options.keyUp);
 		context.waitTicks(BOB_SETTLE_TICKS);
 		return bob;
+	}
+
+	/** A tank of water: the player stands in it with their eyes under water. Returns the color of the water in front of the camera. */
+	static int waterOverlay(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		BlockPos spot = base.offset(-16, 0, 16);
+		fill(server, spot.offset(-2, 0, -2), spot.offset(2, 4, 2), "minecraft:glass");
+		fill(server, spot.offset(-1, 0, -1), spot.offset(1, 3, 1), "minecraft:water");
+		teleport(context, server, Vec3.atBottomCenterOf(spot), EAST);
+		context.waitFor(client -> client.player.isEyeInFluid(FluidTags.WATER));
+		context.waitTicks(2);
+		int color = context.computeOnClient(client -> client.gameRenderer.gameRenderState().levelRenderState.playerRenderState.waterOverlay.color());
+		fill(server, spot.offset(-2, 0, -2), spot.offset(2, 4, 2), "minecraft:air");
+		context.waitFor(client -> !client.player.isInWater());
+		return color;
 	}
 
 	/** The yaw a frame's turn changed by right after a move, and in a frame halfway through the next tick. */

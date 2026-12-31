@@ -93,6 +93,7 @@ Details: [docs/behavior.md](docs/behavior.md#camera-and-mouse)
 | Raw Input | Display | As 1.8.9. | With the current input system, the system's pointer speed and acceleration apply too (Windows and macOS). | Raw input: they do not. |
 | Cinematic Camera Timing | Display | As 1.8.9. | The cinematic camera follows the mouse once per tick, so the view starts turning up to a tick after you move the mouse. | It follows every frame, from the frame you move the mouse in. |
 | Bobbing Timing | Display | As 1.8.9. | View bobbing follows your speed right after you move. | It follows a tick later. |
+| Water on the Camera | Display | As 1.8.9. | Under water, a texture of water covers the picture with an opacity of 50%. | Its opacity is 10%. |
 
 ### Combat Feel
 
@@ -418,6 +419,7 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 原始输入 | 显示 | 和 1.8.9 一样。 | 使用现在的输入方式时，也会套用系统的指针速度和加速（Windows 和 macOS）。 | 原始输入，不套用。 |
 | 电影视角的时机 | 显示 | 和 1.8.9 一样。 | 电影视角每刻跟随一次鼠标，所以移动鼠标后最多晚一刻视角才开始转。 | 每帧都跟随，移动鼠标的那一帧就开始转。 |
 | 视角摇晃的时机 | 显示 | 和 1.8.9 一样。 | 视角摇晃在你移动之后马上跟上速度。 | 晚一刻才跟上。 |
+| 镜头前的水 | 显示 | 和 1.8.9 一样。 | 在水下时，一层水的材质盖住画面，不透明度是 50%。 | 不透明度是 10%。 |
 
 ### 攻击手感
 

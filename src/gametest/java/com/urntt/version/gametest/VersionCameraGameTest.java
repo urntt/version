@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.phys.HitResult;
 
 /** Measures the camera features in a singleplayer world, each in both of its versions. */
@@ -44,6 +45,7 @@ public final class VersionCameraGameTest implements FabricClientGameTest {
 			checkRawInput(context);
 			checkCinematicCamera(context);
 			checkBobTiming(context, server, base);
+			checkWaterOverlay(context, server, base);
 		}
 		TestSupport.resetConfig(context);
 	}
@@ -82,6 +84,18 @@ public final class VersionCameraGameTest implements FabricClientGameTest {
 		LOGGER.info("View bobbing right after the first step with 1.8.9's timing: {}", old);
 		check(old > 0.01F, "with 1.8.9's timing view bobbing should follow the step's speed at once, but it was " + old);
 		setVersion(context, Features.BOB_TIMING, GameVersion.CURRENT);
+	}
+
+	private static void checkWaterOverlay(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
+		int current = CameraScenarios.waterOverlay(context, server, base);
+		setVersion(context, Features.WATER_OVERLAY, GameVersion.V1_8_9);
+		int old = CameraScenarios.waterOverlay(context, server, base);
+		setVersion(context, Features.WATER_OVERLAY, GameVersion.CURRENT);
+		LOGGER.info("The water in front of the camera has the color {} now and {} in 1.8.9", Integer.toHexString(current), Integer.toHexString(old));
+		check(ARGB.alpha(current) == 25, "26.4.1's water should have an opacity of a tenth, but its color was " + Integer.toHexString(current));
+		check(ARGB.alpha(old) == 127, "1.8.9's water should have an opacity of a half, but its color was " + Integer.toHexString(old));
+		check(ARGB.opaque(current) == ARGB.opaque(old) && ARGB.red(old) > 0, "both should be as bright, but " + Integer.toHexString(current)
+				+ " is not as " + Integer.toHexString(old));
 	}
 
 	private static void checkSneakCamera(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
