@@ -16,6 +16,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Water on the Camera: in 1.8.9, the texture in front of the camera hid half of the picture under water instead of a tenth.
 - Players of 1.8.9 who join a server with the mod through ViaVersion see what the translation loses: with [version for 1.8.9](https://github.com/urntt/version-forge), the offhands of others and lingering clouds, and with [version-extra](https://github.com/urntt/version-extra), tridents, blocks, sounds, effects, and more as what they are.
 - Players of 1.8.9 to 1.16.5 can join servers with ViaFabric, where they would otherwise time out after 30 seconds.
+- Exhaustion: in 1.8.9, jumping, mining, damage, and the Hunger effect made you hungry about four times as fast, and walking did, too.
+- Projectile Spread: in 1.8.9, arrows and thrown items missed by a lot once in a while.
+- Throwing on the Move: in 1.8.9, arrows and thrown items did not take over the player's speed.
+- Splash Potions: in 1.8.9, thrown potions lasted three quarters as long, and what others got of them depended on how far their feet were.
+- Potion Durations: in 1.8.9, Poison II lasted 22.5 seconds, and the long Poison and Regeneration 2 minutes.
+- Trampling Farmland: in 1.8.9, chickens and other small mobs turned farmland into dirt, too.
+- Treasure in Open Water: in 1.8.9, a single block of water was enough to fish for treasure.
+- Respawn Protection: in 1.8.9, nothing hurt you for three seconds after you joined or respawned.
+- Skeletons with Bows: in 1.8.9, skeletons stood still, and shot faster but weaker the closer you were.
+- Baby Zombies in Sunlight: in 1.8.9, baby zombies did not burn by day.
+- Light in Water: in 1.8.9, each block of water and ice made it three light levels darker instead of one.
+- Enchanted Golden Apple: with 1.8.9, eight blocks of gold and an apple make one again.
 
 ### Fixed
 

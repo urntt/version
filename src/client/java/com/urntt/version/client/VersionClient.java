@@ -9,6 +9,7 @@ import com.urntt.version.client.compat.ViaFabricPlusBridge;
 import com.urntt.version.client.config.SettingKeys;
 import com.urntt.version.client.config.VersionConfig;
 import com.urntt.version.client.config.VersionConfigScreen;
+import com.urntt.version.client.light.ClientRelighting;
 import com.urntt.version.feature.Choices;
 import com.urntt.version.network.SuggestionsPayload;
 import com.urntt.version.server.ServerRules;
@@ -69,6 +70,7 @@ public final class VersionClient implements ClientModInitializer {
 				VersionConfigScreen.open(client);
 			}
 			LegacyEyeHeight.tick(client);
+			ClientRelighting.tick(client);
 		});
 
 		ClientPlayConnectionEvents.JOIN.register((listener, sender, client) -> {

@@ -12,10 +12,12 @@ import com.urntt.version.feature.GameVersion;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -162,6 +164,29 @@ final class TestSupport {
 			mapping.setKey(mapping.getDefaultKey());
 			KeyMapping.resetMapping();
 		});
+	}
+
+	/** Waits until the server has done {@code ticks} ticks. The client does more of them where the server cannot keep up. */
+	static void waitForServer(final ClientGameTestContext context, final TestServerContext server, final int ticks) {
+		int end = server.computeOnServer(MinecraftServer::getTickCount) + ticks;
+		int rounds = 0;
+		while (server.computeOnServer(MinecraftServer::getTickCount) < end) {
+			check(rounds++ < 100 * ticks, "the server should do " + ticks + " ticks");
+			context.waitTick();
+		}
+	}
+
+	/** Measures {@code what} with the current release's version of {@code feature} and with 1.8.9's, and leaves the former. */
+	static void compare(final ClientGameTestContext context, final Feature feature, final String what, final Supplier<String> measure,
+			final String older, final String current) {
+		setVersion(context, feature, GameVersion.CURRENT);
+		String now = measure.get();
+		setVersion(context, feature, GameVersion.V1_8_9);
+		String then = measure.get();
+		setVersion(context, feature, GameVersion.CURRENT);
+		LOGGER.info("{}: {} now, {} in 1.8.9", what, now, then);
+		check(now.equals(current), what + " should be: " + current + ", was: " + now);
+		check(then.equals(older), "in 1.8.9, " + what + " should be: " + older + ", was: " + then);
 	}
 
 	static void check(final boolean condition, final String message) {

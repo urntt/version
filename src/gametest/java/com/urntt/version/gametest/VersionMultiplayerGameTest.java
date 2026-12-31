@@ -21,8 +21,11 @@ import com.urntt.version.server.ServerRules;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
+import java.util.UUID;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerConnection;
@@ -30,7 +33,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerCon
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -44,6 +50,8 @@ public final class VersionMultiplayerGameTest implements FabricClientGameTest {
 	private static final int MAX_PLAYERS = 45;
 	/** Ticks after which a server that has not suggested anything will not do so by itself. */
 	private static final int SILENCE_TICKS = 20;
+	/** Ticks after which a client has worked out the light around it. */
+	private static final int LIGHT_TICKS = 1200;
 
 	@Override
 	public void runTest(final ClientGameTestContext context) {
@@ -52,6 +60,7 @@ public final class VersionMultiplayerGameTest implements FabricClientGameTest {
 
 		Properties properties = new Properties();
 		properties.setProperty("max-players", String.valueOf(MAX_PLAYERS));
+		properties.setProperty("spawn-protection", "16");
 		try (TestDedicatedServerContext server = context.worldBuilder().createServer(properties)) {
 			try (TestDedicatedServerConnection connection = server.connect()) {
 				connection.waitForChunksRender();
@@ -61,6 +70,8 @@ public final class VersionMultiplayerGameTest implements FabricClientGameTest {
 				checkServerShape(context, server);
 				checkServerCombat(context, server);
 				checkPlayerList(context);
+				checkWaterLight(context, server);
+				checkServerLandings(context, server);
 			}
 			checkLateChannel(context, server);
 
@@ -206,6 +217,74 @@ public final class VersionMultiplayerGameTest implements FabricClientGameTest {
 		check(columns.stream().allMatch(column -> column.size() == 15
 				&& column.getFirst().x1() == column.getFirst().x0() + 99), "the list should have 3 columns of 15 slots, 99 wide, "
 				+ "but " + columns);
+	}
+
+	/** The server sends the light of its version, and a client that has chosen the other one works it out again by itself. */
+	private static void checkWaterLight(final ClientGameTestContext context, final TestDedicatedServerContext server) {
+		BlockPos place = VersionLightGameTest.place(TestSupport.feet(context));
+		VersionLightGameTest.build(server, place);
+		TestSupport.waitForServer(context, server, 40);
+		check(clientLight(context, place).equals(VersionLightGameTest.CURRENT), "the client should have the server's light, but has " + clientLight(context, place));
+		configure(context, config -> {
+			config.setVersion(Features.WATER_LIGHT, GameVersion.V1_8_9);
+			config.setFollowServer(Features.WATER_LIGHT, false);
+		});
+		waitForLight(context, place, VersionLightGameTest.OLDER, "after declining, the light should be 1.8.9's");
+		LOGGER.info("The light in water on a server with the current one, declining it: {}", clientLight(context, place));
+		// The server sends the whole section again when something changes in it.
+		fill(server, place.above(2), place.above(2), "minecraft:glowstone");
+		TestSupport.waitForServer(context, server, 10);
+		fill(server, place.above(2), place.above(2), "minecraft:water");
+		waitForLight(context, place, VersionLightGameTest.OLDER, "after the server sends light again, it should still be 1.8.9's");
+		configure(context, config -> config.setFollowServer(Features.WATER_LIGHT, true));
+		waitForLight(context, place, VersionLightGameTest.CURRENT, "following the server again, the light should be the server's");
+		server.runCommand("version set water_light 1.8.9");
+		waitForSuggestion(context, Features.WATER_LIGHT, GameVersion.V1_8_9);
+		waitForLight(context, place, VersionLightGameTest.OLDER, "a server that applies 1.8.9 should send its light");
+		server.runCommand("version set water_light current");
+		waitForSuggestion(context, Features.WATER_LIGHT, GameVersion.CURRENT);
+		configure(context, config -> config.setVersion(Features.WATER_LIGHT, GameVersion.CURRENT));
+	}
+
+	/** The nearest chunks come first, but a chunk that the server sends again waits for all others, and there may be an ocean. */
+	private static void waitForLight(final ClientGameTestContext context, final BlockPos place, final String expected, final String what) {
+		for (int ticks = 0; ticks < LIGHT_TICKS && !clientLight(context, place).equals(expected); ticks++) {
+			context.waitTick();
+		}
+		check(clientLight(context, place).equals(expected), what + ", but is " + clientLight(context, place));
+	}
+
+	private static String clientLight(final ClientGameTestContext context, final BlockPos place) {
+		return context.computeOnClient(client -> VersionLightGameTest.light(client.level, place));
+	}
+
+	/** What only differs on dedicated servers: farmland near the spawn point, and falls right after a respawn. */
+	private static void checkServerLandings(final ClientGameTestContext context, final TestDedicatedServerContext server) {
+		NameAndId operator = new NameAndId(new UUID(0L, 1L), "version_operator");
+		server.runOnServer(minecraft -> minecraft.getPlayerList().op(operator));
+		Map<GameVersion, String> results = new EnumMap<>(GameVersion.class);
+		for (GameVersion version : List.of(GameVersion.CURRENT, GameVersion.V1_8_9)) {
+			server.runCommand("version set trampling " + version.id());
+			server.runCommand("version set respawn_protection " + version.id());
+			results.put(version, server.computeOnServer(minecraft -> {
+				ServerPlayer player = CombatScenarios.player(minecraft);
+				BlockPos pos = minecraft.overworld().getRespawnData().pos().below();
+				BlockState before = minecraft.overworld().getBlockState(pos);
+				BlockState farmland = Blocks.FARMLAND.defaultBlockState();
+				minecraft.overworld().setBlock(pos, farmland, Block.UPDATE_CLIENTS);
+				player.getAbilities().mayfly = true;
+				Blocks.FARMLAND.fallOn(minecraft.overworld(), farmland, pos, player, 10.0);
+				player.getAbilities().mayfly = false;
+				boolean isLeft = minecraft.overworld().getBlockState(pos).is(Blocks.FARMLAND);
+				minecraft.overworld().setBlock(pos, before, Block.UPDATE_CLIENTS);
+				return isLeft ? "farmland" : "dirt";
+			}) + ", " + VersionMobsGameTest.hurtAfterRespawn(context, server));
+		}
+		server.runOnServer(minecraft -> minecraft.getPlayerList().deop(operator));
+		server.runCommand("version preset current");
+		LOGGER.info("Farmland at the spawn point, and what hurts after a respawn (a cactus, a fall, a cactus later, the void): {}", results);
+		check(results.toString().equals("{V1_8_9=dirt, false true, true, true, CURRENT=farmland, true true, true, true}"), "farmland near the spawn point and falls "
+				+ "after a respawn should differ, but: " + results);
 	}
 
 	/**

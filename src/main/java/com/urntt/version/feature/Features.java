@@ -159,6 +159,12 @@ public final class Features {
 	public static final Feature ATTACK_EXHAUSTION = Feature.of("attack_exhaustion", Category.SERVER_RULES, Kind.SERVER_RULE);
 
 	/**
+	 * What jumping, swimming, walking, mining, damage, and the Hunger effect cost: a fraction of it since 1.11, and walking
+	 * nothing.
+	 */
+	public static final Feature EXHAUSTION = Feature.of("exhaustion", Category.SERVER_RULES, Kind.SERVER_RULE);
+
+	/**
 	 * The damage of swords, axes, pickaxes and shovels: in 1.8.9, 4, 3, 2 and 1 plus the material's bonus (0 to 3), on top
 	 * of the wielder's own.
 	 */
@@ -188,6 +194,15 @@ public final class Features {
 	/** The enchanted golden apple's effects: Regeneration V and Absorption I in 1.8.9, Regeneration II and Absorption IV now. */
 	public static final Feature NOTCH_APPLE = Feature.of("notch_apple", Category.SERVER_RULES, Kind.SERVER_RULE);
 
+	/**
+	 * How long splash potions last and whom they reach: three quarters of the time in 1.8.9, by how far the feet are; now
+	 * all of it, by how far the body is.
+	 */
+	public static final Feature SPLASH_POTIONS = Feature.of("splash_potions", Category.SERVER_RULES, Kind.SERVER_RULE);
+
+	/** How long Poison II and the extended Poison and Regeneration last: shorter since 1.9. */
+	public static final Feature POTION_TIMES = Feature.of("potion_times", Category.SERVER_RULES, Kind.SERVER_RULE);
+
 	/** Whether a sword can block: in 1.8.9, using it held it up and halved the damage taken (plus a half), now it cannot. */
 	public static final Feature SWORD_BLOCK = Feature.of("sword_block", Category.SERVER_RULES, Kind.SERVER_RULE);
 
@@ -197,8 +212,22 @@ public final class Features {
 	/** Whether a fishing bobber hooks dropped items: not in 1.8.9, where it flew through them. */
 	public static final Feature HOOK_ITEMS = Feature.of("hook_items", Category.SERVER_RULES, Kind.SERVER_RULE);
 
+	/**
+	 * Where fishing rods catch treasure: in any water in 1.8.9, only with open water around the bobber since 1.16.
+	 */
+	public static final Feature OPEN_WATER = Feature.of("open_water", Category.SERVER_RULES, Kind.SERVER_RULE);
+
 	/** Whether knockback resistance weakens the push of Punch: not in 1.8.9. */
 	public static final Feature PUNCH_RESISTANCE = Feature.of("punch_resistance", Category.SERVER_RULES, Kind.SERVER_RULE);
+
+	/** Whether what a player shoots or throws also has the player's own speed: not in 1.8.9, since 1.9 it does. */
+	public static final Feature SHOOTER_MOTION = Feature.of("shooter_motion", Category.SERVER_RULES, Kind.SERVER_RULE);
+
+	/**
+	 * By how much arrows and thrown items miss: normally distributed in 1.8.9, so without a limit; within a fixed range
+	 * since 1.19.
+	 */
+	public static final Feature PROJECTILE_SPREAD = Feature.of("projectile_spread", Category.SERVER_RULES, Kind.SERVER_RULE);
 
 	/**
 	 * How slime blocks throw back what lands on them: in 1.8.9 as fast as it fell, except for dropped items, which stayed;
@@ -217,6 +246,17 @@ public final class Features {
 	 * blocks hurt; now it is rounded down.
 	 */
 	public static final Feature FALL_DAMAGE = Feature.of("fall_damage", Category.SERVER_RULES, Kind.SERVER_RULE);
+
+	/**
+	 * For how long nothing hurts a player who has just appeared: three seconds in 1.8.9, only while the world loads since
+	 * 1.21.4.
+	 */
+	public static final Feature RESPAWN_PROTECTION = Feature.of("respawn_protection", Category.SERVER_RULES, Kind.SERVER_RULE);
+
+	/**
+	 * Who turns farmland into dirt by falling on it: any mob or player in 1.8.9, none as small as a chicken since 1.9.
+	 */
+	public static final Feature TRAMPLING = Feature.of("trampling", Category.SERVER_RULES, Kind.SERVER_RULE);
 
 	/** How much bigger an entity is than its box when the player aims at it: 0.1 on every side in 1.8.9, nothing now. */
 	public static final Feature TARGET_MARGIN = Feature.of("target_margin", Category.COMBAT_FEEL, Kind.CLIENT_FEEL);
@@ -550,6 +590,15 @@ public final class Features {
 	/** How air comes back above the water: all of it at once in 1.8.9, within 75 ticks now. */
 	public static final Feature AIR_REFILL = Feature.of("air_refill", Category.SERVER_RULES, Kind.SERVER_RULE);
 
+	/**
+	 * How skeletons fight with their bows: from where they stand in 1.8.9, walking around their target and at full power
+	 * since 1.9.
+	 */
+	public static final Feature SKELETON_FIGHT = Feature.of("skeleton_fight", Category.SERVER_RULES, Kind.SERVER_RULE);
+
+	/** Whether baby zombies burn in daylight: not in 1.8.9, since 1.13 they do. */
+	public static final Feature BABY_ZOMBIE_SUN = Feature.of("baby_zombie_sun", Category.SERVER_RULES, Kind.SERVER_RULE);
+
 	/** Whether peaceful difficulty fills up the food bar: not in 1.7.10, where it only healed; since 1.8 it does both. */
 	public static final Feature PEACEFUL_FOOD = Feature.of("peaceful_food", Category.SERVER_RULES, Kind.SERVER_RULE,
 			GameVersion.V1_7_10);
@@ -627,16 +676,19 @@ public final class Features {
 	/** What a full bucket aims at: in 1.8.9 only blocks that players cannot walk through, now what the crosshair is on. */
 	public static final Feature BUCKET_AIM = Feature.of("bucket_aim", Category.BLOCKS, Kind.SERVER_RULE);
 
+	/** How much light a block of water or ice takes away: 3 levels in 1.8.9, 1 since 1.13. */
+	public static final Feature WATER_LIGHT = Feature.of("water_light", Category.BLOCKS, Kind.SERVER_RULE);
+
 	public static final List<Feature> ALL = List.of(VELOCITY_CUTOFF, COLLISION_ORDER, STEP_UP, SNEAK_EDGE,
 			MOVEMENT_BLOCK, LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER,
 			SPRINT_START, SPRINT_LIMIT, SNEAK_SLOWDOWN, SNEAK_EYE, SNEAK_BOX, POSES, SNEAK_CAMERA, BOB_PITCH, HURT_TILT,
-			TARGET_LAG, MOUSE_INPUT, RAW_INPUT, ATTACK_COOLDOWN, SWEEP, CRITS, KNOCKBACK, ATTACK_EXHAUSTION, WEAPONS,
-			SHARPNESS, STRENGTH, ARMOR, PROTECTION, REGEN, NOTCH_APPLE, SWORD_BLOCK, ROD_HIT, HOOK_ITEMS, PUNCH_RESISTANCE, SLIME_BOUNCE,
-			WATER_FALL, FALL_DAMAGE, AIR_REFILL,
+			TARGET_LAG, MOUSE_INPUT, RAW_INPUT, ATTACK_COOLDOWN, SWEEP, CRITS, KNOCKBACK, ATTACK_EXHAUSTION, EXHAUSTION, WEAPONS,
+			SHARPNESS, STRENGTH, ARMOR, PROTECTION, REGEN, NOTCH_APPLE, SPLASH_POTIONS, POTION_TIMES, SWORD_BLOCK, ROD_HIT, HOOK_ITEMS, OPEN_WATER, PUNCH_RESISTANCE, SHOOTER_MOTION, PROJECTILE_SPREAD, SLIME_BOUNCE,
+			WATER_FALL, FALL_DAMAGE, RESPAWN_PROTECTION, TRAMPLING, AIR_REFILL, SKELETON_FIGHT, BABY_ZOMBIE_SUN,
 			TARGET_MARGIN, CREATIVE_REACH, HAND_DIP, WATER_SINKING, WATER_DESCEND, WATER_SPRINT_DRAG, WATER_CURRENT, WATER_LADDER, FLUID_BOX,
 			FLUID_JUMP, FLUID_LEDGE, LAVA_MOVEMENT, LAVA_CURRENT, SOUL_SAND, BLOCK_PATH, ENTITY_PUSH, LADDER_SHAPE, LILY_PAD_SHAPE,
 			FARMLAND_SHAPE, PANE_SHAPE, END_PORTAL_FRAME_SHAPE, BREWING_STAND_SHAPE, CAULDRON_SHAPE, HOPPER_SHAPE,
-			ANVIL_SHAPE, CROP_OUTLINE, FENCE_OUTLINE, WIRE_OUTLINE, SMALL_OUTLINE, STAIR_OUTLINE, BUCKET_AIM, MINING_FATIGUE,
+			ANVIL_SHAPE, CROP_OUTLINE, FENCE_OUTLINE, WIRE_OUTLINE, SMALL_OUTLINE, STAIR_OUTLINE, BUCKET_AIM, WATER_LIGHT, MINING_FATIGUE,
 			CLICK_PRECISION, ATTACK_SOUNDS, ARMOR_SOUNDS, CINEMATIC_CAMERA, BOB_TIMING, WATER_OVERLAY, FIRST_PERSON_ITEMS,
 			THIRD_PERSON_ITEMS, SNEAK_HELD_ITEM, OWN_SNEAK_OFFSET, USE_DIP, USE_SWING, DROP_SWING, HELD_COUNT, ROD_LINE,
 			HURT_TINT, GLINT, PICKUP_ANIM, THROWN_ITEMS, FIREBALLS, DROPPED_ITEMS, FLAT_DROPPED_ITEMS, MINING_WHILE_USING,

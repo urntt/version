@@ -120,21 +120,31 @@ Details: [docs/behavior.md](docs/behavior.md#server-combat-and-survival-rules)
 | Critical Hits | Server rule | As 1.8.9. | A falling hit is critical even while sprinting. | Not while sprinting, and only at full strength. |
 | Knockback | Server rule | As in 1.8.9, but a player who is hit keeps the speed on the server, so the hits of a combo add up and push further. | Hits push their target up in the air too; knockback resistance is a chance to ignore a push completely; sprinting and the Knockback enchantment add their push on top, with a little lift, at any attack strength. | Hits only lift a target on the ground; resistance weakens every push; the extra push of sprinting needs full strength. |
 | Attack Exhaustion | Server rule | As 1.8.9. | A hit costs 0.3 exhaustion. | 0.1 exhaustion. |
+| Exhaustion | Server rule | As 1.8.9. | A jump costs 0.2 exhaustion, one while sprinting 0.8, a mined block 0.025, being hurt 0.3, a block of swimming 0.015, and a block of walking 0.01. | 0.05, 0.2, 0.005, 0.1, 0.01, and nothing for walking. The Hunger effect costs a fifth, too. |
 | Weapon Damage | Server rule | As 1.8.9. | Swords add 4, axes 3, pickaxes 2 and shovels 1 to your damage, plus 0 for wood and gold, 1 for stone, 2 for iron and 3 for diamond. | The current values, where axes hit hardest. |
 | Sharpness | Server rule | As 1.8.9. | Sharpness adds 1.25 damage per level. | 1, plus 0.5 per level above I. |
 | Strength and Weakness | Server rule | As 1.8.9. | Strength multiplies your attack damage by 1 + 1.3 per level; Weakness takes 0.5. | Strength adds 3 per level; Weakness takes 4. |
 | Armor | Server rule | As 1.8.9. | Each armor point takes 4% of any hit, without toughness. | Armor takes less of a big hit; toughness helps. |
 | Protection Enchantments | Server rule | As 1.8.9. | The armor's protection enchantments add up with a random part, to at most 80% less damage. | A fixed amount per level, to at most 80%. |
 | Natural Regeneration | Server rule | As 1.8.9. | From 18 food you heal 1 health every 4 seconds for 3 exhaustion; full food does not heal faster. | Full food heals quickly from saturation; the slow healing costs 6 exhaustion. |
-| Enchanted Golden Apple | Server rule | As 1.8.9. | Regeneration V for 30 seconds and Absorption I, plus Resistance and Fire Resistance. | Regeneration II for 20 seconds and Absorption IV, plus the same. |
+| Enchanted Golden Apple | Server rule | As 1.8.9. | Regeneration V for 30 seconds and Absorption I, plus Resistance and Fire Resistance. You can craft it from eight blocks of gold and an apple. | Regeneration II for 20 seconds and Absorption IV, plus the same. You can only find it. |
+| Splash Potions | Server rule | As 1.8.9. | They last three quarters as long as when you drink them. Whoever the bottle hits gets all of it, others less the farther away their feet are. | They last just as long. How much you get depends on how close your body is to where the bottle breaks. |
+| Potion Durations | Server rule | As 1.8.9. | Poison II lasts 22.5 seconds, and the long Poison and Regeneration last 2 minutes. | 21.6 seconds, and 1.5 minutes. The others last as long in both. |
 | Sword Blocking | Server rule | As 1.8.9. | Using a sword blocks: you take about half the damage, before armor. | Swords cannot block. |
 | Fishing Rod Hits | Server rule | As 1.8.9. | A bobber hurts the mob it hits by 0, which knocks it back, and then hooks it. Players ignore damage of 0, so they are neither pushed nor hooked, as in vanilla 1.8.9. | The bobber only hooks what it hits. |
 | Fishing for Items | Server rule | As 1.8.9. | A bobber flies through dropped items. | It hooks them, and reeling in pulls them to you. |
+| Treasure in Open Water | Server rule | As 1.8.9. | You can fish for treasure in any water, even a single block of it. | Only where the bobber has water two blocks around it and one below, and nothing but air and lily pads above. |
 | Punch Resistance | Server rule | As 1.8.9. | An arrow from a bow with Punch pushes everyone equally far. | It pushes those who resist knockback less, and iron golems not at all. |
+| Throwing on the Move | Server rule | As 1.8.9. | Arrows and thrown items fly as if you stood still. | They also have your own speed, so they fly farther when you run forward, and to the side when you walk sideways. |
+| Projectile Spread | Server rule | As 1.8.9. | Arrows and thrown items mostly miss by a little, but once in a while by a lot. | They never miss by more than a fixed amount, which is about twice what they usually do. |
 | Slime Block Bounces | Server rule | As 1.8.9; there are no slime blocks. | You bounce as fast as you fell. Dropped items stay on slime blocks. | You bounce a little higher, by where in the tick you landed. Dropped items bounce too. |
 | Falling Through Water | Server rule | As 1.8.9. | Water takes away your fall if you are in it when a tick starts or ends, so a fast fall through a thin layer of it can still hurt. | Water you pass through within a tick takes it away too. |
 | Fall Damage | Server rule | As 1.8.9. | The way you fall in the tick you land in does not count, and the damage is rounded up. | The whole fall counts, and the damage is rounded down. |
+| Respawn Protection | Server rule | As 1.8.9. | Nothing hurts you for three seconds after you join or respawn. | Only until your game has loaded the world. |
+| Trampling Farmland | Server rule | As 1.8.9. | Every mob and player who falls on farmland may turn it into dirt. | Those as small as chickens, rabbits, and bats do not. |
 | Air Refill | Server rule | As 1.8.9. | Above the water, you get all of your air back at once. | You get it back bit by bit, all of it within 3.75 seconds, and under water too with Water Breathing. |
+| Skeletons with Bows | Server rule | As 1.8.9. | They stand still. The closer you are, the faster they shoot, and the weaker. | They circle around you, back off when you come close, and always shoot at full power, about every three seconds, or two on hard difficulty. |
+| Baby Zombies in Sunlight | Server rule | As 1.8.9. | Baby zombies do not burn by day. | They do, like the others. |
 | Position Precision | Server rule | As 1.8.9. | The server tells you where others are to 1/32 of a block, once they moved by 1/8 along an axis or every 3 seconds, so you see them up to 1/8 of a block off. | To 1/4096 of a block, at almost every move. |
 | Arrows in Water | Server rule | Arrows keep 80% of their speed each tick in water, so they go twice as far. | As 26.4.1. | Arrows keep 60% of their speed each tick in water. |
 | Food in Peaceful | Server rule | Peaceful difficulty only restores health. | As 26.4.1. | Peaceful difficulty restores health and food. |
@@ -162,6 +172,7 @@ Details: [docs/behavior.md](docs/behavior.md#blocks-and-sounds)
 | Aiming at Small Blocks | Client feel | As 1.8.9. | Flowers are hit in the middle of the block, even if they are drawn beside it; torches, saplings, levers, tripwire hooks, vines on several sides, and rails on slopes in a bigger box. | Closer to how they look. |
 | Outline of Stairs | Display | As 1.8.9. | The outline goes around the whole block, although you aim at the steps. | It follows the steps. |
 | Aiming With Full Buckets | Server rule | As 1.8.9. | A full bucket ignores blocks you can walk through, so it pours behind grass and flowers. | It aims at what your crosshair is on, so it pours next to or on top of them. |
+| Light in Water | Server rule | As 1.8.9. | Each block of water or ice takes away 3 light levels, so it is dark five blocks below the surface. | Each takes away 1, so light reaches 15 blocks down. When you change this, the light around you follows within seconds. |
 | Mining Fatigue | Server rule | Each level takes away 20% of the breaking speed, all of it from level V on. | Mining Fatigue III and IV slow breaking ten times as much as now. | Each level multiplies the breaking speed by 0.3. |
 | Click Precision | Client feel | As 1.8.9. | The server learns where you clicked a block in sixteenths, rounded down, so a slab placed a little above the middle of a side can go to the bottom half. | The server learns the exact point. |
 | Attack Sounds | Display | As 1.8.9. | Hitting plays no sound of its own. | Strong, weak, sweeping, critical, and knockback hits each have a sound. |
@@ -446,21 +457,31 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 暴击 | 服务端规则 | 和 1.8.9 一样。 | 疾跑时下落攻击也能暴击。 | 疾跑时不能暴击，而且要满蓄力。 |
 | 击退 | 服务端规则 | 和 1.8.9 一样，但被击中的玩家在服务器上会保留速度，所以连击的几下会叠加，推得更远。 | 在空中被打也会往上飞；击退抗性是完全不被击退的概率；疾跑和击退附魔的额外击退直接叠加，还会往上推一点，而且不要求满蓄力。 | 只有在地面上才会往上推；击退抗性按比例减弱每次击退；疾跑的额外击退要满蓄力。 |
 | 攻击饥饿消耗 | 服务端规则 | 和 1.8.9 一样。 | 每次命中消耗 0.3 点饥饿值。 | 0.1 点。 |
+| 饥饿消耗 | 服务端规则 | 和 1.8.9 一样。 | 跳一次消耗 0.2，疾跑时跳 0.8，挖一个方块 0.025，受一次伤 0.3，游一格 0.015，走一格 0.01。 | 0.05、0.2、0.005、0.1、0.01，走路不消耗。饥饿效果的消耗也只有五分之一。 |
 | 武器伤害 | 服务端规则 | 和 1.8.9 一样。 | 剑加 4、斧加 3、镐加 2、锹加 1，木和金再加 0，石加 1，铁加 2，钻石加 3。 | 现在的数值，斧的伤害最高。 |
 | 锋利 | 服务端规则 | 和 1.8.9 一样。 | 锋利每级加 1.25 伤害。 | 1 级加 1，之后每级再加 0.5。 |
 | 力量和虚弱 | 服务端规则 | 和 1.8.9 一样。 | 力量每级让攻击伤害乘以 1 + 1.3；虚弱减 0.5。 | 力量每级加 3；虚弱减 4。 |
 | 护甲 | 服务端规则 | 和 1.8.9 一样。 | 每点护甲固定减少 4% 的伤害，没有韧性。 | 伤害越大，护甲减得越少；韧性有帮助。 |
 | 保护附魔 | 服务端规则 | 和 1.8.9 一样。 | 护甲上的保护类附魔叠加时带随机成分，最多减伤 80%。 | 每级固定，最多减伤 80%。 |
 | 自然回血 | 服务端规则 | 和 1.8.9 一样。 | 饱食度 18 以上时每 4 秒回 1 点血，消耗 3 点饥饿值；饱食度满时不会回得更快。 | 饱食度满时用饱和度快速回血；慢速回血消耗 6 点。 |
-| 附魔金苹果 | 服务端规则 | 和 1.8.9 一样。 | 再生 V 30 秒、伤害吸收 I，另有抗性提升和抗火。 | 再生 II 20 秒、伤害吸收 IV，另有同样的抗性提升和抗火。 |
+| 附魔金苹果 | 服务端规则 | 和 1.8.9 一样。 | 再生 V 30 秒、伤害吸收 I，另有抗性提升和抗火。能用八个金块和一个苹果合成。 | 再生 II 20 秒、伤害吸收 IV，另有同样的抗性提升和抗火。只能找到。 |
+| 喷溅药水 | 服务端规则 | 和 1.8.9 一样。 | 时间只有喝下时的四分之三。被瓶子砸中的人得到全部效果，其他人的脚离得越远，得到的越少。 | 时间和喝下时一样长。能得到多少，看你的身体离瓶子破碎的位置多近。 |
+| 药水时长 | 服务端规则 | 和 1.8.9 一样。 | 剧毒 II 持续 22.5 秒，延长版的剧毒和生命恢复持续 2 分钟。 | 21.6 秒和 1.5 分钟。其他药水两版一样长。 |
 | 剑格挡 | 服务端规则 | 和 1.8.9 一样。 | 使用剑会格挡：受到的伤害在算护甲前约减半。 | 剑不能格挡。 |
 | 钓竿击中 | 服务端规则 | 和 1.8.9 一样。 | 浮漂打中生物时造成 0 伤害，会把它击退，然后钩住。玩家会忽略 0 伤害，所以不会被击退也不会被钩住，和原版 1.8.9 一样。 | 浮漂只钩住打中的东西。 |
 | 钓起掉落物 | 服务端规则 | 和 1.8.9 一样。 | 浮漂会直接穿过掉落物。 | 会钩住，收竿时把它拉向你。 |
+| 开阔水域的宝藏 | 服务端规则 | 和 1.8.9 一样。 | 任何水里都能钓到宝藏，只有一格水也行。 | 浮标周围两格和下面一格都要是水，上面只能有空气和睡莲。 |
 | 冲击与击退抗性 | 服务端规则 | 和 1.8.9 一样。 | 冲击附魔的箭把谁都推得一样远。 | 目标的击退抗性越高推得越近，铁傀儡完全推不动。 |
+| 移动中投掷 | 服务端规则 | 和 1.8.9 一样。 | 箭和投掷物飞得和你站着不动时一样。 | 它们还带上你自己的速度：向前跑着射得更远，横着走会往旁边偏。 |
+| 投射物散布 | 服务端规则 | 和 1.8.9 一样。 | 箭和投掷物通常偏得很少，偶尔会偏很多。 | 偏差不会超过固定的范围，大约是通常偏差的两倍。 |
 | 黏液块的弹跳 | 服务端规则 | 和 1.8.9 一样；没有黏液块。 | 按落下的速度弹起，掉落物不会弹。 | 按这一刻里落地的时机计算，弹得稍高一点。掉落物也会弹。 |
 | 穿过水的摔落 | 服务端规则 | 和 1.8.9 一样。 | 一刻开始或结束时在水里才会抵消摔落，所以快速穿过一层薄水后落地仍可能受伤。 | 一刻之内穿过的水也会抵消。 |
 | 摔落伤害 | 服务端规则 | 和 1.8.9 一样。 | 落地那一刻下落的距离不算，伤害向上取整。 | 全部距离都算，伤害向下取整。 |
+| 重生保护 | 服务端规则 | 和 1.8.9 一样。 | 进入世界或重生后 3 秒内不会受伤。 | 只到你的游戏加载完世界为止。 |
+| 踩坏耕地 | 服务端规则 | 和 1.8.9 一样。 | 任何生物和玩家落在耕地上都可能把它踩成泥土。 | 鸡、兔子、蝙蝠这样的小生物不会。 |
 | 氧气恢复 | 服务端规则 | 和 1.8.9 一样。 | 离开水后，氧气立刻全部恢复。 | 氧气逐渐恢复，全部恢复最多需要 3.75 秒；有水下呼吸效果时，在水里也会恢复。 |
+| 骷髅的射箭方式 | 服务端规则 | 和 1.8.9 一样。 | 站着不动。你离得越近，它射得越快，力道越弱。 | 绕着你走，你靠近时后退，每一箭都是满力，大约每三秒一箭，困难难度下每两秒一箭。 |
+| 阳光下的小僵尸 | 服务端规则 | 和 1.8.9 一样。 | 小僵尸白天不会着火。 | 会着火，和大僵尸一样。 |
 | 位置的精度 | 服务端规则 | 和 1.8.9 一样。 | 服务器告诉你的位置精确到 1/32 格，某个方向移动满 1/8 格或每 3 秒才发送一次，所以你看到的人最多和真实位置差 1/8 格。 | 精确到 1/4096 格，几乎一动就发送。 |
 | 水中的箭 | 服务端规则 | 箭在水里每刻保留 80% 的速度，所以能射远一倍。 | 和 26.4.1 一样。 | 箭在水里每刻保留 60% 的速度。 |
 | 和平难度的饥饿值 | 服务端规则 | 和平难度只恢复生命值。 | 和 26.4.1 一样。 | 和平难度会恢复生命值和饥饿值。 |
@@ -488,6 +509,7 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 小方块的选取范围 | 客户端手感 | 和 1.8.9 一样。 | 花的范围固定在格子中间，和画出来的位置对不上；火把、树苗、拉杆、绊线钩、连着几面的藤蔓和上坡铁轨大一圈。 | 更贴近看起来的样子。 |
 | 楼梯的选中框 | 显示 | 和 1.8.9 一样。 | 线框画成一整格，但能点到的范围仍是台阶的形状。 | 沿着台阶的形状画。 |
 | 装满的桶的瞄准 | 服务端规则 | 和 1.8.9 一样。 | 装满的桶不理会能穿过去的方块，所以会倒在草和花的后面。 | 准星指着什么就是什么，所以会倒在草和花的旁边或上面。 |
+| 水中的光照 | 服务端规则 | 和 1.8.9 一样。 | 每一格水或冰让光减弱 3 级，所以水面以下五格就全黑了。 | 只减弱 1 级，所以光能照到水下 15 格。改变设置后，周围的光照会在几秒内跟着变。 |
 | 挖掘疲劳 | 服务端规则 | 每一级让挖掘速度减少 20%，V 级起完全挖不动。 | 挖掘疲劳 III 级和 IV 级让挖掘比现在慢 10 倍。 | 每一级让挖掘速度乘 0.3。 |
 | 点击位置的精度 | 客户端手感 | 和 1.8.9 一样。 | 服务器收到的方块点击位置按 1/16 格向下取整，所以点在侧面中间稍上的位置放半砖，可能放到下半。 | 服务器收到精确的位置。 |
 | 攻击音效 | 显示 | 和 1.8.9 一样。 | 攻击本身没有音效。 | 重击、轻击、横扫、暴击和击退各有音效。 |

@@ -1,6 +1,8 @@
 package com.urntt.version;
 
 import com.urntt.version.command.VersionCommandExtension;
+import com.urntt.version.light.ServerRelighting;
+import com.urntt.version.light.WaterLight;
 import com.urntt.version.network.SuggestionsPayload;
 import com.urntt.version.network.VersionNetworking;
 import com.urntt.version.older.OlderClient;
@@ -25,6 +27,8 @@ public final class VersionMod implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		VersionNetworking.register();
+		WaterLight.register();
+		ServerRelighting.register();
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> VersionCommandExtension.register(dispatcher));
 
 		// The rules belong to the running server: a dedicated server reads them from its file when it starts, an

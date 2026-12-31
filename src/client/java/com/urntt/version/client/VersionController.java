@@ -140,6 +140,15 @@ public final class VersionController {
 		return Optional.ofNullable(this.effectiveSuggestions());
 	}
 
+	/** The version of {@code feature} that the server the player is on applies, as far as the mod knows. */
+	public GameVersion serverVersion(final Feature feature) {
+		if (!(this.scene instanceof Scene.Multiplayer)) {
+			return this.version(feature);
+		}
+		Choices suggested = this.effectiveSuggestions();
+		return suggested == null ? GameVersion.CURRENT : suggested.get(feature);
+	}
+
 	/** The version {@code feature} follows on the client right now. */
 	public GameVersion version(final Feature feature) {
 		VersionSettings settings = this.settings.get();
