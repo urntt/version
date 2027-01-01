@@ -34,6 +34,8 @@
 		"animation.PlayerCapeModelMixin",
 		"animation.PlayerModelAccessor",
 		"animation.ThrownItemRendererMixin",
+		"block.BubbleColumnLookMixin",
+		"block.BubbleColumnSoundMixin",
 		"block.LevelExtractorMixin",
 		"block.MinecraftMiningMixin",
 		"block.MultiPlayerGameModeMixin",

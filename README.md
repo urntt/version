@@ -182,6 +182,7 @@ Details: [docs/behavior.md](docs/behavior.md#blocks-and-sounds)
 | Outline of Stairs | Display | As 1.8.9. | The outline goes around the whole block, although you aim at the steps. | It follows the steps. |
 | Aiming With Full Buckets | Server rule | As 1.8.9. | A full bucket ignores blocks you can walk through, so it pours behind grass and flowers. | It aims at what your crosshair is on, so it pours next to or on top of them. |
 | Light in Water | Server rule | As 1.8.9. | Each block of water or ice takes away 3 light levels, so it is dark five blocks below the surface. | Each takes away 1, so light reaches 15 blocks down. When you change this, the light around you follows within seconds. |
+| Bubble Columns | Server rule | As 1.8.9. | The water above soul sand and magma blocks is like all other water. It neither moves anything nor has bubbles, and you drown in it. | Bubbles lift players, mobs, items, and boats above soul sand and pull them down above magma blocks. Everyone can breathe in them. |
 | Mining Fatigue | Server rule | Each level takes away 20% of the breaking speed, all of it from level V on. | Mining Fatigue III and IV slow breaking ten times as much as now. | Each level multiplies the breaking speed by 0.3. |
 | Click Precision | Client feel | As 1.8.9. | The server learns where you clicked a block in sixteenths, rounded down, so a slab placed a little above the middle of a side can go to the bottom half. | The server learns the exact point. |
 | Attack Sounds | Display | As 1.8.9. | Hitting plays no sound of its own. | Strong, weak, sweeping, critical, and knockback hits each have a sound. |
@@ -535,6 +536,7 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 楼梯的选中框 | 显示 | 和 1.8.9 一样。 | 线框画成一整格，但能点到的范围仍是台阶的形状。 | 沿着台阶的形状画。 |
 | 装满的桶的瞄准 | 服务端规则 | 和 1.8.9 一样。 | 装满的桶不理会能穿过去的方块，所以会倒在草和花的后面。 | 准星指着什么就是什么，所以会倒在草和花的旁边或上面。 |
 | 水中的光照 | 服务端规则 | 和 1.8.9 一样。 | 每一格水或冰让光减弱 3 级，所以水面以下五格就全黑了。 | 只减弱 1 级，所以光能照到水下 15 格。改变设置后，周围的光照会在几秒内跟着变。 |
+| 气泡柱 | 服务端规则 | 和 1.8.9 一样。 | 灵魂沙和岩浆块上方的水和其他的水一样：不会推动任何东西，没有气泡，在里面会溺水。 | 气泡在灵魂沙上方把玩家、生物、物品和船往上托，在岩浆块上方往下拉。在气泡里谁都可以呼吸。 |
 | 挖掘疲劳 | 服务端规则 | 每一级让挖掘速度减少 20%，V 级起完全挖不动。 | 挖掘疲劳 III 级和 IV 级让挖掘比现在慢 10 倍。 | 每一级让挖掘速度乘 0.3。 |
 | 点击位置的精度 | 客户端手感 | 和 1.8.9 一样。 | 服务器收到的方块点击位置按 1/16 格向下取整，所以点在侧面中间稍上的位置放半砖，可能放到下半。 | 服务器收到精确的位置。 |
 | 攻击音效 | 显示 | 和 1.8.9 一样。 | 攻击本身没有音效。 | 重击、轻击、横扫、暴击和击退各有音效。 |

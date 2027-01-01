@@ -686,5 +686,9 @@
 	"feature.version.water_light.description": "每一格水和冰让光变暗多少。",
 	"feature.version.water_light.1.8.9": "1.8.9：3 级，水下 5 格就全黑了。",
 	"feature.version.water_light.current": "现在：1 级，水下 15 格内都有光。",
+	"feature.version.bubble_columns": "气泡柱",
+	"feature.version.bubble_columns.description": "灵魂沙和岩浆块上方的水有什么作用。",
+	"feature.version.bubble_columns.1.8.9": "1.8.9：没有作用，和其他的水一样。",
+	"feature.version.bubble_columns.current": "现在：气泡会把你托上去或者拉下去，在里面可以呼吸。",
 	"feature.version.bucket_aim.current": "现在：准星指着什么就是什么，所以会倒在草和花的旁边或上面。"
 }

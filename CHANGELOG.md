@@ -44,6 +44,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Name Tags: in 1.8.9, names were a little larger, hardly seen through blocks, and lower for those who sneak.
 - Held Item Name: in 1.8.9, the name above the hotbar was white, however rare the item.
 - Action Bar Shadow: in 1.8.9, messages above the hotbar had no shadow.
+- Bubble Columns: in 1.8.9, the water above soul sand and magma blocks was like all other water.
 
 ### Fixed
 

@@ -686,5 +686,9 @@
 	"feature.version.water_light.description": "How much darker each block of water and ice makes it.",
 	"feature.version.water_light.1.8.9": "1.8.9: 3 light levels, so it is dark below 5 blocks.",
 	"feature.version.water_light.current": "Now: 1 light level, so you see down to 15 blocks.",
+	"feature.version.bubble_columns": "Bubble Columns",
+	"feature.version.bubble_columns.description": "What the water above soul sand and magma blocks does.",
+	"feature.version.bubble_columns.1.8.9": "1.8.9: nothing, it is like all other water.",
+	"feature.version.bubble_columns.current": "Now: bubbles lift you, or pull you down. You can breathe in them.",
 	"feature.version.bucket_aim.current": "Now: what your crosshair is on, so it pours next to or on top of them."
 }
