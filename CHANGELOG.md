@@ -54,6 +54,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Experience Orb Merging: in 1.8.9, each orb stayed an entity of its own.
 - Editing Signs: in 1.8.9, a sign kept its text once you were done with it.
 - Chat Length: in 1.8.9, messages and commands had at most 100 characters.
+- Free Trapdoors: in 1.8.9, trapdoors needed a block at their hinges, and fell without it.
+- Placing Without Support: in 1.8.9, fence gates, pumpkins, jack o'lanterns, flower pots, and beds needed a block below them.
+- Attaching to Glass: in 1.8.9, torches, levers, ladders, rails, redstone wire, and doors needed opaque blocks.
+- Chests Side by Side: in 1.8.9, chests next to each other were always one large chest.
+- Waterlogged Blocks: in 1.8.9, a block took the place of water, buckets poured next to it, and water washed rails away.
+- Boats: in 1.8.9, a boat carried one player, went where they looked, and broke when it hit something fast or fell far.
+- Potion Glint: in 1.8.9, potions with an effect glinted like enchanted items.
+- Potion Colors: 1.8.9's colors for Speed, Strength, Poison, and nine more effects, in potions and particles.
+- Particles of Several Effects: in 1.8.9, they all had one color, mixed from those of the effects, and there were twice as many.
+- Boss Bars: in 1.8.9, there was one bar for all bosses, with the health of the one drawn last.
+- Pick Block From Inventory: in 1.8.9, the middle mouse button only selected a block that was in the hotbar.
+- Armor Swapping: in 1.8.9, using armor did nothing while you wore another piece.
 
 ### Fixed
 

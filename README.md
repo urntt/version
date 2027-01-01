@@ -163,6 +163,7 @@ Details: [docs/behavior.md](docs/behavior.md#server-combat-and-survival-rules)
 | Experience Orb Merging | Server rule | As 1.8.9. | Each orb stays an entity of its own. | Orbs of the same value merge. You still collect them one by one. |
 | Editing Signs | Server rule | As 1.8.9. | A sign keeps its text once you are done with it. | A right click lets you change it. Signs that run commands stay as they are. |
 | Chat Length | Server rule | As 1.8.9. | 100 characters. Servers hold back longer messages. | 256 characters. |
+| Boats | Server rule | As 1.8.9. | One passenger. The boat turns to where they look, and breaks when it hits something fast. | Room for two. The left and right keys each move one oar, and the boat is faster and does not break. The passenger in front rows. |
 | Position Precision | Server rule | As 1.8.9. | The server tells you where others are to 1/32 of a block, once they moved by 1/8 along an axis or every 3 seconds, so you see them up to 1/8 of a block off. | To 1/4096 of a block, at almost every move. |
 | Arrows in Water | Server rule | Arrows keep 80% of their speed each tick in water, so they go twice as far. | As 26.4.1. | Arrows keep 60% of their speed each tick in water. |
 | Food in Peaceful | Server rule | Peaceful difficulty only restores health. | As 26.4.1. | Peaceful difficulty restores health and food. |
@@ -189,7 +190,12 @@ Details: [docs/behavior.md](docs/behavior.md#blocks-and-sounds)
 | Aiming at Redstone Wire | Client feel | As 1.8.9. | Your crosshair hits redstone wire anywhere on the floor of its block. | Only in the middle and on the sides it connects to. |
 | Aiming at Small Blocks | Client feel | As 1.8.9. | Flowers are hit in the middle of the block, even if they are drawn beside it; torches, saplings, levers, tripwire hooks, vines on several sides, and rails on slopes in a bigger box. | Closer to how they look. |
 | Outline of Stairs | Display | As 1.8.9. | The outline goes around the whole block, although you aim at the steps. | It follows the steps. |
+| Free Trapdoors | Server rule | As 1.8.9. | Only at the side of a block. They fall when that block is gone. | Anywhere, also on the floor, below a ceiling, and in the air next to other blocks. |
+| Placing Without Support | Server rule | As 1.8.9. | They need a solid block below to be placed, and flower pots fall without it. | They can be placed anywhere, also in the air next to other blocks. |
+| Attaching to Glass | Server rule | As 1.8.9. | Mostly opaque blocks. Glass, ice, sea lanterns, and other see-through blocks do not. | Every block whose face there is whole, such as glass, except leaves. |
+| Chests Side by Side | Server rule | As 1.8.9. | All chests next to each other, so there is no place next to a large one. | The ones that you put next to each other without sneaking. Others stay apart, also next to a large one. Sneak and click a chest to put one next to it. |
 | Aiming With Full Buckets | Server rule | As 1.8.9. | A full bucket ignores blocks you can walk through, so it pours behind grass and flowers. | It aims at what your crosshair is on, so it pours next to or on top of them. |
+| Waterlogged Blocks | Server rule | As 1.8.9. | A block takes the place of water, and rails are washed away. | A block put into a water source keeps the water, which flows out of it. Buckets fill and empty blocks, unless you sneak. Broken ones leave the water behind. |
 | Light in Water | Server rule | As 1.8.9. | Each block of water or ice takes away 3 light levels, so it is dark five blocks below the surface. | Each takes away 1, so light reaches 15 blocks down. When you change this, the light around you follows within seconds. |
 | Bubble Columns | Server rule | As 1.8.9. | The water above soul sand and magma blocks is like all other water. It neither moves anything nor has bubbles, and you drown in it. | Bubbles lift players, mobs, items, and boats above soul sand and pull them down above magma blocks. Everyone can breathe in them. |
 | Mining Fatigue | Server rule | Each level takes away 20% of the breaking speed, all of it from level V on. | Mining Fatigue III and IV slow breaking ten times as much as now. | Each level multiplies the breaking speed by 0.3. |
@@ -219,6 +225,9 @@ Details: [docs/behavior.md](docs/behavior.md#animations)
 | Fishing Line | Display | In first person, the line starts further ahead of your eyes than in 1.8.9; in third person, slightly further from the body. | In first person, the line starts at a fixed point near your eyes, whatever your field of view. | It starts at the tip of the rod on your screen. |
 | Hurt Tint | Display | Hurt and dying mobs and players turn 40% red. | As 26.4.1. | Hurt and dying mobs and players turn 30% red. |
 | Enchantment Glint | Display | The stripes are wide and dim on held items, and bright in screens. | Two layers of upright stripes move quickly against each other over enchanted items and armor. | One slow pattern of crossed stripes. |
+| Potion Glint | Display | As 1.8.9. | Those with an effect do. | Only enchanted ones do. |
+| Potion Colors | Display | As 1.8.9. | The older colors, some of which are hard to tell apart. | Brighter colors that differ more. |
+| Particles of Several Effects | Display | As 1.8.9. | All particles have one color, mixed from those of the effects. | Each particle has the color of one of the effects, and there are half as many. What others have is only known for sure in singleplayer and on servers with this mod. |
 | Item Pickup | Display | An item you pick up flies to 1.12 blocks above your feet, but one that others pick up to half a block below their feet. | An item that is picked up flies to half a block above the feet. | It flies to the middle of the body, 0.81 blocks above your feet. |
 | Thrown Items | Display | As 26.4.1. | Snowballs, ender pearls, potions, and other thrown items are 1/8 of a block lower and mirrored. | They look as in your inventory. |
 | Fireballs | Display | As 1.8.9. | The fireballs of ghasts are 2 blocks wide and those of blazes half a block, and they look equally bright from every side. | They are a quarter smaller, and darker from some sides. |
@@ -251,6 +260,9 @@ Details: [docs/behavior.md](docs/behavior.md#hud-and-screens)
 | Tooltip Attributes | Display | As 1.8.9. | Tooltips list attributes as blue "+N" lines, the item's own amounts with Sharpness counted, and leave out attributes 1.8.9 did not have, such as the attack speed. | Green lines under a heading for the slot, with the base values added. |
 | Held Item Name | Display | As 1.8.9. | The name that shows above the hotbar when you switch items is white. | It has the color of the item's rarity, as in the tooltip: enchanted items are light blue, for example. |
 | Action Bar Shadow | Display | As 1.8.9. | Messages above the hotbar, such as what a jukebox plays, have no shadow. | They have one, so you can read them in front of something bright. |
+| Boss Bars | Display | As 1.8.9. | One bar for all bosses, the health of the one drawn last. | One bar for each boss nearby, one below the other, purple for withers. |
+| Pick Block From Inventory | Client feel | As 1.8.9. | It only selects a block that is in your hotbar. | If the block is in the rest of your inventory, it swaps it into your hand. |
+| Armor Swapping | Client feel | As 1.8.9. | Nothing. You have to take off the other piece first. | It swaps the two. |
 
 ### Block-Hitting
 
@@ -526,6 +538,7 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 经验球合并 | 服务端规则 | 和 1.8.9 一样。 | 每个球都是单独的实体。 | 数值相同的球会合并，捡的时候仍然一个一个地算。 |
 | 编辑告示牌 | 服务端规则 | 和 1.8.9 一样。 | 告示牌写好后不能再改。 | 右键点击就可以改。会执行命令的告示牌不受影响。 |
 | 聊天长度 | 服务端规则 | 和 1.8.9 一样。 | 100 个字。服务器会拦下更长的消息。 | 256 个字。 |
+| 船 | 服务端规则 | 和 1.8.9 一样。 | 只能坐一个。船朝玩家看的方向走，快速撞上东西会碎。 | 能坐两个，由前面的人划。左右键各划一支桨，船更快，撞了也不会碎。 |
 | 位置的精度 | 服务端规则 | 和 1.8.9 一样。 | 服务器告诉你的位置精确到 1/32 格，某个方向移动满 1/8 格或每 3 秒才发送一次，所以你看到的人最多和真实位置差 1/8 格。 | 精确到 1/4096 格，几乎一动就发送。 |
 | 水中的箭 | 服务端规则 | 箭在水里每刻保留 80% 的速度，所以能射远一倍。 | 和 26.4.1 一样。 | 箭在水里每刻保留 60% 的速度。 |
 | 和平难度的饥饿值 | 服务端规则 | 和平难度只恢复生命值。 | 和 26.4.1 一样。 | 和平难度会恢复生命值和饥饿值。 |
@@ -552,7 +565,12 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 红石线的选取范围 | 客户端手感 | 和 1.8.9 一样。 | 整格地面都能点到红石线。 | 只有中间和连出去的方向。 |
 | 小方块的选取范围 | 客户端手感 | 和 1.8.9 一样。 | 花的范围固定在格子中间，和画出来的位置对不上；火把、树苗、拉杆、绊线钩、连着几面的藤蔓和上坡铁轨大一圈。 | 更贴近看起来的样子。 |
 | 楼梯的选中框 | 显示 | 和 1.8.9 一样。 | 线框画成一整格，但能点到的范围仍是台阶的形状。 | 沿着台阶的形状画。 |
+| 活板门的放置 | 服务端规则 | 和 1.8.9 一样。 | 只能贴着方块的侧面，那个方块没了就会掉。 | 哪里都可以，也能放在地面上和天花板下，不需要支撑。 |
+| 更多方块可以悬空放 | 服务端规则 | 和 1.8.9 一样。 | 下面必须有实心方块才能放，下面没了花盆就会掉。 | 哪里都可以放，也能悬空贴着别的方块放。 |
+| 贴在玻璃等方块上 | 服务端规则 | 和 1.8.9 一样。 | 基本只有不透明的方块。玻璃、冰、海晶灯这类透光的方块不行。 | 只要那一面是完整的就行，例如玻璃。树叶除外。 |
+| 箱子可以并排放 | 服务端规则 | 和 1.8.9 一样。 | 挨着的箱子都会合并，所以大箱子旁边不能再放。 | 不潜行时并排放下的才会合并。潜行放下的不合并，大箱子旁边也能继续放。潜行点击一个箱子的侧面，会和它合并。 |
 | 装满的桶的瞄准 | 服务端规则 | 和 1.8.9 一样。 | 装满的桶不理会能穿过去的方块，所以会倒在草和花的后面。 | 准星指着什么就是什么，所以会倒在草和花的旁边或上面。 |
+| 方块含水 | 服务端规则 | 和 1.8.9 一样。 | 放下的方块会占掉水的位置，铁轨会被水冲走。 | 放进水源里的方块会保留水，水也会从里面流出来。用桶可以给方块灌水和取水，潜行时除外。敲掉方块后水还在。 |
 | 水中的光照 | 服务端规则 | 和 1.8.9 一样。 | 每一格水或冰让光减弱 3 级，所以水面以下五格就全黑了。 | 只减弱 1 级，所以光能照到水下 15 格。改变设置后，周围的光照会在几秒内跟着变。 |
 | 气泡柱 | 服务端规则 | 和 1.8.9 一样。 | 灵魂沙和岩浆块上方的水和其他的水一样：不会推动任何东西，没有气泡，在里面会溺水。 | 气泡在灵魂沙上方把玩家、生物、物品和船往上托，在岩浆块上方往下拉。在气泡里谁都可以呼吸。 |
 | 挖掘疲劳 | 服务端规则 | 每一级让挖掘速度减少 20%，V 级起完全挖不动。 | 挖掘疲劳 III 级和 IV 级让挖掘比现在慢 10 倍。 | 每一级让挖掘速度乘 0.3。 |
@@ -582,6 +600,9 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 鱼线 | 显示 | 第一人称时，鱼线的起点比 1.8.9 更靠前；第三人称时离身体稍远一点。 | 第一人称时，鱼线从眼睛附近的固定位置开始，不管视野多大。 | 从屏幕上钓竿的尖端开始。 |
 | 受伤变红 | 显示 | 受伤和死亡的生物和玩家变得 40% 红。 | 和 26.4.1 一样。 | 受伤和死亡的生物和玩家变得 30% 红。 |
 | 附魔光效 | 显示 | 条纹在手里又宽又暗，在界面里很亮。 | 附魔物品和盔甲上有两层竖条纹，朝不同方向快速移动。 | 一层缓慢移动的交叉条纹。 |
+| 药水光效 | 显示 | 和 1.8.9 一样。 | 有效果的药水都会。 | 只有附魔的药水才会。 |
+| 药水颜色 | 显示 | 和 1.8.9 一样。 | 旧的颜色，有些不容易分清。 | 更鲜艳，彼此更容易分清。 |
+| 多种效果的粒子 | 显示 | 和 1.8.9 一样。 | 粒子都是一种颜色，由各效果的颜色混合而成。 | 每个粒子取其中一种效果的颜色，数量减半。别人有哪些效果，只有单人游戏和装了本模组的服务器上才能准确知道。 |
 | 捡起物品 | 显示 | 自己捡起的物品飞向脚上方 1.12 格处，别人捡起的飞向对方脚下 0.5 格处。 | 捡起的物品飞向脚上方 0.5 格处。 | 飞向身体中间，你自己是脚上方 0.81 格。 |
 | 扔出的物品 | 显示 | 和 26.4.1 一样。 | 雪球、末影珍珠、药水等扔出的物品低 1/8 格，并且左右相反。 | 和物品栏里的样子一样。 |
 | 火球 | 显示 | 和 1.8.9 一样。 | 恶魂的火球宽 2 格，烈焰人的宽半格，从哪个方向看都一样亮。 | 小四分之一，从有些方向看会偏暗。 |
@@ -614,6 +635,9 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 物品提示的属性 | 显示 | 和 1.8.9 一样。 | 物品提示用蓝色的“+N”行列出属性，是物品本身的数值并算上锋利，不列 1.8.9 没有的属性，比如攻击速度。 | 绿色的行放在部位标题下，加上了基础值。 |
 | 手持物品的名字 | 显示 | 和 1.8.9 一样。 | 切换物品时，快捷栏上方显示的名字是白色的。 | 名字按稀有度上色，和物品提示里一样，例如附魔的物品是淡蓝色。 |
 | 快捷栏上方消息的阴影 | 显示 | 和 1.8.9 一样。 | 快捷栏上方的消息没有阴影，例如唱片机正在播放什么。 | 有阴影，亮的背景上也看得清。 |
+| Boss 血条 | 显示 | 和 1.8.9 一样。 | 所有 Boss 共用一条，显示最后画出的那个的生命。 | 附近每个 Boss 各一条，从上往下排，凋灵的是紫色。 |
+| 从背包选取方块 | 客户端手感 | 和 1.8.9 一样。 | 只能选中快捷栏里已有的方块。 | 方块在背包里时，会把它换到手上。 |
+| 盔甲交换 | 客户端手感 | 和 1.8.9 一样。 | 没有反应，要先脱下身上那件。 | 直接和身上那件交换。 |
 
 ### 格挡挥击
 

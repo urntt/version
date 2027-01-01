@@ -37,6 +37,7 @@
 		"ParticleAccessor",
 		"ParticleEngineAccessor",
 		"ParticleGroupAccessor",
+		"SingleQuadParticleAccessor",
 		"SpawnerRendererRecorderMixin",
 		"TextureTransformClockMixin",
 		"TheEndPortalRendererRecorderMixin",

@@ -526,6 +526,19 @@ public final class Features {
 	public static final Feature GLINT = Feature.ofAll("glint", Category.ANIMATIONS, Kind.DISPLAY);
 
 	/**
+	 * Whether potions glint as if they were enchanted: those with an effect did until 1.19.3; now only enchanted items do.
+	 */
+	public static final Feature POTION_GLINT = Feature.of("potion_glint", Category.ANIMATIONS, Kind.DISPLAY);
+
+	/** The colors of potions and of the particles around whoever has an effect: 12 of them changed in 1.19.4. */
+	public static final Feature POTION_COLORS = Feature.of("potion_colors", Category.ANIMATIONS, Kind.DISPLAY);
+
+	/**
+	 * The particles around someone with several effects: all in the mix of their colors in 1.8.9, each in one of them now.
+	 */
+	public static final Feature EFFECT_PARTICLES = Feature.of("effect_particles", Category.ANIMATIONS, Kind.DISPLAY);
+
+	/**
 	 * Whether a player can mine and use an item at the same time: in 1.7.10 holding attack kept breaking a block during an
 	 * item's use, swinging the arm, and an item could be used while a block was being broken, so blocking with a sword
 	 * and mining went together; 1.8 stopped both, as now.
@@ -585,6 +598,21 @@ public final class Features {
 
 	/** Whether messages above the hotbar, such as what a jukebox plays, have a shadow: not in 1.8.9; now they do. */
 	public static final Feature ACTION_BAR_SHADOW = Feature.of("action_bar_shadow", Category.HUD, Kind.DISPLAY);
+
+	/**
+	 * The health bars of bosses: in 1.8.9 one, of the wither or dragon drawn last; now one for each that the server tells
+	 * of.
+	 */
+	public static final Feature BOSS_BARS = Feature.of("boss_bars", Category.HUD, Kind.DISPLAY);
+
+	/**
+	 * What the middle mouse button does without creative mode: 1.8.9 only selected a block in the hotbar; now the rest of
+	 * the inventory counts, too.
+	 */
+	public static final Feature PICK_INVENTORY = Feature.of("pick_inventory", Category.HUD, Kind.CLIENT_FEEL);
+
+	/** What using armor does while the player wears another piece: nothing in 1.8.9; now the two change places. */
+	public static final Feature ARMOR_SWAP = Feature.of("armor_swap", Category.HUD, Kind.CLIENT_FEEL);
 
 	/**
 	 * How the hearts flash: in 1.7.10 twice within 10 ticks after damage, never after healing, and without the hearts
@@ -698,6 +726,12 @@ public final class Features {
 	/** How long a chat message or command can be: 100 characters in 1.8.9, 256 now. */
 	public static final Feature CHAT_LENGTH = Feature.of("chat_length", Category.SERVER_RULES, Kind.SERVER_RULE);
 
+	/**
+	 * How boats move, how many they carry, and whether they break: 1.8.9's carried one, turned to where they went, and broke
+	 * at walls.
+	 */
+	public static final Feature BOATS = Feature.of("boats", Category.SERVER_RULES, Kind.SERVER_RULE);
+
 	/** Whether peaceful difficulty fills up the food bar: not in 1.7.10, where it only healed; since 1.8 it does both. */
 	public static final Feature PEACEFUL_FOOD = Feature.of("peaceful_food", Category.SERVER_RULES, Kind.SERVER_RULE,
 			GameVersion.V1_7_10);
@@ -800,8 +834,28 @@ public final class Features {
 	/** The outline drawn around stairs: in 1.8.9 the whole block, although the player aimed at their shape; now that shape. */
 	public static final Feature STAIR_OUTLINE = Feature.of("stair_outline", Category.BLOCKS, Kind.DISPLAY);
 
+	/** Where trapdoors can be placed: only at the side of a block that holds them in 1.8.9; now anywhere. */
+	public static final Feature FREE_TRAPDOOR = Feature.of("free_trapdoor", Category.BLOCKS, Kind.SERVER_RULE);
+
+	/** Whether fence gates, pumpkins, flower pots, and beds need a block below them: they did in 1.8.9. */
+	public static final Feature FREE_PLACING = Feature.of("free_placing", Category.BLOCKS, Kind.SERVER_RULE);
+
+	/**
+	 * What holds torches, rails, doors, and the like: in 1.8.9 a few opaque blocks; now every whole face, such as that of
+	 * glass.
+	 */
+	public static final Feature ATTACHING = Feature.of("attaching", Category.BLOCKS, Kind.SERVER_RULE);
+
+	/** Which chests go together: in 1.8.9 all that are next to each other; now only those that players place so. */
+	public static final Feature CHEST_PAIRS = Feature.of("chest_pairs", Category.BLOCKS, Kind.SERVER_RULE);
+
 	/** What a full bucket aims at: in 1.8.9 only blocks that players cannot walk through, now what the crosshair is on. */
 	public static final Feature BUCKET_AIM = Feature.of("bucket_aim", Category.BLOCKS, Kind.SERVER_RULE);
+
+	/**
+	 * Whether blocks can have water in them: not in 1.8.9, where they took its place, and water washed rails away.
+	 */
+	public static final Feature WATERLOGGING = Feature.of("waterlogging", Category.BLOCKS, Kind.SERVER_RULE);
 
 	/** How much light a block of water or ice takes away: 3 levels in 1.8.9, 1 since 1.13. */
 	public static final Feature WATER_LIGHT = Feature.of("water_light", Category.BLOCKS, Kind.SERVER_RULE);
@@ -816,16 +870,16 @@ public final class Features {
 			SPRINT_START, SPRINT_LIMIT, SNEAK_SLOWDOWN, SNEAK_EYE, SNEAK_BOX, POSES, SNEAK_CAMERA, BOB_PITCH, HURT_TILT,
 			TARGET_LAG, MOUSE_INPUT, RAW_INPUT, ATTACK_COOLDOWN, SWEEP, CRITS, KNOCKBACK, ATTACK_EXHAUSTION, EXHAUSTION, WEAPONS,
 			SHARPNESS, STRENGTH, ARMOR, PROTECTION, REGEN, NOTCH_APPLE, SPLASH_POTIONS, POTION_TIMES, SWORD_BLOCK, ROD_HIT, HOOK_ITEMS, OPEN_WATER, PUNCH_RESISTANCE, SHOOTER_MOTION, PROJECTILE_SPREAD, PEARL_COOLDOWN, SLIME_BOUNCE, BED_BOUNCE,
-			WATER_FALL, FALL_DAMAGE, SOFT_LANDING, RESPAWN_PROTECTION, BED_SPAWN, TRAMPLING, AIR_REFILL, SPAWN_DARK, SKELETON_FIGHT, BABY_ZOMBIE_SUN, ORB_MERGE, SIGN_EDIT, CHAT_LENGTH,
+			WATER_FALL, FALL_DAMAGE, SOFT_LANDING, RESPAWN_PROTECTION, BED_SPAWN, TRAMPLING, AIR_REFILL, SPAWN_DARK, SKELETON_FIGHT, BABY_ZOMBIE_SUN, ORB_MERGE, SIGN_EDIT, CHAT_LENGTH, BOATS,
 			TARGET_MARGIN, CREATIVE_REACH, HAND_DIP, WATER_SINKING, WATER_DESCEND, WATER_SPRINT_DRAG, WATER_CURRENT, WATER_LADDER, TRAPDOOR_LADDER, FLUID_BOX,
 			FLUID_JUMP, FLUID_LEDGE, LAVA_MOVEMENT, LAVA_CURRENT, SOUL_SAND, BLOCK_PATH, ENTITY_PUSH, LADDER_SHAPE, LILY_PAD_SHAPE,
 			FARMLAND_SHAPE, PANE_SHAPE, END_PORTAL_FRAME_SHAPE, BREWING_STAND_SHAPE, CAULDRON_SHAPE, HOPPER_SHAPE,
-			ANVIL_SHAPE, CROP_OUTLINE, FENCE_OUTLINE, WIRE_OUTLINE, SMALL_OUTLINE, STAIR_OUTLINE, BUCKET_AIM, WATER_LIGHT, BUBBLE_COLUMNS, MINING_FATIGUE,
+			ANVIL_SHAPE, CROP_OUTLINE, FENCE_OUTLINE, WIRE_OUTLINE, SMALL_OUTLINE, STAIR_OUTLINE, FREE_TRAPDOOR, FREE_PLACING, ATTACHING, CHEST_PAIRS, BUCKET_AIM, WATERLOGGING, WATER_LIGHT, BUBBLE_COLUMNS, MINING_FATIGUE,
 			CLICK_PRECISION, ATTACK_SOUNDS, ARMOR_SOUNDS, CINEMATIC_CAMERA, BOB_TIMING, WATER_OVERLAY, WATER_FOG, DISTANCE_FOG, RAIN_FOG, NETHER_FOG, LAVA_FOG, DARK_FOG, LIGHTMAP, CLOUD_HEIGHT, SKY_BELOW, FIRST_PERSON_ITEMS,
 			THIRD_PERSON_ITEMS, SNEAK_HELD_ITEM, OWN_SNEAK_OFFSET, USE_DIP, USE_SWING, DROP_SWING, HELD_COUNT, ROD_LINE,
-			HURT_TINT, GLINT, PICKUP_ANIM, THROWN_ITEMS, FIREBALLS, DROPPED_ITEMS, FLAT_DROPPED_ITEMS, BREAK_PARTICLES, DAMAGE_HEARTS, BODY_TURN, CAPE, NAME_TAGS, MINING_WHILE_USING,
+			HURT_TINT, GLINT, POTION_GLINT, POTION_COLORS, EFFECT_PARTICLES, PICKUP_ANIM, THROWN_ITEMS, FIREBALLS, DROPPED_ITEMS, FLAT_DROPPED_ITEMS, BREAK_PARTICLES, DAMAGE_HEARTS, BODY_TURN, CAPE, NAME_TAGS, MINING_WHILE_USING,
 			SWING_WHILE_USING, HUD_EFFECTS, INVENTORY_EFFECTS, RECIPE_BOOK, OFFHAND_SLOT, HEART_FLASH, BOAT_FOOD,
-			AIR_BUBBLES, CROSSHAIR_F5, CHAT_POSITION, TAB_LIST, DURABILITY_BAR, TOOLTIP_ATTRIBUTES, ITEM_NAME_COLOR, ACTION_BAR_SHADOW, SPAWNER_MOB,
+			AIR_BUBBLES, CROSSHAIR_F5, CHAT_POSITION, TAB_LIST, DURABILITY_BAR, TOOLTIP_ATTRIBUTES, ITEM_NAME_COLOR, ACTION_BAR_SHADOW, BOSS_BARS, PICK_INVENTORY, ARMOR_SWAP, SPAWNER_MOB,
 			BEACON_BEAM, END_PORTAL, FLY_SPRINT, MISS_DELAY, TARGET_BEHIND, MOB_MOTION, ENTITY_LERP, ENTITY_PRECISION,
 			CARPET_SHAPE, ARROW_WATER, PEACEFUL_FOOD);
 

@@ -53,4 +53,9 @@ public final class TextRecorder {
 	static String looks(final String string) {
 		return LOOKS.stream().filter(look -> look.string().equals(string)).map(Look::look).distinct().collect(Collectors.joining(", "));
 	}
+
+	/** How often {@code string} was drawn since {@link #clear()}. */
+	static int count(final String string) {
+		return (int) TEXTS.stream().filter(text -> text.string().equals(string)).count();
+	}
 }
