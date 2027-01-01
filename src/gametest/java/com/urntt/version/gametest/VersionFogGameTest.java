@@ -43,7 +43,8 @@ public final class VersionFogGameTest implements FabricClientGameTest {
 	private static final int FAR_IN_AIR = 29;
 	private static final int EFFECT_SECONDS = 1000;
 	private static final int PATCH = 3;
-	private static final double PRECISION = 0.04;
+	/** Bubbles and other particles in the water can come in between. */
+	private static final double PRECISION = 0.06;
 
 	@Override
 	public void runTest(final ClientGameTestContext context) {

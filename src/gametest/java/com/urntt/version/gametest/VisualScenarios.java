@@ -158,7 +158,7 @@ public final class VisualScenarios {
 			for (int index = 0; index < blue.length; index++) {
 				blue[index] = ARGB.blueFloat(image.getPixel(face[index * 2], face[index * 2 + 1]));
 			}
-			return new Glint(blue, ARGB.blueFloat(average(image, slot)), ARGB.blueFloat(average(image, armor)));
+			return new Glint(blue, average(image, slot)[2], average(image, armor)[2]);
 		} catch (IOException e) {
 			throw new AssertionError("could not read the screenshot " + path, e);
 		}
@@ -214,12 +214,12 @@ public final class VisualScenarios {
 	}
 
 	static Tint hurtTint(final ClientGameTestContext context, final Scene scene, final String name) {
-		int healthy = mobColor(context, scene, 0, name + "-healthy");
-		int hurt = mobColor(context, scene, HURT, name);
-		return new Tint(ARGB.greenFloat(hurt) / ARGB.greenFloat(healthy), ARGB.redFloat(hurt) / ARGB.redFloat(healthy));
+		double[] healthy = mobColor(context, scene, 0, name + "-healthy");
+		double[] hurt = mobColor(context, scene, HURT, name);
+		return new Tint(hurt[1] / healthy[1], hurt[0] / healthy[0]);
 	}
 
-	private static int mobColor(final ClientGameTestContext context, final Scene scene, final int hurtTime, final String name) {
+	private static double[] mobColor(final ClientGameTestContext context, final Scene scene, final int hurtTime, final String name) {
 		context.runOnClient(client -> ((LivingEntity) client.level.getEntity(scene.pigId())).hurtTime = hurtTime);
 		context.waitTicks(2);
 		Path path = context.takeScreenshot(name);
@@ -232,7 +232,8 @@ public final class VisualScenarios {
 		}
 	}
 
-	private static int average(final NativeImage image, final int[] middle) {
+	/** The red, green, and blue around a pixel. */
+	private static double[] average(final NativeImage image, final int[] middle) {
 		double[] sum = new double[3];
 		int count = 0;
 		for (int x = middle[0] - AREA; x <= middle[0] + AREA; x++) {
@@ -244,7 +245,7 @@ public final class VisualScenarios {
 				count++;
 			}
 		}
-		return ARGB.colorFromFloat(1.0F, (float) (sum[0] / count), (float) (sum[1] / count), (float) (sum[2] / count));
+		return new double[] {sum[0] / count, sum[1] / count, sum[2] / count};
 	}
 
 	static int[] pixel(final Minecraft client, final Vec3 point) {

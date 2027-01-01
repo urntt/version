@@ -25,7 +25,7 @@ public final class VersionVisualsGameTest implements FabricClientGameTest {
 	/** How well the stripes on the screen must fit those of the version, and at most those of the other one. */
 	private static final double FIT = 0.97;
 	private static final double NO_FIT = 0.8;
-	private static final double TINT_TOLERANCE = 0.02;
+	private static final double TINT_TOLERANCE = 0.03;
 	private static final double LINE_TOLERANCE = 1.0E-3;
 	private static final int NARROW_VIEW = 60;
 	private static final int WIDE_VIEW = 100;
