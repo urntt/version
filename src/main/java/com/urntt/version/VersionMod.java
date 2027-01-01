@@ -6,6 +6,7 @@ import com.urntt.version.light.WaterLight;
 import com.urntt.version.network.SuggestionsPayload;
 import com.urntt.version.network.VersionNetworking;
 import com.urntt.version.older.OlderClient;
+import com.urntt.version.server.ChatLength;
 import com.urntt.version.server.ServerRules;
 import java.util.Collection;
 import net.fabricmc.api.ModInitializer;
@@ -29,6 +30,7 @@ public final class VersionMod implements ModInitializer {
 		VersionNetworking.register();
 		WaterLight.register();
 		ServerRelighting.register();
+		ChatLength.register();
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> VersionCommandExtension.register(dispatcher));
 
 		// The rules belong to the running server: a dedicated server reads them from its file when it starts, an

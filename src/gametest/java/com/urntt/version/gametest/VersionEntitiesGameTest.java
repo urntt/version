@@ -103,7 +103,7 @@ public final class VersionEntitiesGameTest implements FabricClientGameTest {
 		setVersion(context, Features.SLIME_BOUNCE, GameVersion.CURRENT);
 	}
 
-	private static ItemEntity apple(final Level level) {
+	static ItemEntity apple(final Level level) {
 		return new ItemEntity(level, 0.0, 0.0, 0.0, new ItemStack(Items.APPLE));
 	}
 

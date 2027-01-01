@@ -471,13 +471,19 @@ final class FluidScenarios {
 	 */
 	static double bounceOnSlime(final ClientGameTestContext context, final TestServerContext server, final BlockPos spot,
 			final double height, final boolean sneaks) {
-		fill(server, spot.offset(-1, 0, -1), spot.offset(1, 0, 1), "minecraft:slime_block");
+		return bounce(context, server, spot, "minecraft:slime_block", 1.0, height, sneaks);
+	}
+
+	/** The same on other blocks, which are {@code thickness} high. */
+	static double bounce(final ClientGameTestContext context, final TestServerContext server, final BlockPos spot, final String block,
+			final double thickness, final double height, final boolean sneaks) {
+		fill(server, spot.offset(-1, 0, -1), spot.offset(1, 0, 1), block);
 		if (sneaks) {
 			context.getInput().holdKey(options -> options.keyShift);
 			context.waitTicks(2);
 		}
-		double top = spot.getY() + 1.0;
-		place(context, server, Vec3.atBottomCenterOf(spot.above()).add(0.0, height, 0.0));
+		double top = spot.getY() + thickness;
+		place(context, server, Vec3.atBottomCenterOf(spot).add(0.0, thickness + height, 0.0));
 		context.runOnClient(client -> client.player.setPos(spot.getX() + 0.5, top + height, spot.getZ() + 0.5));
 		boolean landed = false;
 		double highest = 0.0;
@@ -486,7 +492,7 @@ final class FluidScenarios {
 			landed |= context.computeOnClient(client -> client.player.onGround());
 			highest = landed ? Math.max(highest, context.computeOnClient(client -> client.player.getY()) - top) : 0.0;
 		}
-		TestSupport.check(landed, "the player should have landed on the slime");
+		TestSupport.check(landed, "the player should have landed on " + block);
 		context.getInput().releaseKey(options -> options.keyShift);
 		teleport(context, server, Vec3.atBottomCenterOf(spot.offset(4, 0, 0)), EAST);
 		clear(server, spot, 1, 1);

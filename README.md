@@ -67,6 +67,7 @@ Details: [docs/behavior.md](docs/behavior.md#movement)
 | Sprinting in Water | Client feel | As 1.8.9. | The water slows you as much as when walking, so sprinting does not make you faster in water. | The water slows you less while sprinting, which almost doubles your speed in water. |
 | Water Currents | Client feel | As 1.8.9. | Flowing water always pushes you with its full strength along the flow. | It pushes you less where it is shallower than 0.4 blocks or where the flows you touch disagree, for example at the edge of a current. |
 | Ladders in Water | Client feel | As 1.8.9. | Walking into a ladder in water does not climb it. | It climbs as on land. |
+| Trapdoors on Ladders | Client feel | As 1.8.9. | You stop climbing below the trapdoor. | An open trapdoor that is on the same side as the ladder below can be climbed like it. |
 | Fluid Box | Client feel | As 1.8.9. | Water counts only where its block reaches the middle of your body, more than 0.4 blocks from your feet and head, at any depth, even below your feet; lava also only more than 0.1 blocks in from your sides. | Any water or lava that reaches above your feet touches you. |
 | Jumping in Fluids | Client feel | As 1.8.9. | Holding jump in water or lava always swims up, also where it is shallow. | You jump from the ground where the water or lava reaches 0.4 blocks above your feet or less. |
 | Leaving Fluids | Client feel | As 1.8.9. | At a wall with room above, you are lifted out of water or lava without jumping. | Only while you jump or swim. |
@@ -146,14 +147,22 @@ Details: [docs/behavior.md](docs/behavior.md#server-combat-and-survival-rules)
 | Punch Resistance | Server rule | As 1.8.9. | An arrow from a bow with Punch pushes everyone equally far. | It pushes those who resist knockback less, and iron golems not at all. |
 | Throwing on the Move | Server rule | As 1.8.9. | Arrows and thrown items fly as if you stood still. | They also have your own speed, so they fly farther when you run forward, and to the side when you walk sideways. |
 | Projectile Spread | Server rule | As 1.8.9. | Arrows and thrown items mostly miss by a little, but once in a while by a lot. | They never miss by more than a fixed amount, which is about twice what they usually do. |
+| Ender Pearl Cooldown | Server rule | As 1.8.9. | You can throw the next ender pearl at once. In creative mode you cannot throw any. | You can throw the next one after a second, which a bar on the item shows. Creative mode can throw them too. |
 | Slime Block Bounces | Server rule | As 1.8.9; there are no slime blocks. | You bounce as fast as you fell. Dropped items stay on slime blocks. | You bounce a little higher, by where in the tick you landed. Dropped items bounce too. |
+| Bouncy Beds | Server rule | As 1.8.9. | You land on a bed as on any block. | Beds throw you back up, lower than slime blocks do, unless you sneak. |
 | Falling Through Water | Server rule | As 1.8.9. | Water takes away your fall if you are in it when a tick starts or ends, so a fast fall through a thin layer of it can still hurt. | Water you pass through within a tick takes it away too. |
 | Fall Damage | Server rule | As 1.8.9. | The way you fall in the tick you land in does not count, and the damage is rounded up. | The whole fall counts, and the damage is rounded down. |
+| Soft Landing | Server rule | As 1.8.9. | Landing on hay bales or beds hurts like landing on any block. | Hay bales take away 80% of the damage, and beds halve the height you fell. |
 | Respawn Protection | Server rule | As 1.8.9. | Nothing hurts you for three seconds after you join or respawn. | Only until your game has loaded the world. |
+| Bed Respawn Point | Server rule | As 1.8.9. | Once you have slept in it. | As soon as you click it, by day too. |
 | Trampling Farmland | Server rule | As 1.8.9. | Every mob and player who falls on farmland may turn it into dirt. | Those as small as chickens, rabbits, and bats do not. |
 | Air Refill | Server rule | As 1.8.9. | Above the water, you get all of your air back at once. | You get it back bit by bit, all of it within 3.75 seconds, and under water too with Water Breathing. |
+| Monster Spawn Light | Server rule | As 1.8.9. | At most light level 7, so torches protect a small area. | No light from blocks at all, except in the Nether. A torch protects everything it lights. |
 | Skeletons with Bows | Server rule | As 1.8.9. | They stand still. The closer you are, the faster they shoot, and the weaker. | They circle around you, back off when you come close, and always shoot at full power, about every three seconds, or two on hard difficulty. |
 | Baby Zombies in Sunlight | Server rule | As 1.8.9. | Baby zombies do not burn by day. | They do, like the others. |
+| Experience Orb Merging | Server rule | As 1.8.9. | Each orb stays an entity of its own. | Orbs of the same value merge. You still collect them one by one. |
+| Editing Signs | Server rule | As 1.8.9. | A sign keeps its text once you are done with it. | A right click lets you change it. Signs that run commands stay as they are. |
+| Chat Length | Server rule | As 1.8.9. | 100 characters. Servers hold back longer messages. | 256 characters. |
 | Position Precision | Server rule | As 1.8.9. | The server tells you where others are to 1/32 of a block, once they moved by 1/8 along an axis or every 3 seconds, so you see them up to 1/8 of a block off. | To 1/4096 of a block, at almost every move. |
 | Arrows in Water | Server rule | Arrows keep 80% of their speed each tick in water, so they go twice as far. | As 26.4.1. | Arrows keep 60% of their speed each tick in water. |
 | Food in Peaceful | Server rule | Peaceful difficulty only restores health. | As 26.4.1. | Peaceful difficulty restores health and food. |
@@ -421,6 +430,7 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 水中疾跑 | 客户端手感 | 和 1.8.9 一样。 | 水的阻力和走路时一样，所以在水里疾跑不会更快。 | 疾跑时水的阻力更小，在水里的速度几乎翻倍。 |
 | 水流推力 | 客户端手感 | 和 1.8.9 一样。 | 流动的水总是沿水流方向用全力推你。 | 水浅于 0.4 格，或者碰到的几股水流方向不一致（比如在水流边缘）时，推得更弱。 |
 | 水中爬梯子 | 客户端手感 | 和 1.8.9 一样。 | 在水里走向梯子不会往上爬。 | 和在陆地上一样能爬。 |
+| 梯子上的活板门 | 客户端手感 | 和 1.8.9 一样。 | 爬到活板门下面就停住。 | 和下面的梯子在同一侧的打开的活板门，可以像梯子一样爬。 |
 | 液体判定范围 | 客户端手感 | 和 1.8.9 一样。 | 水所在的方块要伸进你身体中间、离脚底和头顶都超过 0.4 格的部分才算，不管多深，比脚底低也算；岩浆还要离身体两侧超过 0.1 格。 | 高过你脚底的水和岩浆都算碰到你。 |
 | 液体中跳跃 | 客户端手感 | 和 1.8.9 一样。 | 在水或岩浆里按住跳跃总是往上游，浅的地方也一样。 | 水或岩浆高出脚底不超过 0.4 格时，会从地上正常起跳。 |
 | 液体中上岸 | 客户端手感 | 和 1.8.9 一样。 | 贴着上方有空间的墙时，不按跳跃也会被抬出水或岩浆。 | 只在按住跳跃或游泳时。 |
@@ -500,14 +510,22 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 冲击与击退抗性 | 服务端规则 | 和 1.8.9 一样。 | 冲击附魔的箭把谁都推得一样远。 | 目标的击退抗性越高推得越近，铁傀儡完全推不动。 |
 | 移动中投掷 | 服务端规则 | 和 1.8.9 一样。 | 箭和投掷物飞得和你站着不动时一样。 | 它们还带上你自己的速度：向前跑着射得更远，横着走会往旁边偏。 |
 | 投射物散布 | 服务端规则 | 和 1.8.9 一样。 | 箭和投掷物通常偏得很少，偶尔会偏很多。 | 偏差不会超过固定的范围，大约是通常偏差的两倍。 |
+| 末影珍珠冷却 | 服务端规则 | 和 1.8.9 一样。 | 扔出一颗后马上可以扔下一颗。创造模式扔不出去。 | 一秒后才能扔下一颗，物品上有遮罩显示还剩多久。创造模式也能扔。 |
 | 黏液块的弹跳 | 服务端规则 | 和 1.8.9 一样；没有黏液块。 | 按落下的速度弹起，掉落物不会弹。 | 按这一刻里落地的时机计算，弹得稍高一点。掉落物也会弹。 |
+| 床的弹跳 | 服务端规则 | 和 1.8.9 一样。 | 落在床上和落在别的方块上一样。 | 床会把你弹起来，比黏液块弹得低。潜行时不会弹。 |
 | 穿过水的摔落 | 服务端规则 | 和 1.8.9 一样。 | 一刻开始或结束时在水里才会抵消摔落，所以快速穿过一层薄水后落地仍可能受伤。 | 一刻之内穿过的水也会抵消。 |
 | 摔落伤害 | 服务端规则 | 和 1.8.9 一样。 | 落地那一刻下落的距离不算，伤害向上取整。 | 全部距离都算，伤害向下取整。 |
+| 缓冲落地 | 服务端规则 | 和 1.8.9 一样。 | 落在干草块或床上，和落在别的方块上一样疼。 | 干草块减少 80% 的伤害，床让摔落高度减半。 |
 | 重生保护 | 服务端规则 | 和 1.8.9 一样。 | 进入世界或重生后 3 秒内不会受伤。 | 只到你的游戏加载完世界为止。 |
+| 床的重生点 | 服务端规则 | 和 1.8.9 一样。 | 在床上睡过之后。 | 右键点一下床就会设好，白天也可以。 |
 | 踩坏耕地 | 服务端规则 | 和 1.8.9 一样。 | 任何生物和玩家落在耕地上都可能把它踩成泥土。 | 鸡、兔子、蝙蝠这样的小生物不会。 |
 | 氧气恢复 | 服务端规则 | 和 1.8.9 一样。 | 离开水后，氧气立刻全部恢复。 | 氧气逐渐恢复，全部恢复最多需要 3.75 秒；有水下呼吸效果时，在水里也会恢复。 |
+| 怪物生成亮度 | 服务端规则 | 和 1.8.9 一样。 | 亮度不超过 7，所以一根火把只能保护一小片。 | 完全没有方块的光(下界除外)，火把照到的地方都不会生成。 |
 | 骷髅的射箭方式 | 服务端规则 | 和 1.8.9 一样。 | 站着不动。你离得越近，它射得越快，力道越弱。 | 绕着你走，你靠近时后退，每一箭都是满力，大约每三秒一箭，困难难度下每两秒一箭。 |
 | 阳光下的小僵尸 | 服务端规则 | 和 1.8.9 一样。 | 小僵尸白天不会着火。 | 会着火，和大僵尸一样。 |
+| 经验球合并 | 服务端规则 | 和 1.8.9 一样。 | 每个球都是单独的实体。 | 数值相同的球会合并，捡的时候仍然一个一个地算。 |
+| 编辑告示牌 | 服务端规则 | 和 1.8.9 一样。 | 告示牌写好后不能再改。 | 右键点击就可以改。会执行命令的告示牌不受影响。 |
+| 聊天长度 | 服务端规则 | 和 1.8.9 一样。 | 100 个字。服务器会拦下更长的消息。 | 256 个字。 |
 | 位置的精度 | 服务端规则 | 和 1.8.9 一样。 | 服务器告诉你的位置精确到 1/32 格，某个方向移动满 1/8 格或每 3 秒才发送一次，所以你看到的人最多和真实位置差 1/8 格。 | 精确到 1/4096 格，几乎一动就发送。 |
 | 水中的箭 | 服务端规则 | 箭在水里每刻保留 80% 的速度，所以能射远一倍。 | 和 26.4.1 一样。 | 箭在水里每刻保留 60% 的速度。 |
 | 和平难度的饥饿值 | 服务端规则 | 和平难度只恢复生命值。 | 和 26.4.1 一样。 | 和平难度会恢复生命值和饥饿值。 |

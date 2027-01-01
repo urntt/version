@@ -19,6 +19,7 @@
 			"com.urntt.version.gametest.VersionBlocksGameTest",
 			"com.urntt.version.gametest.VersionProjectilesGameTest",
 			"com.urntt.version.gametest.VersionMobsGameTest",
+			"com.urntt.version.gametest.VersionOlderRulesGameTest",
 			"com.urntt.version.gametest.VersionLightGameTest",
 			"com.urntt.version.gametest.VersionBubbleColumnsGameTest",
 			"com.urntt.version.gametest.VersionFogGameTest",

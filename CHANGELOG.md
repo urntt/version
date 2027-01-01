@@ -45,6 +45,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Held Item Name: in 1.8.9, the name above the hotbar was white, however rare the item.
 - Action Bar Shadow: in 1.8.9, messages above the hotbar had no shadow.
 - Bubble Columns: in 1.8.9, the water above soul sand and magma blocks was like all other water.
+- Trapdoors on Ladders: in 1.8.9, climbing ended below a trapdoor.
+- Ender Pearl Cooldown: in 1.8.9, you could throw the next ender pearl at once, and none in creative mode.
+- Bouncy Beds: in 1.8.9, you landed on a bed as on any block.
+- Soft Landing: in 1.8.9, falling on hay bales and beds hurt like falling on any block.
+- Bed Respawn Point: in 1.8.9, a bed became your respawn point when you got up again, not when you clicked it.
+- Monster Spawn Light: in 1.8.9, monsters spawned up to a light level of 7 from blocks, too.
+- Experience Orb Merging: in 1.8.9, each orb stayed an entity of its own.
+- Editing Signs: in 1.8.9, a sign kept its text once you were done with it.
+- Chat Length: in 1.8.9, messages and commands had at most 100 characters.
 
 ### Fixed
 

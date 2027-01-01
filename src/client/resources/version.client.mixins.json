@@ -69,6 +69,7 @@
 		"hud.AbstractRecipeBookScreenMixin",
 		"hud.AbstractWidgetAccessor",
 		"hud.ChatComponentMixin",
+		"hud.ChatScreenMixin",
 		"hud.ClientPacketListenerMixin",
 		"hud.ContainerScreenAccessor",
 		"hud.EffectsInInventoryMixin",

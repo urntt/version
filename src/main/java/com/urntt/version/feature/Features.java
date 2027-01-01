@@ -230,10 +230,19 @@ public final class Features {
 	public static final Feature PROJECTILE_SPREAD = Feature.of("projectile_spread", Category.SERVER_RULES, Kind.SERVER_RULE);
 
 	/**
+	 * How soon a player can throw another ender pearl: at once in 1.8.9; now after a second. In 1.8.9, creative players
+	 * could not throw any.
+	 */
+	public static final Feature PEARL_COOLDOWN = Feature.of("pearl_cooldown", Category.SERVER_RULES, Kind.SERVER_RULE);
+
+	/**
 	 * How slime blocks throw back what lands on them: in 1.8.9 as fast as it fell, except for dropped items, which stayed;
 	 * now by where in the tick it landed, items too.
 	 */
 	public static final Feature SLIME_BOUNCE = Feature.of("slime_bounce", Category.SERVER_RULES, Kind.SERVER_RULE);
+
+	/** Whether beds throw players and mobs back up: not in 1.8.9; now they do, unless one sneaks. */
+	public static final Feature BED_BOUNCE = Feature.of("bed_bounce", Category.SERVER_RULES, Kind.SERVER_RULE);
 
 	/**
 	 * Whether water only passed through during a tick takes away a player's fall: not in 1.8.9, where only being in water
@@ -248,10 +257,19 @@ public final class Features {
 	public static final Feature FALL_DAMAGE = Feature.of("fall_damage", Category.SERVER_RULES, Kind.SERVER_RULE);
 
 	/**
+	 * How far one falls onto beds and hay: as onto any block in 1.8.9; now beds halve the fall, and hay takes 80 percent of
+	 * the damage.
+	 */
+	public static final Feature SOFT_LANDING = Feature.of("soft_landing", Category.SERVER_RULES, Kind.SERVER_RULE);
+
+	/**
 	 * For how long nothing hurts a player who has just appeared: three seconds in 1.8.9, only while the world loads since
 	 * 1.21.4.
 	 */
 	public static final Feature RESPAWN_PROTECTION = Feature.of("respawn_protection", Category.SERVER_RULES, Kind.SERVER_RULE);
+
+	/** When a bed becomes the place to respawn: after sleeping in it in 1.8.9; now with a click at any time. */
+	public static final Feature BED_SPAWN = Feature.of("bed_spawn", Category.SERVER_RULES, Kind.SERVER_RULE);
 
 	/**
 	 * Who turns farmland into dirt by falling on it: any mob or player in 1.8.9, none as small as a chicken since 1.9.
@@ -284,6 +302,11 @@ public final class Features {
 
 	/** Whether ladders climb in water: not in 1.8.9, where climbing only happened out of water. */
 	public static final Feature WATER_LADDER = Feature.of("water_ladder", Category.MOVEMENT, Kind.CLIENT_FEEL);
+
+	/**
+	 * Whether an open trapdoor above a ladder can be climbed like the ladder: not in 1.8.9, where players stopped below it.
+	 */
+	public static final Feature TRAPDOOR_LADDER = Feature.of("trapdoor_ladder", Category.MOVEMENT, Kind.CLIENT_FEEL);
 
 	/**
 	 * Which fluid blocks a player counts as being in. In 1.8.9, any water block that the box shrunk by 0.4 at the top and
@@ -650,6 +673,12 @@ public final class Features {
 	public static final Feature AIR_REFILL = Feature.of("air_refill", Category.SERVER_RULES, Kind.SERVER_RULE);
 
 	/**
+	 * In which light monsters spawn: in 1.8.9 up to 7 from blocks and the sky; now light from blocks keeps them away
+	 * entirely.
+	 */
+	public static final Feature SPAWN_DARK = Feature.of("spawn_dark", Category.SERVER_RULES, Kind.SERVER_RULE);
+
+	/**
 	 * How skeletons fight with their bows: from where they stand in 1.8.9, walking around their target and at full power
 	 * since 1.9.
 	 */
@@ -657,6 +686,17 @@ public final class Features {
 
 	/** Whether baby zombies burn in daylight: not in 1.8.9, since 1.13 they do. */
 	public static final Feature BABY_ZOMBIE_SUN = Feature.of("baby_zombie_sun", Category.SERVER_RULES, Kind.SERVER_RULE);
+
+	/**
+	 * Whether experience orbs of the same value become one: not in 1.8.9; now they do, and are still collected one by one.
+	 */
+	public static final Feature ORB_MERGE = Feature.of("orb_merge", Category.SERVER_RULES, Kind.SERVER_RULE);
+
+	/** Whether a sign's text can be changed later: not in 1.8.9; now with a click. */
+	public static final Feature SIGN_EDIT = Feature.of("sign_edit", Category.SERVER_RULES, Kind.SERVER_RULE);
+
+	/** How long a chat message or command can be: 100 characters in 1.8.9, 256 now. */
+	public static final Feature CHAT_LENGTH = Feature.of("chat_length", Category.SERVER_RULES, Kind.SERVER_RULE);
 
 	/** Whether peaceful difficulty fills up the food bar: not in 1.7.10, where it only healed; since 1.8 it does both. */
 	public static final Feature PEACEFUL_FOOD = Feature.of("peaceful_food", Category.SERVER_RULES, Kind.SERVER_RULE,
@@ -775,9 +815,9 @@ public final class Features {
 			MOVEMENT_BLOCK, LADDER_JUMP, POSITION_PACKETS, SPRINT_WALLS, SPRINT_SLOW_INPUT, SPRINT_BLIND_WATER,
 			SPRINT_START, SPRINT_LIMIT, SNEAK_SLOWDOWN, SNEAK_EYE, SNEAK_BOX, POSES, SNEAK_CAMERA, BOB_PITCH, HURT_TILT,
 			TARGET_LAG, MOUSE_INPUT, RAW_INPUT, ATTACK_COOLDOWN, SWEEP, CRITS, KNOCKBACK, ATTACK_EXHAUSTION, EXHAUSTION, WEAPONS,
-			SHARPNESS, STRENGTH, ARMOR, PROTECTION, REGEN, NOTCH_APPLE, SPLASH_POTIONS, POTION_TIMES, SWORD_BLOCK, ROD_HIT, HOOK_ITEMS, OPEN_WATER, PUNCH_RESISTANCE, SHOOTER_MOTION, PROJECTILE_SPREAD, SLIME_BOUNCE,
-			WATER_FALL, FALL_DAMAGE, RESPAWN_PROTECTION, TRAMPLING, AIR_REFILL, SKELETON_FIGHT, BABY_ZOMBIE_SUN,
-			TARGET_MARGIN, CREATIVE_REACH, HAND_DIP, WATER_SINKING, WATER_DESCEND, WATER_SPRINT_DRAG, WATER_CURRENT, WATER_LADDER, FLUID_BOX,
+			SHARPNESS, STRENGTH, ARMOR, PROTECTION, REGEN, NOTCH_APPLE, SPLASH_POTIONS, POTION_TIMES, SWORD_BLOCK, ROD_HIT, HOOK_ITEMS, OPEN_WATER, PUNCH_RESISTANCE, SHOOTER_MOTION, PROJECTILE_SPREAD, PEARL_COOLDOWN, SLIME_BOUNCE, BED_BOUNCE,
+			WATER_FALL, FALL_DAMAGE, SOFT_LANDING, RESPAWN_PROTECTION, BED_SPAWN, TRAMPLING, AIR_REFILL, SPAWN_DARK, SKELETON_FIGHT, BABY_ZOMBIE_SUN, ORB_MERGE, SIGN_EDIT, CHAT_LENGTH,
+			TARGET_MARGIN, CREATIVE_REACH, HAND_DIP, WATER_SINKING, WATER_DESCEND, WATER_SPRINT_DRAG, WATER_CURRENT, WATER_LADDER, TRAPDOOR_LADDER, FLUID_BOX,
 			FLUID_JUMP, FLUID_LEDGE, LAVA_MOVEMENT, LAVA_CURRENT, SOUL_SAND, BLOCK_PATH, ENTITY_PUSH, LADDER_SHAPE, LILY_PAD_SHAPE,
 			FARMLAND_SHAPE, PANE_SHAPE, END_PORTAL_FRAME_SHAPE, BREWING_STAND_SHAPE, CAULDRON_SHAPE, HOPPER_SHAPE,
 			ANVIL_SHAPE, CROP_OUTLINE, FENCE_OUTLINE, WIRE_OUTLINE, SMALL_OUTLINE, STAIR_OUTLINE, BUCKET_AIM, WATER_LIGHT, BUBBLE_COLUMNS, MINING_FATIGUE,

@@ -22,6 +22,7 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -43,6 +44,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
@@ -282,10 +284,16 @@ final class EntityScenarios {
 	/** Lets {@code entity} fall onto a slime block from {@code height} blocks above it, and returns how high it bounces. */
 	static double bounceOnSlime(final TestServerContext server, final BlockPos spot, final double height,
 			final Function<ServerLevel, Entity> factory) {
+		return bounce(server, spot, Blocks.SLIME_BLOCK.defaultBlockState(), height, factory);
+	}
+
+	/** Lets {@code entity} fall onto {@code block} from {@code height} blocks above it, and returns how high it bounces. */
+	static double bounce(final TestServerContext server, final BlockPos spot, final BlockState block, final double height,
+			final Function<ServerLevel, Entity> factory) {
 		return server.computeOnServer(minecraft -> {
 			ServerLevel level = minecraft.overworld();
-			level.setBlockAndUpdate(spot, Blocks.SLIME_BLOCK.defaultBlockState());
-			double top = spot.getY() + 1.0;
+			level.setBlock(spot, block, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+			double top = spot.getY() + block.getCollisionShape(level, spot).max(Direction.Axis.Y);
 			Entity entity = factory.apply(level);
 			entity.setPos(spot.getX() + 0.5, top + height, spot.getZ() + 0.5);
 			// An item on the ground that does not move sideways only moves in every fourth tick.
@@ -298,7 +306,7 @@ final class EntityScenarios {
 				highest = landed ? Math.max(highest, entity.getY() - top) : 0.0;
 			}
 			level.removeBlock(spot, false);
-			TestSupport.check(landed, "the entity should have landed on the slime");
+			TestSupport.check(landed, "the entity should have landed on " + block);
 			return highest;
 		});
 	}

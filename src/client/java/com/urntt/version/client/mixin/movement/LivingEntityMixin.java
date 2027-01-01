@@ -1,6 +1,7 @@
 package com.urntt.version.client.mixin.movement;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.urntt.version.VersionRules;
@@ -27,7 +28,8 @@ import org.spongepowered.asm.mixin.injection.At;
  *   <li>{@link Features#MOVEMENT_BLOCK}: on the ground, {@code travelInAir} takes the friction of the block that
  *       supports the box. 1.8.9 took the block under the player's center, one below the box's bottom.</li>
  *   <li>{@link Features#LADDER_JUMP}: vanilla climbs when the player is pushed into a ladder or jumps. 1.8.9 only
- *       climbed when pushed into it.</li>
+ *       climbed when pushed into it. {@link Features#TRAPDOOR_LADDER}: vanilla climbs an open trapdoor above a ladder;
+ *       1.8.9 did not.</li>
  *   <li>Water ({@code travelInWater}), against 1.8.9's water branch of {@code LivingEntity.travel}:
  *       {@link Features#WATER_SINKING}: after the drag, vanilla takes a sixteenth of the gravity (none while sprinting)
  *       and 1.8.9 took 0.02, a quarter of it. {@link Features#WATER_SPRINT_DRAG}: vanilla's drag is 0.9 while
@@ -73,6 +75,11 @@ public abstract class LivingEntityMixin {
 			at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/LivingEntity;jumping:Z"))
 	private boolean version$climbByJumping(final boolean jumping) {
 		return jumping && !this.version$isLocalPlayerOn(Features.LADDER_JUMP);
+	}
+
+	@ModifyReturnValue(method = "trapdoorUsableAsLadder", at = @At("RETURN"))
+	private boolean version$trapdoorLadder(final boolean usable) {
+		return usable && !this.version$isLocalPlayerOn(Features.TRAPDOOR_LADDER);
 	}
 
 	@WrapOperation(method = "travelInWater", at = @At(value = "INVOKE",
