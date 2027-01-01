@@ -15,6 +15,6 @@ public abstract class GuiTextRecorderMixin {
 	@Inject(method = "text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)V", at = @At("HEAD"))
 	private void versionTest$recordText(final Font font, final FormattedCharSequence text, final int x, final int y,
 			final int color, final boolean dropShadow, final CallbackInfo info) {
-		TextRecorder.record(text, x, y);
+		TextRecorder.record(text, x, y, color, dropShadow);
 	}
 }

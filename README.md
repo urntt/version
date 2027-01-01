@@ -239,6 +239,8 @@ Details: [docs/behavior.md](docs/behavior.md#hud-and-screens)
 | Player List | Display | The list you see while you hold its key (Tab) is a grid with a slot for every player the server has room for, without heads, a header, or a footer. | As 26.4.1. | The list you see while you hold its key (Tab) shows only the players who are there, with their heads, and the server's header and footer. |
 | Durability Bar | Display | As 1.8.9. | A damaged item's bar goes from red to green through olive, over a dark track. | It goes from red to green through yellow. |
 | Tooltip Attributes | Display | As 1.8.9. | Tooltips list attributes as blue "+N" lines, the item's own amounts with Sharpness counted, and leave out attributes 1.8.9 did not have, such as the attack speed. | Green lines under a heading for the slot, with the base values added. |
+| Held Item Name | Display | As 1.8.9. | The name that shows above the hotbar when you switch items is white. | It has the color of the item's rarity, as in the tooltip: enchanted items are light blue, for example. |
+| Action Bar Shadow | Display | As 1.8.9. | Messages above the hotbar, such as what a jukebox plays, have no shadow. | They have one, so you can read them in front of something bright. |
 
 ### Block-Hitting
 
@@ -590,6 +592,8 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 玩家列表 | 显示 | 按住 Tab 时，列表按服务器的最大人数画满格子，没有头像、页眉和页脚。 | 和 26.4.1 一样。 | 按住 Tab 时，只列出在线的玩家，带头像，以及服务器的页眉和页脚。 |
 | 耐久条 | 显示 | 和 1.8.9 一样。 | 受损物品的耐久条从红到绿，中间是橄榄色，下面有暗色底条。 | 从红到绿，中间是黄色。 |
 | 物品提示的属性 | 显示 | 和 1.8.9 一样。 | 物品提示用蓝色的“+N”行列出属性，是物品本身的数值并算上锋利，不列 1.8.9 没有的属性，比如攻击速度。 | 绿色的行放在部位标题下，加上了基础值。 |
+| 手持物品的名字 | 显示 | 和 1.8.9 一样。 | 切换物品时，快捷栏上方显示的名字是白色的。 | 名字按稀有度上色，和物品提示里一样，例如附魔的物品是淡蓝色。 |
+| 快捷栏上方消息的阴影 | 显示 | 和 1.8.9 一样。 | 快捷栏上方的消息没有阴影，例如唱片机正在播放什么。 | 有阴影，亮的背景上也看得清。 |
 
 ### 格挡挥击
 

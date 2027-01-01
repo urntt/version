@@ -2,7 +2,9 @@ package com.urntt.version.gametest;
 
 import static com.urntt.version.gametest.TestSupport.LOGGER;
 import static com.urntt.version.gametest.TestSupport.check;
+import static com.urntt.version.gametest.TestSupport.compare;
 import static com.urntt.version.gametest.TestSupport.setVersion;
+import static com.urntt.version.gametest.TestSupport.waitForServer;
 
 import com.urntt.version.feature.Features;
 import com.urntt.version.feature.GameVersion;
@@ -55,6 +57,7 @@ public final class VersionHudGameTest implements FabricClientGameTest {
 	private static final int SWORD_DAMAGE = 781;
 	/** The survival inventory's width. */
 	private static final int INVENTORY_WIDTH = 176;
+	private static final int DRAW_TICKS = 3;
 
 	@Override
 	public void runTest(final ClientGameTestContext context) {
@@ -73,8 +76,48 @@ public final class VersionHudGameTest implements FabricClientGameTest {
 			checkAirBubbles(context, server, base);
 			checkDurabilityBar(context, server);
 			checkTooltipAttributes(context);
+			checkItemNames(context, server);
+			checkActionBar(context, server);
 		}
 		TestSupport.resetConfig(context);
+	}
+
+	/** The names above the hotbar after switching items. */
+	private static void checkItemNames(final ClientGameTestContext context, final TestServerContext server) {
+		checkItemName(context, server, "stick", "Stick", "ffffff with a shadow", "ffffff with a shadow");
+		checkItemName(context, server, "nether_star", "Nether Star", "ffffff with a shadow", "55ffff with a shadow");
+		checkItemName(context, server, "iron_sword[enchantments={sharpness:1}]", "Iron Sword", "ffffff with a shadow", "55ffff with a shadow");
+		checkItemName(context, server, "dragon_egg[custom_name=\"Mine\"]", "Mine", "ffffff italic with a shadow", "ff55ff italic with a shadow");
+		checkItemName(context, server, "nether_star[custom_name={text:\"Red\",color:\"red\"}]", "Red", "ff5555 italic with a shadow", "ff5555 italic with a shadow");
+		server.runCommand("item replace entity @p weapon.mainhand with air");
+	}
+
+	private static void checkItemName(final ClientGameTestContext context, final TestServerContext server, final String item, final String name, final String older,
+			final String current) {
+		compare(context, Features.ITEM_NAME_COLOR, "the color of the name of " + item, () -> {
+			server.runCommand("item replace entity @p weapon.mainhand with air");
+			waitForServer(context, server, 2);
+			TextRecorder.clear();
+			server.runCommand("item replace entity @p weapon.mainhand with " + item);
+			waitForServer(context, server, DRAW_TICKS);
+			return TextRecorder.looks(name);
+		}, older, current);
+	}
+
+	private static void checkActionBar(final ClientGameTestContext context, final TestServerContext server) {
+		checkMessage(context, server, "\"Message\"", "Message", "ffffff", "ffffff with a shadow");
+		checkMessage(context, server, "{text:\"\",extra:[{text:\"Green\",color:\"green\"}]}", "Green", "55ff55", "55ff55 with a shadow");
+	}
+
+	private static void checkMessage(final ClientGameTestContext context, final TestServerContext server, final String message, final String text, final String older,
+			final String current) {
+		compare(context, Features.ACTION_BAR_SHADOW, "the look of the message " + message + " above the hotbar", () -> {
+			server.runCommand("title @a actionbar " + message);
+			waitForServer(context, server, 2);
+			TextRecorder.clear();
+			context.waitTicks(DRAW_TICKS);
+			return TextRecorder.looks(text);
+		}, older, current);
 	}
 
 	private static void checkHudEffects(final ClientGameTestContext context, final TestServerContext server) {

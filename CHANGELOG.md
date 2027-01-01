@@ -42,6 +42,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Body Turning: in 1.8.9, players turned their heads by up to 75 degrees before the body followed, and their bodies sideways when walking backwards.
 - Capes: in 1.8.9, capes swung without limits, cut into chestplates, and hung away from the back of who sneaks.
 - Name Tags: in 1.8.9, names were a little larger, hardly seen through blocks, and lower for those who sneak.
+- Held Item Name: in 1.8.9, the name above the hotbar was white, however rare the item.
+- Action Bar Shadow: in 1.8.9, messages above the hotbar had no shadow.
 
 ### Fixed
 

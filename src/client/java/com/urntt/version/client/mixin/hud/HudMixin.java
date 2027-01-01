@@ -8,12 +8,14 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.urntt.version.VersionRules;
 import com.urntt.version.feature.Features;
 import com.urntt.version.feature.GameVersion;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -35,7 +37,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * {@link Features#CROSSHAIR_F5}: 1.8.9 drew the crosshair in every view ({@code InGameHud}). {@link Features#BOAT_FOOD}:
  * 1.8.9 drew the hunger bar only without a vehicle ({@code InGameHud}). {@link Features#HEART_FLASH}: 1.7.10's hearts
  * flashed by the player's damage cooldown, and without the hearts just lost, because it never knew them on the client
- * ({@code GameGui}).
+ * ({@code GameGui}). {@link Features#ITEM_NAME_COLOR}: the name of a newly held item was white in 1.8.9, however rare the item
+ * ({@code InGameHud.renderHeldItemName}). {@link Features#ACTION_BAR_SHADOW}: 1.8.9 drew messages above the hotbar without a
+ * shadow ({@code InGameHud.render}).
  */
 @Mixin(Hud.class)
 public abstract class HudMixin {
@@ -128,5 +132,17 @@ public abstract class HudMixin {
 			target = "Lnet/minecraft/client/gui/Hud;extractHearts(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/entity/player/Player;IIIIFIIIZ)V"))
 	private boolean version$flashByCooldown(final boolean blink) {
 		return VersionRules.clientIs(Features.HEART_FLASH, GameVersion.V1_7_10) ? this.version$legacyFlash : blink;
+	}
+
+	@ModifyExpressionValue(method = "extractSelectedItemName", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/item/Rarity;color()Lnet/minecraft/ChatFormatting;"))
+	private ChatFormatting version$whiteItemName(final ChatFormatting color) {
+		return VersionRules.clientIs(Features.ITEM_NAME_COLOR, GameVersion.V1_8_9) ? ChatFormatting.WHITE : color;
+	}
+
+	@ModifyArg(method = "extractOverlayMessage", index = 1, at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;textWithBackdrop(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIII)V"))
+	private Component version$withoutShadow(final Component message) {
+		return VersionRules.clientIs(Features.ACTION_BAR_SHADOW, GameVersion.V1_8_9) ? message.copy().withoutShadow() : message;
 	}
 }

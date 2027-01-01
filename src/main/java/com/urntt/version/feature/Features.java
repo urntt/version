@@ -555,6 +555,15 @@ public final class Features {
 	public static final Feature TOOLTIP_ATTRIBUTES = Feature.of("tooltip_attributes", Category.HUD, Kind.DISPLAY);
 
 	/**
+	 * The color of the name that shows when the player switches items: white in 1.8.9; now that of the rarity, as in the
+	 * tooltip.
+	 */
+	public static final Feature ITEM_NAME_COLOR = Feature.of("item_name_color", Category.HUD, Kind.DISPLAY);
+
+	/** Whether messages above the hotbar, such as what a jukebox plays, have a shadow: not in 1.8.9; now they do. */
+	public static final Feature ACTION_BAR_SHADOW = Feature.of("action_bar_shadow", Category.HUD, Kind.DISPLAY);
+
+	/**
 	 * How the hearts flash: in 1.7.10 twice within 10 ticks after damage, never after healing, and without the hearts
 	 * just lost; now for 20 ticks after damage and 10 after healing, with the lost hearts shown.
 	 */
@@ -771,7 +780,7 @@ public final class Features {
 			THIRD_PERSON_ITEMS, SNEAK_HELD_ITEM, OWN_SNEAK_OFFSET, USE_DIP, USE_SWING, DROP_SWING, HELD_COUNT, ROD_LINE,
 			HURT_TINT, GLINT, PICKUP_ANIM, THROWN_ITEMS, FIREBALLS, DROPPED_ITEMS, FLAT_DROPPED_ITEMS, BREAK_PARTICLES, DAMAGE_HEARTS, BODY_TURN, CAPE, NAME_TAGS, MINING_WHILE_USING,
 			SWING_WHILE_USING, HUD_EFFECTS, INVENTORY_EFFECTS, RECIPE_BOOK, OFFHAND_SLOT, HEART_FLASH, BOAT_FOOD,
-			AIR_BUBBLES, CROSSHAIR_F5, CHAT_POSITION, TAB_LIST, DURABILITY_BAR, TOOLTIP_ATTRIBUTES, SPAWNER_MOB,
+			AIR_BUBBLES, CROSSHAIR_F5, CHAT_POSITION, TAB_LIST, DURABILITY_BAR, TOOLTIP_ATTRIBUTES, ITEM_NAME_COLOR, ACTION_BAR_SHADOW, SPAWNER_MOB,
 			BEACON_BEAM, END_PORTAL, FLY_SPRINT, MISS_DELAY, TARGET_BEHIND, MOB_MOTION, ENTITY_LERP, ENTITY_PRECISION,
 			CARPET_SHAPE, ARROW_WATER, PEACEFUL_FOOD);
 
