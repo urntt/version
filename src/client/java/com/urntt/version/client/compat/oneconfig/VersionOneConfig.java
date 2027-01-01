@@ -1,11 +1,13 @@
 package com.urntt.version.client.compat.oneconfig;
 
 import com.urntt.version.VersionMod;
+import com.urntt.version.client.VersionClient;
 import com.urntt.version.client.compat.OneConfigBridge;
 import com.urntt.version.client.config.EditableSettings;
 import com.urntt.version.client.config.SceneRules;
 import com.urntt.version.client.config.SettingKeys;
 import com.urntt.version.client.config.VersionValues;
+import com.urntt.version.client.texture.LegacyTexturesScreen;
 import com.urntt.version.feature.Choices;
 import com.urntt.version.feature.Feature;
 import com.urntt.version.feature.Features;
@@ -14,6 +16,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.client.Minecraft;
+import net.minecraft.locale.Language;
 import org.jspecify.annotations.Nullable;
 import org.polyfrost.oneconfig.api.config.v1.Config;
 import org.polyfrost.oneconfig.api.config.v1.MetaKeys;
@@ -64,6 +68,10 @@ public final class VersionOneConfig extends Config implements EditableSettings {
 		for (GameVersion version : GameVersion.NEWEST_FIRST) {
 			tree.put(this.presetButton(version));
 		}
+		tree.put(button(OneConfigBridge.LEGACY_TEXTURES_PROPERTY, SettingKeys.SECTION_LEGACY_TEXTURES,
+				SettingKeys.LEGACY_TEXTURES + SettingKeys.DESCRIPTION, Language.getInstance().getOrDefault(SettingKeys.ONECONFIG_OPEN),
+				// Without a screen to go back to, because OneConfig's would not know that it is open again.
+				() -> Minecraft.getInstance().gui.setScreen(new LegacyTexturesScreen(null, VersionClient.textures().files()))));
 		// OneConfig's Config has a Category of its own, which hides the mod's.
 		for (com.urntt.version.feature.Category category : com.urntt.version.feature.Category.values()) {
 			Tree suggested = new Tree(OneConfigBridge.suggestedGroup(category), SettingKeys.ONECONFIG_SUGGESTED,
@@ -203,11 +211,15 @@ public final class VersionOneConfig extends Config implements EditableSettings {
 	}
 
 	private Property<Void> presetButton(final GameVersion version) {
-		Property<Void> property = Properties.dummy(OneConfigBridge.presetProperty(version), SettingKeys.ONECONFIG_PRESET,
-				SettingKeys.ONECONFIG_PRESET + SettingKeys.DESCRIPTION);
+		return button(OneConfigBridge.presetProperty(version), SettingKeys.ONECONFIG_PRESET,
+				SettingKeys.ONECONFIG_PRESET + SettingKeys.DESCRIPTION, version.displayName(), () -> this.applyPreset(version));
+	}
+
+	private static Property<Void> button(final String id, final String nameKey, final String descriptionKey, final String text, final Runnable action) {
+		Property<Void> property = Properties.dummy(id, nameKey, descriptionKey);
 		property.addMetadata(MetaKeys.VISUALIZER.getName(), Visualizer.ButtonVisualizer.class);
-		property.addMetadata(BUTTON_TEXT, version.displayName());
-		property.addMetadata(BUTTON_ACTION, (Runnable) () -> this.applyPreset(version));
+		property.addMetadata(BUTTON_TEXT, text);
+		property.addMetadata(BUTTON_ACTION, action);
 		return property;
 	}
 

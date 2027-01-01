@@ -39,8 +39,10 @@
 		"ParticleGroupAccessor",
 		"SingleQuadParticleAccessor",
 		"SpawnerRendererRecorderMixin",
+		"SpriteContentsAccessor",
 		"TextureTransformClockMixin",
 		"TheEndPortalRendererRecorderMixin",
+		"VersionClientAccessor",
 		"WindowAccessor"
 	],
 	"injectors": {

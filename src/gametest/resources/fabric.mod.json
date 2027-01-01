@@ -23,6 +23,7 @@
 			"com.urntt.version.gametest.VersionOlderPlacingGameTest",
 			"com.urntt.version.gametest.VersionBoatsGameTest",
 			"com.urntt.version.gametest.VersionOlderLooksGameTest",
+			"com.urntt.version.gametest.VersionLegacyTexturesGameTest",
 			"com.urntt.version.gametest.VersionLightGameTest",
 			"com.urntt.version.gametest.VersionBubbleColumnsGameTest",
 			"com.urntt.version.gametest.VersionFogGameTest",

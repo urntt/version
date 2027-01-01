@@ -538,6 +538,14 @@ public final class Features {
 	 */
 	public static final Feature EFFECT_PARTICLES = Feature.of("effect_particles", Category.ANIMATIONS, Kind.DISPLAY);
 
+	/** The textures of blocks and items, which were drawn anew for 1.14. */
+	public static final Feature BLOCK_ITEM_TEXTURES = Feature.of("block_item_textures", Category.ANIMATIONS, Kind.DISPLAY);
+
+	/**
+	 * The textures of mobs, arrows, and players without a skin of their own, which were drawn anew for 1.14 and later.
+	 */
+	public static final Feature MOB_TEXTURES = Feature.of("mob_textures", Category.ANIMATIONS, Kind.DISPLAY);
+
 	/**
 	 * Whether a player can mine and use an item at the same time: in 1.7.10 holding attack kept breaking a block during an
 	 * item's use, swinging the arm, and an item could be used while a block was being broken, so blocking with a sword
@@ -604,6 +612,9 @@ public final class Features {
 	 * of.
 	 */
 	public static final Feature BOSS_BARS = Feature.of("boss_bars", Category.HUD, Kind.DISPLAY);
+
+	/** The textures of the title, the background of menus, buttons, and some icons. */
+	public static final Feature SCREEN_TEXTURES = Feature.of("screen_textures", Category.HUD, Kind.DISPLAY);
 
 	/**
 	 * What the middle mouse button does without creative mode: 1.8.9 only selected a block in the hotbar; now the rest of
@@ -877,9 +888,9 @@ public final class Features {
 			ANVIL_SHAPE, CROP_OUTLINE, FENCE_OUTLINE, WIRE_OUTLINE, SMALL_OUTLINE, STAIR_OUTLINE, FREE_TRAPDOOR, FREE_PLACING, ATTACHING, CHEST_PAIRS, BUCKET_AIM, WATERLOGGING, WATER_LIGHT, BUBBLE_COLUMNS, MINING_FATIGUE,
 			CLICK_PRECISION, ATTACK_SOUNDS, ARMOR_SOUNDS, CINEMATIC_CAMERA, BOB_TIMING, WATER_OVERLAY, WATER_FOG, DISTANCE_FOG, RAIN_FOG, NETHER_FOG, LAVA_FOG, DARK_FOG, LIGHTMAP, CLOUD_HEIGHT, SKY_BELOW, FIRST_PERSON_ITEMS,
 			THIRD_PERSON_ITEMS, SNEAK_HELD_ITEM, OWN_SNEAK_OFFSET, USE_DIP, USE_SWING, DROP_SWING, HELD_COUNT, ROD_LINE,
-			HURT_TINT, GLINT, POTION_GLINT, POTION_COLORS, EFFECT_PARTICLES, PICKUP_ANIM, THROWN_ITEMS, FIREBALLS, DROPPED_ITEMS, FLAT_DROPPED_ITEMS, BREAK_PARTICLES, DAMAGE_HEARTS, BODY_TURN, CAPE, NAME_TAGS, MINING_WHILE_USING,
+			HURT_TINT, GLINT, POTION_GLINT, POTION_COLORS, EFFECT_PARTICLES, BLOCK_ITEM_TEXTURES, MOB_TEXTURES, PICKUP_ANIM, THROWN_ITEMS, FIREBALLS, DROPPED_ITEMS, FLAT_DROPPED_ITEMS, BREAK_PARTICLES, DAMAGE_HEARTS, BODY_TURN, CAPE, NAME_TAGS, MINING_WHILE_USING,
 			SWING_WHILE_USING, HUD_EFFECTS, INVENTORY_EFFECTS, RECIPE_BOOK, OFFHAND_SLOT, HEART_FLASH, BOAT_FOOD,
-			AIR_BUBBLES, CROSSHAIR_F5, CHAT_POSITION, TAB_LIST, DURABILITY_BAR, TOOLTIP_ATTRIBUTES, ITEM_NAME_COLOR, ACTION_BAR_SHADOW, BOSS_BARS, PICK_INVENTORY, ARMOR_SWAP, SPAWNER_MOB,
+			AIR_BUBBLES, CROSSHAIR_F5, CHAT_POSITION, TAB_LIST, DURABILITY_BAR, TOOLTIP_ATTRIBUTES, ITEM_NAME_COLOR, ACTION_BAR_SHADOW, BOSS_BARS, SCREEN_TEXTURES, PICK_INVENTORY, ARMOR_SWAP, SPAWNER_MOB,
 			BEACON_BEAM, END_PORTAL, FLY_SPRINT, MISS_DELAY, TARGET_BEHIND, MOB_MOTION, ENTITY_LERP, ENTITY_PRECISION,
 			CARPET_SHAPE, ARROW_WATER, PEACEFUL_FOOD);
 

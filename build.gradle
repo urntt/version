@@ -132,33 +132,41 @@ dependencies {
 	}
 }
 
-// The 1.8.9 server for the ViaFabricPlus game test, downloaded from Mojang and checked against its SHA-1.
-def legacyServerJar = layout.buildDirectory.file("legacy-server/server-1.8.9.jar")
-def downloadLegacyServer = tasks.register("downloadLegacyServer") {
-	def url = project.legacy_server_url
-	def sha1 = project.legacy_server_sha1
-	def target = legacyServerJar
-	inputs.property("sha1", sha1)
-	outputs.file(target)
-	doLast {
-		def file = target.get().asFile
-		file.parentFile.mkdirs()
-		URI.create(url).toURL().withInputStream { input -> file.withOutputStream { output -> output << input } }
-		def digest = java.security.MessageDigest.getInstance("SHA-1").digest(file.bytes).encodeHex().toString()
-		if (digest != sha1) {
-			file.delete()
-			throw new GradleException("The 1.8.9 server from ${url} has the SHA-1 ${digest}, expected ${sha1}")
+// A file of 1.8.9 that the client game tests need, downloaded from Mojang and checked against its SHA-1.
+def registerLegacyDownload = { String name, String side, String url, String sha1 ->
+	def target = layout.buildDirectory.file("legacy-${side}/${side}-1.8.9.jar")
+	tasks.register(name) {
+		inputs.property("sha1", sha1)
+		outputs.file(target)
+		doLast {
+			def file = target.get().asFile
+			file.parentFile.mkdirs()
+			URI.create(url).toURL().withInputStream { input -> file.withOutputStream { output -> output << input } }
+			def digest = java.security.MessageDigest.getInstance("SHA-1").digest(file.bytes).encodeHex().toString()
+			if (digest != sha1) {
+				file.delete()
+				throw new GradleException("The 1.8.9 ${side} from ${url} has the SHA-1 ${digest}, expected ${sha1}")
+			}
+		}
+	}
+	// The game tests find the file through a system property.
+	return { ->
+		loom.runs.matching { it.name == "clientGameTest" }.configureEach {
+			vmArg "-Dversion.gametest.legacy${side.capitalize()}=${target.get().asFile.absolutePath}"
+		}
+		tasks.matching { it.name == "runClientGameTest" }.configureEach {
+			dependsOn name
 		}
 	}
 }
+// The player's own copy of 1.8.9, for its textures.
+registerLegacyDownload("downloadLegacyClient", "client", project.legacy_client_url, project.legacy_client_sha1).call()
+// The server for the ViaFabricPlus game test.
+def useLegacyServer = registerLegacyDownload("downloadLegacyServer", "server", project.legacy_server_url, project.legacy_server_sha1)
 if (viaFabricPlusRuntime) {
-	loom.runs.matching { it.name == "clientGameTest" }.configureEach {
-		vmArg "-Dversion.gametest.legacyServer=${legacyServerJar.get().asFile.absolutePath}"
-	}
-	tasks.matching { it.name == "runClientGameTest" }.configureEach {
-		dependsOn downloadLegacyServer
-	}
+	useLegacyServer.call()
 }
+apply from: "gradle/legacy-textures.gradle"
 
 def javaVersion = project.java_version as int
 

@@ -11,7 +11,7 @@ A Fabric mod for Minecraft: Java Edition that lets you choose, for each part of 
 - The mod works on its own in singleplayer and on servers. [Servers](#servers) can install it too: they then apply the server-side rules to every player and suggest their settings to players who have the mod, who can follow or decline each suggestion.
 - For Minecraft 1.8.9, there are two mods for Forge: [version for 1.8.9](https://github.com/urntt/version-forge) brings newer behavior there, and [version-extra](https://github.com/urntt/version-extra) newer blocks and items.
 
-**Contents:** [Risks](#risks) · [Features](#features) · [Installation](#installation) · [Usage](#usage) · [Servers](#servers) · [Development](#development) · [License](#license)
+**Contents:** [Risks](#risks) · [Features](#features) · [Installation](#installation) · [Usage](#usage) · [Textures of 1.8.9](#textures-of-189) · [Servers](#servers) · [Development](#development) · [License](#license)
 
 ## Risks
 
@@ -228,6 +228,8 @@ Details: [docs/behavior.md](docs/behavior.md#animations)
 | Potion Glint | Display | As 1.8.9. | Those with an effect do. | Only enchanted ones do. |
 | Potion Colors | Display | As 1.8.9. | The older colors, some of which are hard to tell apart. | Brighter colors that differ more. |
 | Particles of Several Effects | Display | As 1.8.9. | All particles have one color, mixed from those of the effects. | Each particle has the color of one of the effects, and there are half as many. What others have is only known for sure in singleplayer and on servers with this mod. |
+| Block and Item Textures | Display | As 1.8.9. | As they looked then, also chests, signs, beds, and armor. What 1.8.9 did not have is in the same style if Minecraft has such a texture. | The textures drawn anew for 1.14 and later. |
+| Mob Textures | Display | As 1.8.9. | As they looked then. Players without a skin of their own are Steve or Alex. Rabbits, bats, and young animals keep theirs, because their models are different now. | The textures drawn anew for 1.14 and later. |
 | Item Pickup | Display | An item you pick up flies to 1.12 blocks above your feet, but one that others pick up to half a block below their feet. | An item that is picked up flies to half a block above the feet. | It flies to the middle of the body, 0.81 blocks above your feet. |
 | Thrown Items | Display | As 26.4.1. | Snowballs, ender pearls, potions, and other thrown items are 1/8 of a block lower and mirrored. | They look as in your inventory. |
 | Fireballs | Display | As 1.8.9. | The fireballs of ghasts are 2 blocks wide and those of blazes half a block, and they look equally bright from every side. | They are a quarter smaller, and darker from some sides. |
@@ -261,6 +263,7 @@ Details: [docs/behavior.md](docs/behavior.md#hud-and-screens)
 | Held Item Name | Display | As 1.8.9. | The name that shows above the hotbar when you switch items is white. | It has the color of the item's rarity, as in the tooltip: enchanted items are light blue, for example. |
 | Action Bar Shadow | Display | As 1.8.9. | Messages above the hotbar, such as what a jukebox plays, have no shadow. | They have one, so you can read them in front of something bright. |
 | Boss Bars | Display | As 1.8.9. | One bar for all bosses, the health of the one drawn last. | One bar for each boss nearby, one below the other, purple for withers. |
+| Screen Textures | Display | As 1.8.9. | Its title with the landscape behind it, dirt behind menus, and its buttons and icons. | The newer title, a blurred view behind menus, and a white frame around the button you point at. |
 | Pick Block From Inventory | Client feel | As 1.8.9. | It only selects a block that is in your hotbar. | If the block is in the rest of your inventory, it swaps it into your hand. |
 | Armor Swapping | Client feel | As 1.8.9. | Nothing. You have to take off the other piece first. | It swaps the two. |
 
@@ -295,11 +298,22 @@ The configuration screen, from top to bottom:
 - **[Presets](#presets).** **All 26.4.1**, **All 1.8.9**, and **All 1.7.10** set every feature at once. You can still change each one afterwards.
 - **version.** The main toggle, the same one the toggle key switches.
 - **One section per category**, with a button per feature that chooses its version. Its tooltip explains the feature, how the chosen version behaves, and its [kind](#kinds). Next to client feel and server rule features, the **Follow Server** checkbox decides whether a server with the mod chooses the version for you (checked by default). Clear it to keep your own choice, even though your game and the server then disagree. Next to Swing While Using Items, the **[Swing on Clicks](#block-hitting)** checkbox adds a swing no Minecraft version had; it can only be changed while that feature is on 1.7.10.
+- **Textures of 1.8.9** shows how many of [the files](#textures-of-189) the mod has found, and opens the screen to download the rest.
 - **Defaults**, **Reset to Default**, and **Multiplayer**, as in the author's other mods: the state of the main toggle a reset restores in singleplayer and on servers, whether every world or the first world after restarting the game starts from it, and the **Multiplayer Mode** (**Disabled** by default, **Whitelist**, or **Blacklist**) with its **Server List**, which decides on which servers without the mod the client feel and server rule features may work.
 
-In OneConfig mode, the mod's own screen shows OneConfig's values greyed out, with a button that opens the mod's OneConfig page. That page has the main toggle, the presets, the version and **Follow Server** settings of every feature, and **Swing on Clicks**. The main toggle is off at first, and the toggle key switches it. There are no defaults, reset rules, or multiplayer settings: once you turn the main toggle on, the features apply in singleplayer and on every server. Use OneConfig's profiles to vary them by server. If you remove OneConfig, the custom settings apply until you install it again or choose another mode.
+In OneConfig mode, the mod's own screen shows OneConfig's values greyed out, with a button that opens the mod's OneConfig page. That page has the main toggle, the presets, a button for the [textures of 1.8.9](#textures-of-189), the version and **Follow Server** settings of every feature, and **Swing on Clicks**. The main toggle is off at first, and the toggle key switches it. There are no defaults, reset rules, or multiplayer settings: once you turn the main toggle on, the features apply in singleplayer and on every server. Use OneConfig's profiles to vary them by server. If you remove OneConfig, the custom settings apply until you install it again or choose another mode.
 
 The mod's own settings are saved to `config/version.json` as soon as you change them, and OneConfig's to its own `version-oneconfig.json`. In singleplayer, and in worlds you open to LAN, the world follows your own choices; players who join your LAN world receive them as suggestions.
+
+## Textures of 1.8.9
+
+[Block and Item Textures](docs/behavior.md#textures-of-189), [Mob Textures](docs/behavior.md#textures-of-189), and [Screen Textures](docs/behavior.md#textures-of-189) bring back how 1.8.9 looked. Minecraft still has most of these textures built in, as the resource pack Programmer Art. 71 are missing there, such as wool, doors, water, and the title. They belong to Mojang, so the mod does not contain them:
+
+1. If a launcher has installed Minecraft 1.8.9 on your computer, the mod copies them from there when the game starts. This works with the official launcher, Prism Launcher, and MultiMC.
+2. Otherwise, the mod asks whether it may download them from Mojang's server, as soon as you use one of these features. That is less than 400 kilobytes; the whole game is not downloaded. You are asked once, and you can open the same screen from the settings at any time.
+3. Without them, those few look as they do in the current release.
+
+Your own resource packs go over these textures. The files are kept in `legacy-textures` in the game's folder. Delete that folder to remove them and to be asked again. Servers do not need any of this.
 
 ## Servers
 
@@ -357,6 +371,8 @@ xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClientGameTest
 
 Screenshots taken by the tests are saved to `build/run/clientGameTest/screenshots/`.
 
+The build also downloads the client of 1.8.9 from Mojang and checks its SHA-1, because the tests compare the [textures](#textures-of-189) with it. They never start it, and it is not part of the mod.
+
 The multiplayer tests start a local dedicated server, so the test setup in `build.gradle` accepts the [Minecraft EULA](https://aka.ms/MinecraftEULA) for that test server.
 
 To run them with OneConfig installed, which also checks OneConfig mode, add `-PoneConfigRuntime=true`:
@@ -386,7 +402,7 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 - 模组在单人游戏和服务器上都能单独使用。[服务器](#服务器)也可以安装它：服务器会对所有玩家应用服务端规则，并把自己的设置作为建议发给装了模组的玩家，玩家可以逐项选择接受或不接受。
 - Minecraft 1.8.9 另有两个 Forge 模组：[1.8.9 版 version](https://github.com/urntt/version-forge) 把新版本的行为带到 1.8.9，[version-extra](https://github.com/urntt/version-extra) 加入新版本的方块和物品。
 
-**目录：** [风险](#风险) · [功能](#功能) · [安装](#安装) · [使用](#使用) · [服务器](#服务器) · [开发](#开发) · [许可证](#许可证)
+**目录：** [风险](#风险) · [功能](#功能) · [安装](#安装) · [使用](#使用) · [1.8.9 的材质](#189-的材质) · [服务器](#服务器) · [开发](#开发) · [许可证](#许可证)
 
 ## 风险
 
@@ -603,6 +619,8 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 药水光效 | 显示 | 和 1.8.9 一样。 | 有效果的药水都会。 | 只有附魔的药水才会。 |
 | 药水颜色 | 显示 | 和 1.8.9 一样。 | 旧的颜色，有些不容易分清。 | 更鲜艳，彼此更容易分清。 |
 | 多种效果的粒子 | 显示 | 和 1.8.9 一样。 | 粒子都是一种颜色，由各效果的颜色混合而成。 | 每个粒子取其中一种效果的颜色，数量减半。别人有哪些效果，只有单人游戏和装了本模组的服务器上才能准确知道。 |
+| 方块和物品材质 | 显示 | 和 1.8.9 一样。 | 当时的样子，箱子、告示牌、床和盔甲也是。1.8.9 没有的东西，只要 Minecraft 自带同样风格的材质，也会换上。 | 1.14 起重新绘制的材质。 |
+| 生物材质 | 显示 | 和 1.8.9 一样。 | 当时的样子。没有自己皮肤的玩家是 Steve 或 Alex。兔子、蝙蝠和幼年动物不变，因为它们的模型现在不一样了。 | 1.14 起重新绘制的材质。 |
 | 捡起物品 | 显示 | 自己捡起的物品飞向脚上方 1.12 格处，别人捡起的飞向对方脚下 0.5 格处。 | 捡起的物品飞向脚上方 0.5 格处。 | 飞向身体中间，你自己是脚上方 0.81 格。 |
 | 扔出的物品 | 显示 | 和 26.4.1 一样。 | 雪球、末影珍珠、药水等扔出的物品低 1/8 格，并且左右相反。 | 和物品栏里的样子一样。 |
 | 火球 | 显示 | 和 1.8.9 一样。 | 恶魂的火球宽 2 格，烈焰人的宽半格，从哪个方向看都一样亮。 | 小四分之一，从有些方向看会偏暗。 |
@@ -636,6 +654,7 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 手持物品的名字 | 显示 | 和 1.8.9 一样。 | 切换物品时，快捷栏上方显示的名字是白色的。 | 名字按稀有度上色，和物品提示里一样，例如附魔的物品是淡蓝色。 |
 | 快捷栏上方消息的阴影 | 显示 | 和 1.8.9 一样。 | 快捷栏上方的消息没有阴影，例如唱片机正在播放什么。 | 有阴影，亮的背景上也看得清。 |
 | Boss 血条 | 显示 | 和 1.8.9 一样。 | 所有 Boss 共用一条，显示最后画出的那个的生命。 | 附近每个 Boss 各一条，从上往下排，凋灵的是紫色。 |
+| 界面材质 | 显示 | 和 1.8.9 一样。 | 当时的标题和它背后的风景、泥土背景的菜单，以及当时的按钮和图标。 | 新的标题，菜单背后是模糊的画面，鼠标指着的按钮有白色边框。 |
 | 从背包选取方块 | 客户端手感 | 和 1.8.9 一样。 | 只能选中快捷栏里已有的方块。 | 方块在背包里时，会把它换到手上。 |
 | 盔甲交换 | 客户端手感 | 和 1.8.9 一样。 | 没有反应，要先脱下身上那件。 | 直接和身上那件交换。 |
 
@@ -670,11 +689,22 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 - **[预设](#预设)。** **全部 26.4.1**、**全部 1.8.9** 和**全部 1.7.10** 会一次设置所有功能，之后仍可以逐项修改。
 - **version。** 总开关，就是切换键切换的那个设置。
 - **每个类别一节**，每项功能一个按钮，用来选择它的版本。按钮的提示会说明这项功能、所选版本的行为以及它的[类别](#类别)。客户端手感和服务端规则类功能旁边还有**跟随服务器**复选框，决定是否由装了模组的服务器替你选择版本（默认勾选）。取消勾选后会使用你自己的选择，即使你的游戏会和服务器不一致。“使用物品时挥手”旁边的**[点击时也挥手](#格挡挥击)**复选框会加上一种任何 Minecraft 版本都没有的挥手，只有这项功能设为 1.7.10 时才能修改。
+- **1.8.9 的材质**显示模组已经找到多少个[文件](#189-的材质)，并可以打开下载其余文件的界面。
 - **默认值**、**重置为默认**和**多人游戏**，和作者其他模组一样：重置时在单人游戏和服务器上恢复的总开关状态；是否每个世界都从默认状态开始，或者重新启动游戏后的第一个世界从默认状态开始；以及**多人游戏模式**（默认**禁用**，可选**白名单**或**黑名单**）和**服务器列表**，决定在哪些没装模组的服务器上，客户端手感和服务端规则类功能可以生效。
 
-在 OneConfig 模式下，该模组自己的界面会变灰，显示 OneConfig 中的值，并提供一个按钮打开该模组的 OneConfig 页面。那个页面上有总开关、预设、每项功能的版本和**跟随服务器**设置，以及**点击时也挥手**。总开关默认关闭，切换键切换的就是它。那里没有默认值、重置规则和多人游戏设置：打开总开关后，各项功能在单人游戏和所有服务器上都生效，可以用 OneConfig 的配置档按服务器区分。如果卸载了 OneConfig，会使用自定义设置，直到你重新安装它或选择其他模式。
+在 OneConfig 模式下，该模组自己的界面会变灰，显示 OneConfig 中的值，并提供一个按钮打开该模组的 OneConfig 页面。那个页面上有总开关、预设、[1.8.9 的材质](#189-的材质)的按钮、每项功能的版本和**跟随服务器**设置，以及**点击时也挥手**。总开关默认关闭，切换键切换的就是它。那里没有默认值、重置规则和多人游戏设置：打开总开关后，各项功能在单人游戏和所有服务器上都生效，可以用 OneConfig 的配置档按服务器区分。如果卸载了 OneConfig，会使用自定义设置，直到你重新安装它或选择其他模式。
 
 该模组自己的设置一改就会保存到 `config/version.json`，OneConfig 的设置保存在它自己的 `version-oneconfig.json`。在单人游戏和你开放到局域网的世界里，世界使用你自己的选择；加入你局域网世界的玩家会把它们当作建议收到。
+
+## 1.8.9 的材质
+
+[方块和物品材质](docs/behavior.md#textures-of-189)、[生物材质](docs/behavior.md#textures-of-189)和[界面材质](docs/behavior.md#textures-of-189)让游戏看起来和 1.8.9 一样。这些材质大部分 Minecraft 至今自带，就是资源包“Programmer Art”。其中缺 71 个，例如羊毛、门、水和标题。它们属于 Mojang，所以模组里不包含它们：
+
+1. 如果启动器已经在你的电脑上安装了 Minecraft 1.8.9，模组会在游戏启动时从那里复制它们。支持官方启动器、Prism Launcher 和 MultiMC。
+2. 否则，在你使用其中某项功能时，模组会询问能不能从 Mojang 的服务器下载它们。一共不到 400 KB，不会下载整个游戏。只会问一次，之后随时可以从设置里打开同一个界面。
+3. 没有它们时，这几个材质保持当前版本的样子。
+
+你自己的资源包会盖在这些材质上面。这些文件保存在游戏文件夹的 `legacy-textures` 里。删除这个文件夹就会移除它们，并且会重新询问。服务器不需要这些文件。
 
 ## 服务器
 
@@ -731,6 +761,8 @@ xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClientGameTest
 ```
 
 测试截图保存在 `build/run/clientGameTest/screenshots/`。
+
+构建时还会从 Mojang 下载 1.8.9 的客户端并校验 SHA-1，因为测试会拿它来比对[材质](#189-的材质)。测试不会启动它，它也不是模组的一部分。
 
 多人游戏测试会启动一个本地专用服务器，所以 `build.gradle` 中的测试设置会为这个测试服务器接受 [Minecraft EULA](https://aka.ms/MinecraftEULA)。
 

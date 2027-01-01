@@ -2,6 +2,8 @@ package com.urntt.version.client.config;
 
 import com.urntt.version.client.VersionClient;
 import com.urntt.version.client.compat.OneConfigBridge;
+import com.urntt.version.client.texture.LegacyFiles;
+import com.urntt.version.client.texture.LegacyTexturesScreen;
 import com.urntt.version.feature.Category;
 import com.urntt.version.feature.Choices;
 import com.urntt.version.feature.Feature;
@@ -28,9 +30,9 @@ import org.jspecify.annotations.Nullable;
  * The configuration screen, built from vanilla widgets in the style of the author's other mods. From top to bottom:
  * the mode button, the presets, the main toggle, one section per category with a version button per feature (next to
  * its "follow server" checkbox where servers suggest a version, and Swing While Using Items next to the checkbox that
- * adds swings on clicks), and the defaults, reset, and multiplayer sections. The settings can only be edited in custom
- * mode; otherwise they are greyed out and show the values that apply. OneConfig mode adds a button that opens
- * OneConfig's page and has no defaults, reset, or multiplayer sections.
+ * adds swings on clicks), the textures of 1.8.9 that the mod has found, and the defaults, reset, and multiplayer
+ * sections. The settings can only be edited in custom mode; otherwise they are greyed out and show the values that
+ * apply. OneConfig mode adds a button that opens OneConfig's page and has no defaults, reset, or multiplayer sections.
  */
 public final class VersionConfigScreen extends OptionsSubScreen {
 	private static final Component MULTIPLAYER_WARNING = Component.translatable(SettingKeys.MULTIPLAYER_WARNING);
@@ -86,6 +88,13 @@ public final class VersionConfigScreen extends OptionsSubScreen {
 				this.list.addSmall(row);
 			}
 		}
+
+		LegacyFiles files = VersionClient.textures().files();
+		this.addGroup(SettingKeys.SECTION_LEGACY_TEXTURES, List.of(
+				Button.builder(Component.translatable(SettingKeys.LEGACY_TEXTURES, files.present(), files.total()),
+								button -> this.minecraft.gui.setScreen(new LegacyTexturesScreen(this, files)))
+						.tooltip(Tooltip.create(Component.translatable(SettingKeys.LEGACY_TEXTURES + SettingKeys.DESCRIPTION)))
+						.build()));
 
 		SceneRules rules = shown.sceneRules();
 		if (rules != null) {

@@ -1,0 +1,47 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.security.MessageDigest
+import java.util.zip.ZipFile
+
+// Fills in assets/version/legacy_textures.json: where the textures of 1.8.9 that it names can be read or downloaded from, and what
+// their contents have to be. The mod never contains the textures themselves. To add one, add its name with an empty object.
+tasks.register("updateLegacyTextures") {
+	description = "Looks up the textures of 1.8.9 that legacy_textures.json names in 1.8.9's client."
+	def list = layout.projectDirectory.file("src/client/resources/assets/version/legacy_textures.json")
+	def jar = layout.buildDirectory.file("legacy-client/client-1.8.9.jar")
+	def url = project.legacy_client_url
+	dependsOn "downloadLegacyClient"
+	doLast {
+		def file = jar.get().asFile
+		def bytes = file.bytes
+		def unsigned = { int at, int count -> (0..<count).sum { (bytes[at + it] & 0xFF) << 8 * it } }
+		// The central directory at the end of the jar says where each entry's header is, and its compressed bytes follow that.
+		def offsets = [:]
+		def end = bytes.length - 22
+		while (unsigned(end, 4) != 0x06054b50) {
+			end--
+		}
+		def at = unsigned(end + 16, 4)
+		unsigned(end + 10, 2).times {
+			def nameLength = unsigned(at + 28, 2)
+			def header = unsigned(at + 42, 4)
+			offsets[new String(bytes, at + 46, nameLength, "UTF-8")] = header + 30 + unsigned(header + 26, 2) + unsigned(header + 28, 2)
+			at += 46 + nameLength + unsigned(at + 30, 2) + unsigned(at + 32, 2)
+		}
+		def files = new TreeMap()
+		new ZipFile(file).withCloseable { zip ->
+			new JsonSlurper().parse(list.asFile).files.keySet().each { name ->
+				def path = "assets/minecraft/textures/${name}.png".toString()
+				def entry = zip.getEntry(path)
+				if (entry == null || entry.method != java.util.zip.ZipEntry.DEFLATED) {
+					throw new GradleException("1.8.9's client has no compressed ${path}")
+				}
+				def sha1 = MessageDigest.getInstance("SHA-1").digest(zip.getInputStream(entry).bytes).encodeHex().toString()
+				files[name] = [sha1: sha1, size: entry.size, offset: offsets[path], compressed: entry.compressedSize]
+			}
+		}
+		def result = [minecraft: "1.8.9", client: url.toString(), files: files]
+		list.asFile.text = JsonOutput.prettyPrint(JsonOutput.toJson(result)).replace("    ", "\t") + "\n"
+		logger.lifecycle("{} textures of 1.8.9, {} bytes", files.size(), files.values().sum { it.compressed })
+	}
+}

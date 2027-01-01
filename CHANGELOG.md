@@ -66,6 +66,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Boss Bars: in 1.8.9, there was one bar for all bosses, with the health of the one drawn last.
 - Pick Block From Inventory: in 1.8.9, the middle mouse button only selected a block that was in the hotbar.
 - Armor Swapping: in 1.8.9, using armor did nothing while you wore another piece.
+- Block and Item Textures: 1.8.9's textures, also for chests, signs, beds, boats, and armor. Most are built into the game, and the mod takes the rest from your own copy of 1.8.9 or, if you allow it, from Mojang.
+- Mob Textures: 1.8.9's textures, with its villagers in the clothes of their time, and only Steve and Alex for players without a skin of their own.
+- Screen Textures: 1.8.9's title with the landscape behind it, dirt behind menus, and its buttons and icons.
 
 ### Fixed
 

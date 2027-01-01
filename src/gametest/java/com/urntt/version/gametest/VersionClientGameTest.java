@@ -7,6 +7,7 @@ import static com.urntt.version.gametest.TestSupport.bindKey;
 import static com.urntt.version.gametest.TestSupport.check;
 import static com.urntt.version.gametest.TestSupport.checkApex;
 import static com.urntt.version.gametest.TestSupport.configure;
+import static com.urntt.version.gametest.TestSupport.waitForResources;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -171,6 +172,7 @@ public final class VersionClientGameTest implements FabricClientGameTest {
 		VersionValues restored = context.computeOnClient(client -> VersionValues.copyOf(OneConfigBridge.settings().orElseThrow()));
 		check(restored.equals(VersionValues.ONECONFIG_DEFAULTS), "OneConfig's defaults should be restored, was " + restored);
 		configure(context, config -> config.setMode(ConfigMode.CUSTOM));
+		waitForResources(context);
 	}
 
 	private static Choices oneConfigChoices() {

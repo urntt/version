@@ -109,7 +109,12 @@
 		"particle.ClientLevelBreakMixin",
 		"particle.ClientPacketListenerHeartsMixin",
 		"sky.LevelExtractorMixin",
-		"sky.SkyRendererMixin"
+		"sky.SkyRendererMixin",
+		"texture.DefaultPlayerSkinMixin",
+		"texture.LogoRendererMixin",
+		"texture.MinecraftProxyAccessor",
+		"texture.PackOrderMixin",
+		"texture.WaterColorMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

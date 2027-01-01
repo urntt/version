@@ -44,12 +44,22 @@ final class TestSupport {
 	}
 
 	/**
+	 * Waits until nothing loads the resources again, as other mods, such as OneConfig, do, and the older textures, which
+	 * begin a tick after they were chosen. Keys do nothing until that is done.
+	 */
+	static void waitForResources(final ClientGameTestContext context) {
+		do {
+			context.waitFor(client -> client.gui.overlay() == null);
+			context.waitTicks(5);
+		} while (context.computeOnClient(client -> client.gui.overlay() != null));
+	}
+
+	/**
 	 * Jumps once from flat ground and returns the highest point the player's feet reached above the ground.
 	 */
 	static double jumpApex(final ClientGameTestContext context) {
-		// Other mods, such as OneConfig, may load the resources again, and keys do nothing until that is done.
-		context.waitFor(client -> client.player != null && client.player.onGround() && client.gui.overlay() == null);
-		context.waitTicks(5);
+		waitForResources(context);
+		context.waitFor(client -> client.player != null && client.player.onGround());
 		double ground = context.computeOnClient(client -> client.player.getY());
 		double highest = ground;
 		context.getInput().holdKey(options -> options.keyJump);
@@ -144,6 +154,8 @@ final class TestSupport {
 			config.setResetOnGameExit(SceneRules.DEFAULTS.resetOnGameExit());
 			config.setMultiplayerMode(MultiplayerMode.DISABLED);
 			config.setServers(SceneRules.DEFAULTS.servers());
+			// No question about the textures of 1.8.9 over the title screen or the pause menu.
+			VersionClient.textures().files().allow(false);
 		});
 	}
 

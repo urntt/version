@@ -11,6 +11,7 @@ import com.urntt.version.client.config.VersionConfig;
 import com.urntt.version.client.config.VersionConfigScreen;
 import com.urntt.version.client.fog.FogLight;
 import com.urntt.version.client.light.ClientRelighting;
+import com.urntt.version.client.texture.LegacyTextures;
 import com.urntt.version.feature.Choices;
 import com.urntt.version.network.SuggestionsPayload;
 import com.urntt.version.server.ServerRules;
@@ -42,6 +43,7 @@ public final class VersionClient implements ClientModInitializer {
 
 	private static VersionConfig config;
 	private static VersionController controller;
+	private static LegacyTextures textures;
 	/** The connection the controller's scene belongs to, or {@code null} outside a world. */
 	private static @Nullable ClientPacketListener connection;
 	/** The host's versions, which an integrated server reads on its own thread. */
@@ -56,6 +58,7 @@ public final class VersionClient implements ClientModInitializer {
 		config.setChangeListener(VersionClient::settingsChanged);
 		OneConfigBridge.setChangeListener(VersionClient::settingsChanged);
 		hostChoices = controller.hostChoices();
+		textures = LegacyTextures.create(Minecraft.getInstance());
 
 		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(VersionMod.MOD_ID, "general"));
 		KeyMapping toggleKey = KeyMappingHelper.registerKeyMapping(
@@ -73,6 +76,7 @@ public final class VersionClient implements ClientModInitializer {
 			LegacyEyeHeight.tick(client);
 			FogLight.tick(client);
 			ClientRelighting.tick(client);
+			textures.tick();
 		});
 
 		ClientPlayConnectionEvents.JOIN.register((listener, sender, client) -> {
@@ -97,6 +101,11 @@ public final class VersionClient implements ClientModInitializer {
 
 	public static VersionController controller() {
 		return controller;
+	}
+
+	/** The textures of 1.8.9. */
+	public static LegacyTextures textures() {
+		return textures;
 	}
 
 	/**

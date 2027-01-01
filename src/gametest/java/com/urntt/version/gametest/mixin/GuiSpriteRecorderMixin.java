@@ -26,4 +26,10 @@ public abstract class GuiSpriteRecorderMixin {
 			final CallbackInfo info) {
 		SpriteRecorder.recordPart(location, x, y, width, height);
 	}
+
+	@Inject(method = "innerBlit(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIIIFFFFI)V", at = @At("HEAD"))
+	private void versionTest$recordTexture(final GuiPipeline pipeline, final Identifier location, final int x0, final int x1, final int y0,
+			final int y1, final float u0, final float u1, final float v0, final float v1, final int color, final CallbackInfo info) {
+		SpriteRecorder.recordTexture(location, x0, y0, x1, y1, u0, v0, u1, v1);
+	}
 }
