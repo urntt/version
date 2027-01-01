@@ -1,0 +1,38 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+// -PgameTests=<class>,<class> runs only those client game tests, and -PgameTests=1/3 the first of three parts. The last test,
+// which checks the log of the others, always runs.
+def selection = providers.gradleProperty("gameTests").getOrElse("")
+def modJson = layout.buildDirectory.file("resources/gametest/fabric.mod.json")
+tasks.named("processGametestResources") {
+	inputs.property("gameTests", selection)
+	doLast {
+		if (selection.isEmpty()) {
+			return
+		}
+		def json = new JsonSlurper().parse(modJson.get().asFile)
+		def tests = json.entrypoints["fabric-client-gametest"]
+		def name = { String test -> test.substring(test.lastIndexOf(".") + 1) }
+		def others = tests.init()
+		def chosen
+		def part = selection =~ /([1-9]\d*)\/([1-9]\d*)/
+		if (part.matches()) {
+			def (number, count) = [part.group(1) as int, part.group(2) as int]
+			// Neighbors are often about the same and take similarly long, so each part gets every third of three.
+			chosen = others.withIndex().findAll { test, index -> index % count == number - 1 }.collect { it[0] }
+		} else {
+			def names = selection.split(",").toList()
+			def unknown = names - tests.collect(name)
+			if (!unknown.isEmpty()) {
+				throw new GradleException("There are no client game tests named ${unknown.join(", ")}")
+			}
+			chosen = others.findAll { names.contains(name(it)) }
+		}
+		if (chosen.isEmpty()) {
+			throw new GradleException("-PgameTests=${selection} selects no client game tests")
+		}
+		json.entrypoints["fabric-client-gametest"] = chosen + [tests.last()]
+		modJson.get().asFile.text = JsonOutput.prettyPrint(JsonOutput.toJson(json))
+	}
+}

@@ -167,6 +167,7 @@ if (viaFabricPlusRuntime) {
 	useLegacyServer.call()
 }
 apply from: "gradle/legacy-textures.gradle"
+apply from: "gradle/game-tests.gradle"
 
 def javaVersion = project.java_version as int
 

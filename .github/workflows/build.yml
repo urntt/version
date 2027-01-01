@@ -9,15 +9,16 @@ on: [pull_request, push]
 
 jobs:
   build:
-    name: build ${{ matrix.variant }}
+    name: build ${{ matrix.variant }}, part ${{ matrix.part }}
     runs-on: ubuntu-24.04
     strategy:
       # A failure with one optional mod says nothing about the others, so let every variant finish.
       fail-fast: false
+      # Each job builds the mod and runs a third of the client game tests, which take more than half an hour together.
       matrix:
+        variant: [without extra mods, with OneConfig, with ViaFabricPlus]
+        part: [1, 2, 3]
         include:
-          - variant: without extra mods
-            arguments: ''
           - variant: with OneConfig
             arguments: -PoneConfigRuntime=true
           - variant: with ViaFabricPlus
@@ -55,7 +56,7 @@ jobs:
         run: ./gradlew build
       # The jar is the same in every variant.
       - name: capture build artifacts
-        if: matrix.arguments == ''
+        if: matrix.variant == 'without extra mods' && matrix.part == 1
         uses: actions/upload-artifact@v7
         with:
           name: Artifacts
@@ -68,10 +69,10 @@ jobs:
       # With OneConfig installed, a failing test can leave the game running, so the timeout ends the run then.
       - name: run client game tests
         timeout-minutes: 30
-        run: xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClientGameTest ${{ matrix.arguments }}
+        run: xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClientGameTest -PgameTests=${{ matrix.part }}/3 ${{ matrix.arguments }}
       - name: capture client game test screenshots
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: Client game test screenshots ${{ matrix.variant }}
+          name: Client game test screenshots ${{ matrix.variant }}, part ${{ matrix.part }}
           path: build/run/clientGameTest/screenshots/
