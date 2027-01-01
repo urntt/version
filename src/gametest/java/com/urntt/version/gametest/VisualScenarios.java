@@ -247,7 +247,7 @@ public final class VisualScenarios {
 		return ARGB.colorFromFloat(1.0F, (float) (sum[0] / count), (float) (sum[1] / count), (float) (sum[2] / count));
 	}
 
-	private static int[] pixel(final Minecraft client, final Vec3 point) {
+	static int[] pixel(final Minecraft client, final Vec3 point) {
 		Vec3 screen = client.gameRenderer.projectPointToScreen(point);
 		int width = client.getWindow().getWidth();
 		int height = client.getWindow().getHeight();

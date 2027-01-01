@@ -94,6 +94,15 @@ Details: [docs/behavior.md](docs/behavior.md#camera-and-mouse)
 | Cinematic Camera Timing | Display | As 1.8.9. | The cinematic camera follows the mouse once per tick, so the view starts turning up to a tick after you move the mouse. | It follows every frame, from the frame you move the mouse in. |
 | Bobbing Timing | Display | As 1.8.9. | View bobbing follows your speed right after you move. | It follows a tick later. |
 | Water on the Camera | Display | As 1.8.9. | Under water, a texture of water covers the picture with an opacity of 50%. | Its opacity is 10%. |
+| Underwater Fog | Display | As in 1.8.9, but Water Breathing helps less. | You see about 20 blocks far under water, and farther with Respiration or Water Breathing. | You see 24 blocks far at first and up to 96 within 30 seconds, whatever you wear, and a little less in swamps. |
+| Fog in the Distance | Display | As in 1.8.9, and black fog near the bottom of the world, which the mod leaves out. | Hides the last quarter of the view distance. | Hides only the last tenth of it, and gets a little thicker with every block before that, up to a quarter at a view distance of 16 chunks. |
+| Fog in the Rain | Display | As 1.8.9. | None. | All around you, and thicker with the distance: a quarter of what is 64 blocks away. It comes and goes within seconds, only where the sky's light reaches you, and half as strong where it never rains. |
+| Nether and End Fog | Display | As 1.8.9. | From a few blocks away to half of the view distance, at most 96 blocks, in both. | In the Nether from 10 to 96 blocks, whatever the view distance. The End is as clear as the overworld, except while its dragon is there. |
+| Fog in Lava | Display | As 1.8.9. | About a block, dark near the bottom of the world. | One block, or five with Fire Resistance. Spectators see up to half of the view distance. The color is always the same. |
+| Fog in the Dark | Display | As in 1.8.9, but less dark: not at all at a view distance of 16 chunks. | In caves the fog gets darker, by up to three quarters at a view distance of 8 chunks and half at 16. | The fog always has the color of the sky. |
+| Colors of Light | Display | As 1.8.9. | Light of blocks is yellowish where it is weak, and what has no light at all is a dark gray. | Light of blocks is warm where it is weak and white close to it and far away. Nights are darker and bluer, and what has no light at all is nearly black in the overworld, brownish in the Nether, and greenish in the End. |
+| Cloud Height | Display | As 1.8.9. | At a height of 128, where mountains and towers reach into them. | At a height of 192. |
+| Sky Below the Horizon | Display | As 1.8.9. | A dark blue plane, and black once you are below sea level. The sun, the moon, and the stars shine through until they are behind it. | The color of the fog, which starts 1 degree below the horizon and covers everything from 8 degrees on. |
 
 ### Combat Feel
 
@@ -205,6 +214,11 @@ Details: [docs/behavior.md](docs/behavior.md#animations)
 | Fireballs | Display | As 1.8.9. | The fireballs of ghasts are 2 blocks wide and those of blazes half a block, and they look equally bright from every side. | They are a quarter smaller, and darker from some sides. |
 | Dropped Items | Display | Dropped flat items and blocks both touch the ground, and stacks show other numbers of copies. | Dropped flat items touch the ground, blocks stay 1/8 of a block above it, and flat copies in a stack are lined up. | All stay 1/16 above the ground, and copies in a stack are shifted at random. |
 | Flat Dropped Items | Display | With fast graphics, dropped flat items are sprites that always face you. Fast graphics were an option, so presets leave this alone. | As 26.4.1. | Dropped flat items spin and have depth. |
+| Bits of Broken Blocks | Display | As 1.8.9. | 64 bits from the whole cube, even for a torch or a slab. | From the shape of the block, so a slab has half as many, and a torch bursts where it was. |
+| Damage Hearts | Display | As 1.8.9. | None. | A hit that costs more than one heart lets as many dark hearts jump out of the target. |
+| Body Turning | Display | As 1.8.9. | Up to 75 degrees; from 50 on, the body slowly comes along. Who walks backwards shows their side. | 50 degrees, and 15 while blocking. The body then follows at once, and faces ahead when walking backwards. |
+| Capes | Display | As 1.8.9. | They swing without limits, cut into chestplates, and hang away from the back of who sneaks. | They rise at most until they are nearly level and swing by at most 10 degrees, lie over chestplates, and follow the back when it bends or turns. |
+| Name Tags | Display | As 1.8.9. | A little larger. Through blocks they are hardly seen. Those of sneaking players hang a quarter of a block lower, without a score, and those of baby animals are lower, too. | A sixteenth smaller, and never quite dark. Through blocks they are half as strong as in the open, and so are those of sneaking players, which stay at the same height and keep their score. |
 | Swing While Using Items | Display | The first-person swing turns the item in its blocking, eating, or bow pose. | As 26.4.1. | The pose for blocking, eating, or drawing a bow stays still. |
 
 ### HUD and Screens
@@ -431,6 +445,15 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 电影视角的时机 | 显示 | 和 1.8.9 一样。 | 电影视角每刻跟随一次鼠标，所以移动鼠标后最多晚一刻视角才开始转。 | 每帧都跟随，移动鼠标的那一帧就开始转。 |
 | 视角摇晃的时机 | 显示 | 和 1.8.9 一样。 | 视角摇晃在你移动之后马上跟上速度。 | 晚一刻才跟上。 |
 | 镜头前的水 | 显示 | 和 1.8.9 一样。 | 在水下时，一层水的材质盖住画面，不透明度是 50%。 | 不透明度是 10%。 |
+| 水下的雾 | 显示 | 和 1.8.9 一样，但水下呼吸药水的帮助小一些。 | 在水下大约能看到 20 格远，有水下呼吸附魔或药水时更远。 | 一开始能看到 24 格，30 秒内逐渐到 96 格，和装备无关；在沼泽里稍近一些。 |
+| 远处的雾 | 显示 | 和 1.8.9 一样，另外在世界底部附近有黑色的雾，模组没有做这一点。 | 遮住视距的最后四分之一。 | 只遮住最后十分之一；在那之前，每远一格雾就浓一点，视距 16 区块时最多到四分之一。 |
+| 雨中的雾 | 显示 | 和 1.8.9 一样。 | 没有。 | 周围都有，越远越浓，64 格外大约盖住四分之一。几秒内出现和消失，只在照得到天光的地方有，从不下雨的地方只有一半。 |
+| 下界和末地的雾 | 显示 | 和 1.8.9 一样。 | 两处都有，从几格外开始，到视距的一半为止，最远 96 格。 | 下界里总是从 10 格到 96 格，和视距无关。末地和主世界一样清楚，末影龙还在时才有雾。 |
+| 岩浆里的雾 | 显示 | 和 1.8.9 一样。 | 大约一格，靠近世界底部时更暗。 | 一格，有抗火效果时五格，旁观者能看到视距的一半。颜色总是一样。 |
+| 暗处的雾 | 显示 | 和 1.8.9 一样，但没那么暗，视距 16 区块时完全不变暗。 | 在洞穴里，雾会变暗：视距 8 区块时最多暗四分之三，16 区块时最多一半。 | 雾总是天空的颜色。 |
+| 光的颜色 | 显示 | 和 1.8.9 一样。 | 方块的光弱的地方偏黄，完全没有光的地方是深灰色。 | 方块的光在中间亮度时偏暖，最亮和最暗处偏白。夜晚更暗、更蓝。完全没有光的地方，主世界接近黑色，下界偏棕，末地偏绿。 |
+| 云的高度 | 显示 | 和 1.8.9 一样。 | 在 128 格高，高山和高塔会伸进云里。 | 在 192 格高。 |
+| 地平线以下的天空 | 显示 | 和 1.8.9 一样。 | 一片深蓝色的平面，人在海平面以下时是黑色。太阳、月亮和星星要到它后面才看不见。 | 雾的颜色，从地平线下 1 度开始出现，到 8 度时完全盖住。 |
 
 ### 攻击手感
 
@@ -542,6 +565,11 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 火球 | 显示 | 和 1.8.9 一样。 | 恶魂的火球宽 2 格，烈焰人的宽半格，从哪个方向看都一样亮。 | 小四分之一，从有些方向看会偏暗。 |
 | 掉落物 | 显示 | 平面的掉落物和方块都贴着地面，一叠显示的个数也不同。 | 平面的掉落物贴着地面，方块离地 1/8 格，一叠平面物品前后对齐。 | 都离地 1/16 格，一叠物品随机错开。 |
 | 平面掉落物 | 显示 | 用“快速”画质时，平面的掉落物是始终朝向你的平面图。这在当时是一个选项，所以预设不会改这一项。 | 和 26.4.1 一样。 | 平面的掉落物有厚度，会旋转。 |
+| 方块碎屑 | 显示 | 和 1.8.9 一样。 | 总是从整个立方体里飞出 64 片，火把和半砖也一样。 | 从方块自己的形状里飞出：半砖只有一半，火把就在原处散开。 |
+| 伤害碎心 | 显示 | 和 1.8.9 一样。 | 没有。 | 一次攻击造成超过一颗心的伤害时，目标身上会跳出同样数量的深色的心。 |
+| 身体转动 | 显示 | 和 1.8.9 一样。 | 最多 75 度，超过 50 度后身体慢慢跟上。倒着走时身体侧过来。 | 50 度，格挡时 15 度，之后身体立刻跟着转。倒着走时身体朝前。 |
+| 披风 | 显示 | 和 1.8.9 一样。 | 摆动不受限制，会穿进胸甲，潜行时离开背部。 | 最高抬到快要水平，左右最多摆 10 度，盖在胸甲外面，背弯下或转动时跟着动。 |
+| 名字标签 | 显示 | 和 1.8.9 一样。 | 大一些。隔着方块时几乎看不见。潜行玩家的名字低四分之一格，也不带分数；幼年动物的名字也低一些。 | 小十六分之一，在暗处也不会全黑。隔着方块时有一半的浓度，潜行玩家的名字也是，但高度不变，分数也还在。 |
 | 使用物品时挥手 | 显示 | 第一人称的挥手会让物品在格挡、吃喝或拉弓的姿势里转动。 | 和 26.4.1 一样。 | 格挡、吃喝或拉弓时，姿势保持不动。 |
 
 ### HUD 与界面

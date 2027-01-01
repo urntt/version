@@ -386,6 +386,56 @@ public final class Features {
 	public static final Feature WATER_OVERLAY = Feature.of("water_overlay", Category.CAMERA, Kind.DISPLAY);
 
 	/**
+	 * How far the player sees under water: a few blocks in 1.8.9, more with Respiration and Water Breathing; now 24 blocks
+	 * at first and up to 96 as the eyes get used to it. In 1.7.10, Water Breathing helped less than in 1.8.9.
+	 */
+	public static final Feature WATER_FOG = Feature.ofAll("water_fog", Category.CAMERA, Kind.DISPLAY);
+
+	/**
+	 * The fog that hides where the world ends: over the last quarter of the view distance in 1.8.9, over the last tenth of
+	 * it now, with a little haze before.
+	 */
+	public static final Feature DISTANCE_FOG = Feature.of("distance_fog", Category.CAMERA, Kind.DISPLAY);
+
+	/**
+	 * Whether rain makes the air foggy: not in 1.8.9; now a little over all of the view, as long as the player sees the sky.
+	 */
+	public static final Feature RAIN_FOG = Feature.of("rain_fog", Category.CAMERA, Kind.DISPLAY);
+
+	/**
+	 * The fog of the Nether and the End: from the camera to at most 96 blocks away in 1.8.9; now from 10 to 96 blocks in the
+	 * Nether, and none in the End unless its dragon lives.
+	 */
+	public static final Feature NETHER_FOG = Feature.of("nether_fog", Category.CAMERA, Kind.DISPLAY);
+
+	/**
+	 * How far the player sees in lava: about a block in 1.8.9, whatever protects them; now 1 block, 5 with Fire Resistance,
+	 * and far for spectators.
+	 */
+	public static final Feature LAVA_FOG = Feature.of("lava_fog", Category.CAMERA, Kind.DISPLAY);
+
+	/**
+	 * Whether the light around the player darkens the fog: in 1.8.9 it does, the more the shorter the view distance; less in
+	 * 1.7.10, and not at all now.
+	 */
+	public static final Feature DARK_FOG = Feature.ofAll("dark_fog", Category.CAMERA, Kind.DISPLAY);
+
+	/**
+	 * The colors of light: yellowish light of blocks and gray nights in 1.8.9; now warmer light of blocks, and nights that
+	 * are darker and bluer.
+	 */
+	public static final Feature LIGHTMAP = Feature.of("lightmap", Category.CAMERA, Kind.DISPLAY);
+
+	/** How high the clouds are: 128 blocks in 1.8.9, 192 since 1.17. */
+	public static final Feature CLOUD_HEIGHT = Feature.of("cloud_height", Category.CAMERA, Kind.DISPLAY);
+
+	/**
+	 * What the sky is like below the horizon: a dark blue plane, and black for those below sea level, in 1.8.9; now the
+	 * color of the fog, which also hides the sun and the stars there.
+	 */
+	public static final Feature SKY_BELOW = Feature.of("sky_below", Category.CAMERA, Kind.DISPLAY);
+
+	/**
 	 * How items sit in the hand in first person: as now in 1.8.9, except fishing rods and the like, which 1.8.9 held
 	 * like other items, 0.1 blocks higher, and trapdoors and daylight detectors, 0.0125 blocks lower. 1.7.10 held flat
 	 * items at a slightly different place, size, and angle, a sword's handle 0.15 blocks away, turned blocks by 90
@@ -649,6 +699,34 @@ public final class Features {
 			GameVersion.V1_7_10).likeCurrentIn(GameVersion.V1_7_10);
 
 	/**
+	 * Where the bits of a broken block come from: from all of the cube around it in 1.8.9, from its own shape now.
+	 */
+	public static final Feature BREAK_PARTICLES = Feature.of("break_particles", Category.ANIMATIONS, Kind.DISPLAY);
+
+	/**
+	 * Whether dark hearts jump out of whom a player hits hard: not in 1.8.9, one for each heart of damage since 1.9.
+	 */
+	public static final Feature DAMAGE_HEARTS = Feature.of("damage_hearts", Category.ANIMATIONS, Kind.DISPLAY);
+
+	/**
+	 * How far players turn their heads before the body follows: up to 75 degrees in 1.8.9, 50 since 1.9, and 15 while
+	 * blocking.
+	 */
+	public static final Feature BODY_TURN = Feature.of("body_turn", Category.ANIMATIONS, Kind.DISPLAY);
+
+	/**
+	 * How capes hang: in 1.8.9 they swing as far as they like, cut into chestplates, and stay behind when their wearer
+	 * sneaks.
+	 */
+	public static final Feature CAPE = Feature.of("cape", Category.ANIMATIONS, Kind.DISPLAY);
+
+	/**
+	 * How names above players and mobs are drawn: larger and hardly seen through blocks in 1.8.9, and lower for those who
+	 * sneak.
+	 */
+	public static final Feature NAME_TAGS = Feature.of("name_tags", Category.ANIMATIONS, Kind.DISPLAY);
+
+	/**
 	 * How much of a crop the player aims at: in 1.8.9 the lowest 4/16 of the block at any age, and stems 4/16 wide; now as
 	 * high as the crop looks, and stems 2/16 wide.
 	 */
@@ -689,9 +767,9 @@ public final class Features {
 			FLUID_JUMP, FLUID_LEDGE, LAVA_MOVEMENT, LAVA_CURRENT, SOUL_SAND, BLOCK_PATH, ENTITY_PUSH, LADDER_SHAPE, LILY_PAD_SHAPE,
 			FARMLAND_SHAPE, PANE_SHAPE, END_PORTAL_FRAME_SHAPE, BREWING_STAND_SHAPE, CAULDRON_SHAPE, HOPPER_SHAPE,
 			ANVIL_SHAPE, CROP_OUTLINE, FENCE_OUTLINE, WIRE_OUTLINE, SMALL_OUTLINE, STAIR_OUTLINE, BUCKET_AIM, WATER_LIGHT, MINING_FATIGUE,
-			CLICK_PRECISION, ATTACK_SOUNDS, ARMOR_SOUNDS, CINEMATIC_CAMERA, BOB_TIMING, WATER_OVERLAY, FIRST_PERSON_ITEMS,
+			CLICK_PRECISION, ATTACK_SOUNDS, ARMOR_SOUNDS, CINEMATIC_CAMERA, BOB_TIMING, WATER_OVERLAY, WATER_FOG, DISTANCE_FOG, RAIN_FOG, NETHER_FOG, LAVA_FOG, DARK_FOG, LIGHTMAP, CLOUD_HEIGHT, SKY_BELOW, FIRST_PERSON_ITEMS,
 			THIRD_PERSON_ITEMS, SNEAK_HELD_ITEM, OWN_SNEAK_OFFSET, USE_DIP, USE_SWING, DROP_SWING, HELD_COUNT, ROD_LINE,
-			HURT_TINT, GLINT, PICKUP_ANIM, THROWN_ITEMS, FIREBALLS, DROPPED_ITEMS, FLAT_DROPPED_ITEMS, MINING_WHILE_USING,
+			HURT_TINT, GLINT, PICKUP_ANIM, THROWN_ITEMS, FIREBALLS, DROPPED_ITEMS, FLAT_DROPPED_ITEMS, BREAK_PARTICLES, DAMAGE_HEARTS, BODY_TURN, CAPE, NAME_TAGS, MINING_WHILE_USING,
 			SWING_WHILE_USING, HUD_EFFECTS, INVENTORY_EFFECTS, RECIPE_BOOK, OFFHAND_SLOT, HEART_FLASH, BOAT_FOOD,
 			AIR_BUBBLES, CROSSHAIR_F5, CHAT_POSITION, TAB_LIST, DURABILITY_BAR, TOOLTIP_ATTRIBUTES, SPAWNER_MOB,
 			BEACON_BEAM, END_PORTAL, FLY_SPRINT, MISS_DELAY, TARGET_BEHIND, MOB_MOTION, ENTITY_LERP, ENTITY_PRECISION,

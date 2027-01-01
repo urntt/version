@@ -28,6 +28,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Baby Zombies in Sunlight: in 1.8.9, baby zombies did not burn by day.
 - Light in Water: in 1.8.9, each block of water and ice made it three light levels darker instead of one.
 - Enchanted Golden Apple: with 1.8.9, eight blocks of gold and an apple make one again.
+- Underwater Fog: in 1.8.9, you saw about 20 blocks far under water, and farther with Respiration or Water Breathing. 1.7.10 is there, too.
+- Fog in the Distance: in 1.8.9, fog hid the last quarter of the view distance.
+- Fog in the Rain: in 1.8.9, rain did not make the air foggy.
+- Nether and End Fog: in 1.8.9, thick fog began close by in both, and boss bars made none.
+- Fog in Lava: in 1.8.9, you saw about a block far in lava, also with Fire Resistance and as a spectator.
+- Fog in the Dark: in 1.8.9, the fog got darker in caves, the shorter the view distance. 1.7.10 is there, too.
+- Colors of Light: in 1.8.9, light of blocks was yellowish, nights were brighter, and what had no light was a dark gray.
+- Cloud Height: in 1.8.9, clouds were at a height of 128 instead of 192.
+- Sky Below the Horizon: in 1.8.9, there was a dark blue plane below the horizon, and black for those below sea level.
+- Bits of Broken Blocks: in 1.8.9, 64 bits came from the whole cube, even for a torch.
+- Damage Hearts: in 1.8.9, no dark hearts jumped out of whom you hit.
+- Body Turning: in 1.8.9, players turned their heads by up to 75 degrees before the body followed, and their bodies sideways when walking backwards.
+- Capes: in 1.8.9, capes swung without limits, cut into chestplates, and hung away from the back of who sneaks.
+- Name Tags: in 1.8.9, names were a little larger, hardly seen through blocks, and lower for those who sneak.
 
 ### Fixed
 
