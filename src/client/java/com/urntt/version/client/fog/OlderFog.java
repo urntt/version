@@ -129,6 +129,9 @@ public final class OlderFog {
 				setDistance(fog, distance);
 			}
 		}
+		if (type == FogType.NONE && !hidesView(viewer)) {
+			VoidFog.change(fog, camera, level, distance, deltaTracker.getGameTimeDeltaPartialTick(false));
+		}
 	}
 
 	/** @param rain how much of the fog of rain there is, from 0 to 1 */

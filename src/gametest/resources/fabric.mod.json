@@ -27,6 +27,7 @@
 			"com.urntt.version.gametest.VersionLightGameTest",
 			"com.urntt.version.gametest.VersionBubbleColumnsGameTest",
 			"com.urntt.version.gametest.VersionFogGameTest",
+			"com.urntt.version.gametest.VersionVoidGameTest",
 			"com.urntt.version.gametest.VersionSkyGameTest",
 			"com.urntt.version.gametest.VersionLooksGameTest",
 			"com.urntt.version.gametest.VersionAnimationGameTest",

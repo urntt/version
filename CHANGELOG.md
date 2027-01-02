@@ -34,6 +34,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Nether and End Fog: in 1.8.9, thick fog began close by in both, and boss bars made none.
 - Fog in Lava: in 1.8.9, you saw about a block far in lava, also with Fire Resistance and as a spectator.
 - Fog in the Dark: in 1.8.9, the fog got darker in caves, the shorter the view distance. 1.7.10 is there, too.
+- Void Fog and Void Particles: in 1.7.10, black fog closed in near the bottom of the world, and gray specks floated there.
 - Colors of Light: in 1.8.9, light of blocks was yellowish, nights were brighter, and what had no light was a dark gray.
 - Cloud Height: in 1.8.9, clouds were at a height of 128 instead of 192.
 - Sky Below the Horizon: in 1.8.9, there was a dark blue plane below the horizon, and black for those below sea level.

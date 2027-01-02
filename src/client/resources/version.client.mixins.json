@@ -73,6 +73,7 @@
 		"fog.FogRendererMixin",
 		"fog.OptionsMixin",
 		"fog.ShaderManagerMixin",
+		"fog.VoidParticlesMixin",
 		"hud.AbstractContainerScreenMixin",
 		"hud.AbstractRecipeBookScreenMixin",
 		"hud.AbstractWidgetAccessor",

@@ -96,11 +96,13 @@ Details: [docs/behavior.md](docs/behavior.md#camera-and-mouse)
 | Bobbing Timing | Display | As 1.8.9. | View bobbing follows your speed right after you move. | It follows a tick later. |
 | Water on the Camera | Display | As 1.8.9. | Under water, a texture of water covers the picture with an opacity of 50%. | Its opacity is 10%. |
 | Underwater Fog | Display | As in 1.8.9, but Water Breathing helps less. | You see about 20 blocks far under water, and farther with Respiration or Water Breathing. | You see 24 blocks far at first and up to 96 within 30 seconds, whatever you wear, and a little less in swamps. |
-| Fog in the Distance | Display | As in 1.8.9, and black fog near the bottom of the world, which the mod leaves out. | Hides the last quarter of the view distance. | Hides only the last tenth of it, and gets a little thicker with every block before that, up to a quarter at a view distance of 16 chunks. |
+| Fog in the Distance | Display | As 1.8.9. | Hides the last quarter of the view distance. | Hides only the last tenth of it, and gets a little thicker with every block before that, up to a quarter at a view distance of 16 chunks. |
 | Fog in the Rain | Display | As 1.8.9. | None. | All around you, and thicker with the distance: a quarter of what is 64 blocks away. It comes and goes within seconds, only where the sky's light reaches you, and half as strong where it never rains. |
 | Nether and End Fog | Display | As 1.8.9. | From a few blocks away to half of the view distance, at most 96 blocks, in both. | In the Nether from 10 to 96 blocks, whatever the view distance. The End is as clear as the overworld, except while its dragon is there. |
 | Fog in Lava | Display | As 1.8.9. | About a block, dark near the bottom of the world. | One block, or five with Fire Resistance. Spectators see up to half of the view distance. The color is always the same. |
 | Fog in the Dark | Display | As in 1.8.9, but less dark: not at all at a view distance of 16 chunks. | In caves the fog gets darker, by up to three quarters at a view distance of 8 chunks and half at 16. | The fog always has the color of the sky. |
+| Void Fog | Display | Black fog closes in near the bottom of the world where no light comes from the sky, from about 25 blocks above it on, down to a view of 5 blocks at the bottom. Not in creative mode, superflat worlds, the Nether, and the End. | None. | None. |
+| Void Particles | Display | Gray specks float in the air of the lowest 7 blocks of the overworld, except in superflat worlds. | None. | None. |
 | Colors of Light | Display | As 1.8.9. | Light of blocks is yellowish where it is weak, and what has no light at all is a dark gray. | Light of blocks is warm where it is weak and white close to it and far away. Nights are darker and bluer, and what has no light at all is nearly black in the overworld, brownish in the Nether, and greenish in the End. |
 | Cloud Height | Display | As 1.8.9. | At a height of 128, where mountains and towers reach into them. | At a height of 192. |
 | Sky Below the Horizon | Display | As 1.8.9. | A dark blue plane, and black once you are below sea level. The sun, the moon, and the stars shine through until they are behind it. | The color of the fog, which starts 1 degree below the horizon and covers everything from 8 degrees on. |
@@ -487,11 +489,13 @@ To run them with ViaFabricPlus installed, add `-PviaFabricPlusRuntime=true`. The
 | 视角摇晃的时机 | 显示 | 和 1.8.9 一样。 | 视角摇晃在你移动之后马上跟上速度。 | 晚一刻才跟上。 |
 | 镜头前的水 | 显示 | 和 1.8.9 一样。 | 在水下时，一层水的材质盖住画面，不透明度是 50%。 | 不透明度是 10%。 |
 | 水下的雾 | 显示 | 和 1.8.9 一样，但水下呼吸药水的帮助小一些。 | 在水下大约能看到 20 格远，有水下呼吸附魔或药水时更远。 | 一开始能看到 24 格，30 秒内逐渐到 96 格，和装备无关；在沼泽里稍近一些。 |
-| 远处的雾 | 显示 | 和 1.8.9 一样，另外在世界底部附近有黑色的雾，模组没有做这一点。 | 遮住视距的最后四分之一。 | 只遮住最后十分之一；在那之前，每远一格雾就浓一点，视距 16 区块时最多到四分之一。 |
+| 远处的雾 | 显示 | 和 1.8.9 一样。 | 遮住视距的最后四分之一。 | 只遮住最后十分之一；在那之前，每远一格雾就浓一点，视距 16 区块时最多到四分之一。 |
 | 雨中的雾 | 显示 | 和 1.8.9 一样。 | 没有。 | 周围都有，越远越浓，64 格外大约盖住四分之一。几秒内出现和消失，只在照得到天光的地方有，从不下雨的地方只有一半。 |
 | 下界和末地的雾 | 显示 | 和 1.8.9 一样。 | 两处都有，从几格外开始，到视距的一半为止，最远 96 格。 | 下界里总是从 10 格到 96 格，和视距无关。末地和主世界一样清楚，末影龙还在时才有雾。 |
 | 岩浆里的雾 | 显示 | 和 1.8.9 一样。 | 大约一格，靠近世界底部时更暗。 | 一格，有抗火效果时五格，旁观者能看到视距的一半。颜色总是一样。 |
 | 暗处的雾 | 显示 | 和 1.8.9 一样，但没那么暗，视距 16 区块时完全不变暗。 | 在洞穴里，雾会变暗：视距 8 区块时最多暗四分之三，16 区块时最多一半。 | 雾总是天空的颜色。 |
+| 虚空雾 | 显示 | 在世界底部附近没有天光的地方，黑色的雾会围过来：大约从底部以上 25 格开始，到最底下只能看到 5 格。创造模式、超平坦世界、下界和末地除外。 | 没有。 | 没有。 |
+| 虚空粒子 | 显示 | 主世界最底下 7 层的空气里飘着灰色的小点，超平坦世界除外。 | 没有。 | 没有。 |
 | 光的颜色 | 显示 | 和 1.8.9 一样。 | 方块的光弱的地方偏黄，完全没有光的地方是深灰色。 | 方块的光在中间亮度时偏暖，最亮和最暗处偏白。夜晚更暗、更蓝。完全没有光的地方，主世界接近黑色，下界偏棕，末地偏绿。 |
 | 云的高度 | 显示 | 和 1.8.9 一样。 | 在 128 格高，高山和高塔会伸进云里。 | 在 192 格高。 |
 | 地平线以下的天空 | 显示 | 和 1.8.9 一样。 | 一片深蓝色的平面，人在海平面以下时是黑色。太阳、月亮和星星要到它后面才看不见。 | 雾的颜色，从地平线下 1 度开始出现，到 8 度时完全盖住。 |
