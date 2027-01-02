@@ -170,7 +170,8 @@ final class CameraScenarios {
 	static Tilt hurtFromTheSide(final ClientGameTestContext context, final TestServerContext server, final BlockPos base) {
 		teleport(context, server, Vec3.atBottomCenterOf(base), SOUTH);
 		context.runOnClient(client -> client.player.animateHurt(0.0F));
-		// Nothing hurts the player for a moment after an earlier fall.
+		// An earlier fall could still hurt the player, and nothing else does for a moment after it.
+		server.runOnServer(minecraft -> minecraft.getPlayerList().getPlayers().getFirst().resetFallDistance());
 		while (server.computeOnServer(minecraft -> minecraft.getPlayerList().getPlayers().getFirst().getInvulnerableTime()) > 0) {
 			context.waitTick();
 		}
